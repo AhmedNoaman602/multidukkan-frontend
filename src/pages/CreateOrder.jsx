@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef} from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import api from '../api/axios'
 import LoadingSpinner from '../components/LoadingSpinner'
@@ -9,7 +9,7 @@ import ProductSearchInput from '../components/ProductSearchInput'
 import CustomerSearchInput from '../components/CustomerSearchInput'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
-import { formatCode, formatNumber } from '../lib/format'
+import { formatCode, formatIdentifier, formatNumber } from '../lib/format'
 import { parseNumber } from '../lib/number'
 import { TOTAL_FORMAT, moneyTotal, orderTotals, priceText, roundTotal } from '../lib/money'
 import StockAvailability from '../components/StockAvailability'
@@ -21,6 +21,7 @@ export default function CreateOrder() {
     const [saving, setSaving] = useState(false)
     const [flashIndex, setFlashIndex] = useState(-1)
     const navigate = useNavigate()
+    const location = useLocation()
     const user = JSON.parse(localStorage.getItem('user') || '{}')
     const productSearchRef = useRef(null)
     const {showToast} = useToast()
@@ -30,11 +31,29 @@ export default function CreateOrder() {
     const HintIcon = dir === 'rtl' ? ChevronLeft : ChevronRight
 
     // ---- Form state (restored from draft) ----
-    const draft = (() => {
-        try { return JSON.parse(sessionStorage.getItem(STORAGE_KEY)) || {} }
-        catch { return {} }
-    })()
-
+    // Correct invoice opens this page with the old invoice in the route state; it replaces any draft.
+    const correctionStart = location.state?.correcting
+    const draft = correctionStart
+        ? {
+            storeId:       String(correctionStart.store_id),
+            customerId:    String(correctionStart.customer_id),
+            items:         correctionStart.items,
+            discountValue: correctionStart.manual_total != null ? 0 : correctionStart.discount,
+            discountType:  'amount',
+            orderDate:     correctionStart.order_date,
+            manualTotal:   correctionStart.manual_total != null ? String(correctionStart.manual_total) : '',
+            correcting: {
+                id:             correctionStart.id,
+                invoiceNumber:  correctionStart.invoice_number,
+                notes:          correctionStart.notes,
+                cancelled:      false,
+                payNow:         false,
+            },
+        }
+        : (() => {
+            try { return JSON.parse(sessionStorage.getItem(STORAGE_KEY)) || {} }
+            catch { return {} }
+        })()
 
     const [storeId, setStoreId] = useState(draft.storeId || '')
     const [customerId, setCustomerId] = useState(draft.customerId || '')
@@ -42,10 +61,17 @@ export default function CreateOrder() {
     const [items, setItems] = useState(draft.items || [])
     const [discountValue, setDiscountValue] = useState(draft.discountValue || 0)
     const [discountType, setDiscountType] = useState(draft.discountType || 'amount')
+    const [correcting, setCorrecting] = useState(draft.correcting || null)
+    const [manualTotal, setManualTotal] = useState(draft.manualTotal ?? '')
 
     const [orderDate, setOrderDate] = useState(() => {
-       return new Date().toLocaleDateString('en-CA')
+       return draft.correcting ? draft.orderDate : new Date().toLocaleDateString('en-CA')
     })
+
+    // The route state has been copied into the draft; a reload must not apply it again.
+    useEffect(() => {
+        if (correctionStart) navigate(location.pathname, { replace: true, state: null })
+    }, [])
 
     // Fetch data
     // A restored draft only knows the customer's id, so that one customer is loaded by id.
@@ -100,9 +126,9 @@ export default function CreateOrder() {
     // ---- Persist draft on every change ----
     useEffect(() => {
         sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
-            storeId, customerId, items, discountValue, discountType,orderDate
+            storeId, customerId, items, discountValue, discountType, orderDate, correcting, manualTotal
         }))
-    }, [storeId, customerId, items, discountValue, discountType,orderDate])
+    }, [storeId, customerId, items, discountValue, discountType, orderDate, correcting, manualTotal])
 
     // ---- Flash new item highlight ----
     useEffect(() => {
@@ -148,18 +174,27 @@ export default function CreateOrder() {
             : base
     }
 
+    // A correction keeps each line's own price (the old invoice's, or what the user types); a
+    // normal invoice is priced from the list.
+    const linePrice = (item, product) => correcting
+        ? (parseFloat(item.unit_price) || 0)
+        : getUnitPrice(product, item.unit_type)
+
     const lineSum = items.reduce((total, item) => {
         const product = products.find(p => p.id === parseInt(item.product_id))
         if (!product || !item.quantity) return total
-        return total + getUnitPrice(product, item.unit_type) * item.quantity
+        return total + linePrice(item, product) * item.quantity
     }, 0)
 
-    const { subtotal, discount: discountAmount, total: grandTotal } = orderTotals(lineSum, discountType, discountValue)
+    const hasManualTotal = !!correcting && manualTotal !== '' && manualTotal !== null
+    const totals = orderTotals(lineSum, discountType, hasManualTotal ? 0 : discountValue)
+    const { subtotal, discount: discountAmount } = totals
+    const grandTotal = hasManualTotal ? (parseNumber(manualTotal) || 0) : totals.total
 
     const itemsWithTotals = items.map((item, index) => {
         const product = products.find(p => p.id === parseInt(item.product_id))
         const lineTotal = product
-            ? getUnitPrice(product, item.unit_type) * (parseInt(item.quantity) || 0)
+            ? linePrice(item, product) * (parseInt(item.quantity) || 0)
             : 0
         return { item, index, product, lineTotal }
     })
@@ -206,6 +241,9 @@ export default function CreateOrder() {
         if (!customerId) { showToast(t('orders.create.customerRequired'), 'error'); return }
         const discount = parseNumber(discountValue)
         if (Number.isNaN(discount)) { showToast(t('common.numberInput.invalid'), 'error'); return }
+        const manual = hasManualTotal ? parseNumber(manualTotal) : null
+        if (Number.isNaN(manual)) { showToast(t('common.numberInput.invalid'), 'error'); return }
+        if (correcting) { await submitCorrection(discount, manual); return }
         setSaving(true)
         try {
             await api.post('/orders', {
@@ -230,14 +268,95 @@ export default function CreateOrder() {
         }
     }
 
+    // Cancel the old invoice (customer: its payments become store credit, which the new invoice
+    // uses; walk-in: cash back, then paid again), then create the corrected one. The server
+    // computes every amount. If creating fails after the cancel, a retry only creates.
+    const submitCorrection = async (discount, manual) => {
+        setSaving(true)
+        let state = correcting
+        try {
+            if (!state.cancelled) {
+                const { data: { data: summary } } = await api.get(`/orders/${state.id}/cancellation`)
+                const walkIn = !summary.settlements.includes('credit')
+                const settlement = summary.settlement_required ? (walkIn ? 'cash' : 'credit') : null
+                await api.post(`/orders/${state.id}/cancel`, settlement ? { settlement } : {})
+                state = { ...state, cancelled: true, payNow: walkIn && summary.cash_paid > 0 && summary.unpaid_reversed === 0 }
+                setCorrecting(state)
+            }
+        } catch (err) {
+            showToast(err.response?.data?.message || t('orders.detail.cancelFailed'), 'error')
+            setSaving(false)
+            return
+        }
+
+        try {
+            const { data: created } = await api.post('/orders', {
+                store_id:      parseInt(storeId),
+                customer_id:   parseInt(customerId),
+                order_date:    orderDate,
+                notes:         state.notes ?? null,
+                ...(manual !== null
+                    ? { manual_total: manual }
+                    : { discount: discount ?? 0, discount_type: discountType }),
+                ...(state.payNow && { pay_immediately: true }),
+                items: items.map(item => ({
+                    product_id: parseInt(item.product_id),
+                    quantity:   parseInt(item.quantity),
+                    unit_type:  item.unit_type ?? 'base',
+                    unit_price: parseFloat(item.unit_price) || 0,
+                })),
+            })
+            sessionStorage.removeItem(STORAGE_KEY)
+            showToast(t('orders.create.corrected', { invoice: created.invoice_number }), 'success')
+            navigate(`/orders/${created.id}`)
+        } catch (err) {
+            showToast(t('orders.create.correctCreateFailed', {
+                invoice: state.invoiceNumber,
+                message: err.response?.data?.message || t('orders.create.createFailed'),
+            }), 'error')
+        } finally {
+            setSaving(false)
+        }
+    }
+
+    const stopCorrecting = () => {
+        setCorrecting(null)
+        setManualTotal('')
+        setItems([])
+        setDiscountValue(0)
+        setCustomerId('')
+        setOrderDate(new Date().toLocaleDateString('en-CA'))
+    }
+
     if (loading) return <LoadingSpinner />
 
     return (
         <div className="pb-24 lg:pb-0">
             <div className="flex items-center gap-4 mb-5">
                 <BackButton label={t('orders.create.backToOrders')} to="/orders" />
-                <h2 className="text-2xl font-bold text-white">{t('orders.create.title')}</h2>
+                <h2 className="text-2xl font-bold text-white">
+                    {correcting
+                        ? t('orders.create.correctingTitle', { invoice: formatIdentifier(correcting.invoiceNumber) })
+                        : t('orders.create.title')}
+                </h2>
             </div>
+
+            {correcting && (
+                <div className="flex items-start justify-between gap-4 mb-4 px-4 py-3 bg-amber-500/10 border border-amber-500/20 rounded-xl">
+                    <p className="text-amber-300 text-sm">
+                        {t('orders.create.correctingHint', { invoice: formatIdentifier(correcting.invoiceNumber) })}
+                    </p>
+                    {!correcting.cancelled && (
+                        <button
+                            type="button"
+                            onClick={stopCorrecting}
+                            className="shrink-0 px-3 py-1.5 text-xs text-gray-300 bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors"
+                        >
+                            {t('orders.create.stopCorrecting')}
+                        </button>
+                    )}
+                </div>
+            )}
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4 lg:block">
                 {/* Store + Customer row */}
@@ -248,6 +367,7 @@ export default function CreateOrder() {
                             <select
                                 value={storeId}
                                 onChange={e => handleStoreChange(e.target.value)}
+                                disabled={!!correcting}
                                 required
                                 className="w-full px-3 py-2.5 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-blue-500 text-sm"
                             >
@@ -463,11 +583,15 @@ export default function CreateOrder() {
                                 <span className="flex items-center justify-center w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] normal-case">1</span>
                                 {t('common.customer')}
                             </p>
-                            <CustomerSearchInput
-                                selected={selectedCustomer}
-                                onSelect={handleCustomerSelect}
-                                autoFocus
-                            />
+                            {correcting ? (
+                                <p className="text-white text-sm font-medium">{selectedCustomer?.name ?? '—'}</p>
+                            ) : (
+                                <CustomerSearchInput
+                                    selected={selectedCustomer}
+                                    onSelect={handleCustomerSelect}
+                                    autoFocus
+                                />
+                            )}
                         </div>
 
                         {/* Summary */}
@@ -507,7 +631,8 @@ export default function CreateOrder() {
                                     <NumberInput
                                         min="0"
                                         max={discountType === 'percent' ? 100 : undefined}
-                                        value={discountValue}
+                                        value={hasManualTotal ? 0 : discountValue}
+                                        disabled={hasManualTotal}
                                         onChange={e => setDiscountValue(e.target.value)}
                                         className="w-full px-3 py-1.5 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-blue-500 text-sm pe-10"
                                         placeholder="0"
@@ -525,6 +650,19 @@ export default function CreateOrder() {
                                 )}
                             </div>
 
+                            {correcting && (
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="text-sm text-gray-400">{t('orders.manualTotal')}</span>
+                                    <NumberInput
+                                        min="0"
+                                        value={manualTotal}
+                                        onChange={e => setManualTotal(e.target.value)}
+                                        placeholder={t('orders.create.manualTotalPlaceholder')}
+                                        className="w-32 px-2 py-1.5 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-blue-500 text-sm text-end"
+                                    />
+                                </div>
+                            )}
+
                             <div className="flex justify-between text-lg font-bold text-white border-t border-gray-800 pt-3">
                                 <span>{t('common.total')}</span>
                                 <span>{formatNumber(roundTotal(grandTotal), TOTAL_FORMAT)} {t('common.currency')}</span>
@@ -535,7 +673,9 @@ export default function CreateOrder() {
                                 disabled={saving || items.length === 0 || !customerId}
                                 className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white font-medium rounded-lg transition-colors text-sm"
                             >
-                                {saving ? t('orders.create.creating') : t('orders.create.submit')}
+                                {saving
+                                    ? t('orders.create.creating')
+                                    : t(correcting ? 'orders.create.correctSubmit' : 'orders.create.submit')}
                             </button>
                         </div>
                     </div>

@@ -8,6 +8,7 @@ import { useToast } from '../hooks/useToast'
 import DeleteModal from '../components/DeleteModal'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCode, formatCurrency, formatDate, formatIdentifier, formatNumber, formatPercent, formatPrice } from '../lib/format'
+import { priceText } from '../lib/money'
 import { canViewCostData } from '../lib/permissions'
 
 export default function OrderDetail() {
@@ -74,6 +75,29 @@ export default function OrderDetail() {
         }
     }
 
+    const handleCorrect = () => {
+        navigate('/orders/create', {
+            state: {
+                correcting: {
+                    id:             order.id,
+                    invoice_number: order.invoice_number,
+                    store_id:       order.store_id,
+                    customer_id:    order.customer_id,
+                    order_date:     order.order_date,
+                    notes:          order.notes,
+                    discount:       order.discount,
+                    manual_total:   order.manual_total,
+                    items: order.items.map(item => ({
+                        product_id: String(item.product_id),
+                        quantity:   item.quantity,
+                        unit_type:  item.unit_type ?? 'base',
+                        unit_price: priceText(item.unit_price),
+                    })),
+                },
+            },
+        })
+    }
+
     const handleCancelEdit = () => {
         setEditMode(false)
         setEditForm({
@@ -125,6 +149,15 @@ export default function OrderDetail() {
                         </>
                     )}
 
+                    {user.role === 'tenant_admin' && !editMode && order.correctable && (
+                        <button
+                            onClick={handleCorrect}
+                            className="px-4 py-2 bg-amber-500/10 border border-amber-500/20 text-amber-400 text-sm font-medium rounded-lg hover:bg-amber-500/20 transition-colors"
+                        >
+                            {t('orders.detail.correctInvoice')}
+                        </button>
+                    )}
+
                     {user.role === 'tenant_admin' && !editMode && (
                         <button
                             onClick={() => setShowConfirm(true)}
@@ -166,7 +199,7 @@ export default function OrderDetail() {
                     </div>
                     <div>
                         <p className="text-gray-400 text-xs uppercase tracking-wider mb-1">{t('common.date')}</p>
-                        {editMode ? (
+                        {editMode && order.date_editable ? (
                             <input
                                 type="date"
                                 value={editForm.order_date}
