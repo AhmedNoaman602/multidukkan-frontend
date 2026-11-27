@@ -10,6 +10,7 @@ import { useTranslation } from '../i18n/useTranslation'
 import { displayIdentifier, phoneInput } from '../lib/identifierInput'
 import { formatCode } from '../lib/format'
 import { isShelf, sortShelfFirst } from '../lib/locations'
+import StaffCashRefundsSwitch from '../components/StaffCashRefundsSwitch'
 
 export default function Settings() {
     const { t } = useTranslation()
@@ -363,6 +364,15 @@ const handleDeleteUnit = async () => {
                         </table>
                         {users.length === 0 && <div className="text-center py-16 text-gray-500">{t('settings.users.empty')}</div>}
                     </div>
+
+                    {user.role === 'tenant_admin' && (
+                        <section className="mt-8 pt-6 border-t border-gray-800">
+                            <h3 className="text-white font-semibold">{t('settings.staffPermissions.title')}</h3>
+                            <p className="text-gray-400 text-sm mt-1 mb-4">{t('settings.staffPermissions.description')}</p>
+                            <StaffCashRefundsSwitch />
+                        </section>
+                    )}
+
                     <DeleteModal
                        open={!!deleteTargetUser}
                        onClose={() => setDeleteTargetUser(null)}

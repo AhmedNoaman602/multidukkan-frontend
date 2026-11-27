@@ -34,6 +34,20 @@ export default {
         deleteFailed: 'Something went wrong deleting the user.',
     },
 
+    staffPermissions: {
+        title: 'Staff permissions',
+        description: 'What store staff are allowed to do. You and store managers can always do these.',
+    },
+
+    staffCashRefunds: {
+        title: 'Staff cash refunds',
+        onDescription: 'Staff can refund payments and give cash for returns.',
+        offDescription: 'Only you and store managers can refund payments or give cash for returns. Staff can still give store credit.',
+        turnedOn: 'Staff can give cash refunds again.',
+        turnedOff: 'Staff cash refunds are turned off.',
+        saveFailed: 'Something went wrong saving the setting.',
+    },
+
     stores: {
         addStore: '+ Add Store',
         newStore: 'New Store',

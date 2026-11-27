@@ -7,6 +7,11 @@ export function canViewReports(user) {
     return user?.role === 'tenant_admin'
 }
 
+// Mirrors the server's give-cash-refund gate. A missing flag (user saved before /me refreshed) means on.
+export function canGiveRefund(user) {
+    return user?.role !== 'store_staff' || user?.staff_cash_refunds_enabled !== false
+}
+
 // Mirrors StockTransferPolicy::create — the server also checks the source store.
 export function canTransferStock(user) {
     return user?.role === 'tenant_admin' || user?.role === 'store_manager'
