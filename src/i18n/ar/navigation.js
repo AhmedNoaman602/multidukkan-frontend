@@ -16,6 +16,7 @@ export default {
     reports: 'التقارير',
     suppliers: 'الموردين',
     stockTransfers: 'التحويلات',
+    returns: 'المرتجعات',
     auditLog: 'النشاط',
     settings: 'الإعدادات',
 

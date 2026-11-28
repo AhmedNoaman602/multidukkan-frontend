@@ -13,6 +13,7 @@ import {
     Package,
     Warehouse,
     ArrowLeftRight,
+    Undo2,
     Wallet,
     ShoppingBag,
     BarChart3,
@@ -127,6 +128,7 @@ export default function Sidebar() {
             { to: '/products', label: t('navigation.products'), icon: Package },
             { to: '/inventory', label: t('navigation.inventory'), icon: Warehouse },
             ...(canSeeTransfers ? [{ to: '/stock-transfers', label: t('navigation.stockTransfers'), icon: ArrowLeftRight }] : []),
+            { to: '/returns', label: t('navigation.returns'), icon: Undo2 },
         ] },
         { title: t('navigation.groups.finance'), items: [
             ...(canSeeExpenses ? [{ to: '/expenses', label: t('navigation.expenses'), icon: Wallet }] : []),

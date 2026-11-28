@@ -41,6 +41,7 @@ import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
 import GlobalSearch from './components/GlobalSearch'
 import { canViewCostData, canViewReports, canTransferStock } from './lib/permissions'
 import StockTransfers from './pages/StockTransfers'
+import CustomerReturns from './pages/CustomerReturns'
 
 // Simple auth check — is the user logged in at all?
 // Does NOT check has_store here. That's AuthGate's job with fresh data.
@@ -316,6 +317,12 @@ export default function App() {
                         <PrivateRoute>
                             <Sidebar />
                             <Layout><Expenses /></Layout>
+                        </PrivateRoute>
+                    } />
+                    <Route path="/returns" element={
+                        <PrivateRoute>
+                            <Sidebar />
+                            <Layout><CustomerReturns /></Layout>
                         </PrivateRoute>
                     } />
                     <Route path="/stock-transfers" element={
