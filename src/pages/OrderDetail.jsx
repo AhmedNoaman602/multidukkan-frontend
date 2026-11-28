@@ -6,6 +6,8 @@ import LoadingSpinner from '../components/LoadingSpinner'
 import BackButton from '../components/BackButton'
 import { useToast } from '../hooks/useToast'
 import CancelOrderModal from '../components/CancelOrderModal'
+import ReturnModal from '../components/ReturnModal'
+import { returnableLines } from '../lib/returns'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCode, formatCurrency, formatDate, formatIdentifier, formatNumber, formatPercent, formatPrice } from '../lib/format'
 import { canViewCostData } from '../lib/permissions'
@@ -14,6 +16,7 @@ export default function OrderDetail() {
     const { id } = useParams()
     const navigate = useNavigate()
     const [showConfirm, setShowConfirm] = useState(false)
+    const [showReturn, setShowReturn] = useState(false)
     const [editMode, setEditMode] = useState(false)
     const [editForm, setEditForm] = useState({ order_date: '', notes: '' })
     const [saving, setSaving] = useState(false)
@@ -41,6 +44,14 @@ export default function OrderDetail() {
             })
         }
     }, [order, editMode])
+
+    const handleReturned = (ret) => {
+        setShowReturn(false)
+        queryClient.invalidateQueries({ queryKey: ['orders', id] })
+        queryClient.invalidateQueries({ queryKey: ['orders'], refetchType: 'none' })
+        queryClient.invalidateQueries({ queryKey: ['customers'], refetchType: 'none' })
+        showToast(t('orders.returnModal.saved', { number: formatIdentifier(ret.return_number) }), 'success')
+    }
 
     const handleCancelled = () => {
         navigate('/orders')
@@ -89,6 +100,15 @@ export default function OrderDetail() {
                     >
                         {t('orders.detail.invoiceButton')}
                     </button>
+
+                    {!editMode && returnableLines(order).some(line => line.remaining > 0) && (
+                        <button
+                            onClick={() => setShowReturn(true)}
+                            className="px-4 py-2 bg-teal-500/10 border border-teal-500/20 text-teal-400 text-sm font-medium rounded-lg hover:bg-teal-500/20 transition-colors"
+                        >
+                            ↩ {t('orders.detail.returnItems')}
+                        </button>
+                    )}
 
                     {canEdit && !editMode && (
                         <button
@@ -320,6 +340,10 @@ export default function OrderDetail() {
                     <p className="text-white text-sm">{order.notes || '—'}</p>
                 )}
             </div>
+
+            {showReturn && (
+                <ReturnModal order={order} onClose={() => setShowReturn(false)} onReturned={handleReturned} />
+            )}
 
             {showConfirm && (
                 <CancelOrderModal
