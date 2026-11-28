@@ -199,6 +199,11 @@ export default function OrderDetail() {
             {item.unit_label && (
                 <span className={`ms-1 text-xs ${item.unit_type !== 'base' ? 'text-blue-400' : 'text-gray-500'}`}>{item.unit_label}</span>
             )}
+            {item.returned_quantity > 0 && (
+                <span className="ms-2 px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-400 text-xs">
+                    {t('orders.detail.returnedCount', { count: formatNumber(item.returned_quantity) })}
+                </span>
+            )}
         </td>
 
         <td className="py-3 text-gray-400 text-sm">
@@ -251,6 +256,17 @@ export default function OrderDetail() {
                     </div>
                 </div>
             </div>
+            {order.returns?.length > 0 && (
+                <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 mb-6">
+                    <h3 className="text-white font-semibold mb-4">{t('orders.detail.returns')}</h3>
+                    <div className="space-y-4">
+                        {order.returns.map(ret => (
+                            <ReturnRow key={ret.id} ret={ret} />
+                        ))}
+                    </div>
+                </div>
+            )}
+
 {/* Profit */}
 {canViewCostData(user) && order.unknown_cost_lines !== undefined && (
     <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 mb-6">
@@ -283,6 +299,9 @@ export default function OrderDetail() {
                 })()}
             </div>
         </div>
+        {order.has_active_return && (
+            <p className="text-gray-500 text-xs mt-4">{t('orders.detail.profitReturnsNote')}</p>
+        )}
     </div>
 )}
 
@@ -311,6 +330,63 @@ export default function OrderDetail() {
                 />
             )}
             
+        </div>
+    )
+}
+function ReturnRow({ ret }) {
+    const { t, lang } = useTranslation()
+    const reversed = ret.status === 'reversed'
+    const settlement = [
+        ['returnOffset', ret.offset_amount],
+        ['returnCash', ret.cash_amount],
+        ['returnCredit', ret.credit_amount],
+    ].filter(([, amount]) => Number(amount) > 0)
+
+    return (
+        <div className={`border border-gray-800 rounded-lg p-4 ${reversed ? 'opacity-60' : ''}`}>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                    <p className="text-white font-mono font-semibold">
+                        {formatIdentifier(ret.return_number)}
+                        {reversed && (
+                            <span className="ms-2 px-2 py-0.5 rounded bg-gray-500/20 text-gray-400 text-xs font-sans">
+                                {t('orders.detail.returnReversed')}
+                            </span>
+                        )}
+                    </p>
+                    <p className="text-gray-400 text-xs mt-1">
+                        {formatDate(ret.return_date, lang)}
+                        {ret.creator && <> · {t('orders.detail.returnBy', { name: ret.creator.name })}</>}
+                    </p>
+                </div>
+                <div className="text-end">
+                    <p className="text-gray-400 text-xs">{t('orders.detail.returnValue')}</p>
+                    <p className="text-white font-semibold">{formatCurrency(ret.total_value, lang)}</p>
+                </div>
+            </div>
+
+            <ul className="mt-3 space-y-1">
+                {ret.items.map(item => (
+                    <li key={item.id} className="flex flex-wrap items-baseline gap-x-3 text-sm">
+                        <span className="text-gray-300">{item.product_name}</span>
+                        <span className="text-gray-400">
+                            × {formatNumber(item.quantity)}
+                            {item.unit_name && <span className="ms-1 text-xs text-gray-500">{item.unit_name}</span>}
+                        </span>
+                        <span className="text-gray-500">{formatCurrency(item.line_value, lang)}</span>
+                    </li>
+                ))}
+            </ul>
+
+            {settlement.length > 0 && (
+                <div className="flex flex-wrap gap-2 mt-3">
+                    {settlement.map(([key, amount]) => (
+                        <span key={key} className="px-2 py-1 rounded bg-gray-800 text-gray-300 text-xs">
+                            {t(`orders.detail.${key}`)}: {formatCurrency(amount, lang)}
+                        </span>
+                    ))}
+                </div>
+            )}
         </div>
     )
 }

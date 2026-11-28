@@ -97,6 +97,15 @@ export default {
         totalProfit: 'إجمالي الربح',
         notesPlaceholder: 'أضف ملاحظات...',
         loadFailed: 'حصلت مشكلة في تحميل الطلب',
+        returnedCount: 'اترجع {count}',
+        returns: 'المرتجعات',
+        returnBy: 'بواسطة {name}',
+        returnReversed: 'ملغي',
+        returnValue: 'القيمة',
+        returnOffset: 'سداد فواتير',
+        returnCash: 'اترد كاش',
+        returnCredit: 'اتساب رصيد للعميل',
+        profitReturnsNote: 'المرتجعات لسه مش متخصومة هنا.',
     },
 
     cancelModal: {
@@ -122,6 +131,7 @@ export default {
             other_unpaid_invoices: 'على العميل فواتير تانية مش متسددة، فمينفعش المبلغ يفضل رصيد.',
             no_settlement_available: 'سدّد فواتير العميل التانية الأول، وبعدين ألغِ الفاتورة دي.',
             return_offset: 'الفاتورة دي اتسوّت بمرتجع من العميل، فمينفعش تتلغي.',
+            has_returns: 'اترجع أصناف من الفاتورة دي، فمينفعش تتلغي.',
         },
         warning: 'المخزون هيرجع والفاتورة هتتشال من مديونية العميل. مش هتقدر ترجع في الخطوة دي.',
         keep: 'سيب الطلب',

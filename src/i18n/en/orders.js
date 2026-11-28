@@ -97,6 +97,15 @@ export default {
         totalProfit: 'Total profit',
         notesPlaceholder: 'Add notes…',
         loadFailed: 'Something went wrong loading the order.',
+        returnedCount: '{count} returned',
+        returns: 'Returns',
+        returnBy: 'by {name}',
+        returnReversed: 'Reversed',
+        returnValue: 'Value',
+        returnOffset: 'Paid invoices',
+        returnCash: 'Cash given back',
+        returnCredit: 'Kept as credit',
+        profitReturnsNote: 'Returns aren\'t deducted here yet.',
     },
 
     cancelModal: {
@@ -122,6 +131,7 @@ export default {
             other_unpaid_invoices: 'The customer owes on other invoices, so this can\'t be kept as credit.',
             no_settlement_available: 'Settle the customer\'s other invoices first, then cancel this one.',
             return_offset: 'This invoice was settled by a customer return, so it can\'t be cancelled.',
+            has_returns: 'Items from this invoice were returned, so it can\'t be cancelled.',
         },
         warning: 'Stock goes back and the invoice is removed from the customer\'s debt. This can\'t be undone.',
         keep: 'Keep the order',

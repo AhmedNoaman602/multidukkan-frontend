@@ -22,6 +22,7 @@ export default {
         vodafone_cash: 'Vodafone Cash',
         orange_cash: 'Orange Cash',
         check: 'Cheque',
+        return_offset: 'Return offset',
     },
 
     // Which reference field to ask for, per payment method.
@@ -72,6 +73,7 @@ export default {
         ADJUSTMENT_OUT: 'Adjustment Out',
         PURCHASE_IN: 'Purchase In',
         PURCHASE_OUT: 'Purchase Out',
+        CUSTOMER_RETURN: 'Customer Return',
         created: 'Created',
         updated: 'Updated',
         deleted: 'Deleted',
@@ -87,6 +89,7 @@ export default {
         PurchaseOrder: 'Purchase Order',
         Expense: 'Expense',
         StockTransfer: 'Stock Transfer',
+        CustomerReturn: 'Customer Return',
     },
 
     // Keys match Expense::CATEGORIES on the backend exactly.
