@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
-import { useQuery, keepPreviousData } from '@tanstack/react-query'
+import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import api from '../api/axios'
 import LoadingSpinner from '../components/LoadingSpinner'
+import InvoicePickerModal from '../components/InvoicePickerModal'
+import ReturnModal from '../components/ReturnModal'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCurrency, formatDate, formatIdentifier, formatNumber } from '../lib/format'
@@ -163,8 +165,19 @@ export default function CustomerReturns() {
     const [dateTo, setDateTo] = useState('')
     const [dateExact, setDateExact] = useState('')
     const [storeId, setStoreId] = useState('')
+    const [picking, setPicking] = useState(false)
+    const [returnOrder, setReturnOrder] = useState(null)
 
     const { showToast } = useToast()
+    const queryClient = useQueryClient()
+
+    const handleReturned = (ret) => {
+        setReturnOrder(null)
+        queryClient.invalidateQueries({ queryKey: ['returns'] })
+        queryClient.invalidateQueries({ queryKey: ['orders'], refetchType: 'none' })
+        queryClient.invalidateQueries({ queryKey: ['customers'], refetchType: 'none' })
+        showToast(t('orders.returnModal.saved', { number: formatIdentifier(ret.return_number) }), 'success')
+    }
     const { t, lang, dir } = useTranslation()
     const user = JSON.parse(localStorage.getItem('user') || '{}')
     const isAdmin = user.role === 'tenant_admin'
@@ -238,7 +251,27 @@ export default function CustomerReturns() {
 
     return (
         <div>
-            <h2 className="text-2xl font-bold text-white mb-6">{t('returns.title')}</h2>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+                <h2 className="text-2xl font-bold text-white">{t('returns.title')}</h2>
+                <button
+                    type="button"
+                    onClick={() => setPicking(true)}
+                    className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium rounded-lg transition-colors"
+                >
+                    + {t('returns.newReturn')}
+                </button>
+            </div>
+
+            {picking && (
+                <InvoicePickerModal
+                    onClose={() => setPicking(false)}
+                    onPick={order => { setPicking(false); setReturnOrder(order) }}
+                />
+            )}
+
+            {returnOrder && (
+                <ReturnModal order={returnOrder} onClose={() => setReturnOrder(null)} onReturned={handleReturned} />
+            )}
 
             <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 mb-4 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
                 <input

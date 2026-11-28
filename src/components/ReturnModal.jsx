@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Modal from './Modal'
+import NumberInput from './NumberInput'
 import api from '../api/axios'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCurrency, formatIdentifier, formatNumber } from '../lib/format'
@@ -82,7 +83,7 @@ export default function ReturnModal({ order, onClose, onReturned }) {
             <form onSubmit={handleConfirm} className="space-y-4 max-h-[70vh] overflow-y-auto pe-1">
                 <p className="text-gray-400 text-sm">{t('orders.returnModal.pickItems')}</p>
 
-                <div className="space-y-2">
+                <div className="space-y-2 max-h-[40vh] overflow-y-auto pe-1">
                     {lines.map(line => {
                         const lineError = quantityError(line, quantities[line.id])
 
@@ -104,12 +105,9 @@ export default function ReturnModal({ order, onClose, onReturned }) {
                                                 : t('orders.returnModal.allReturned')}
                                         </p>
                                     </div>
-                                    <input
-                                        type="number"
-                                        inputMode="numeric"
+                                    <NumberInput
+                                        decimals={0}
                                         min="0"
-                                        max={line.remaining}
-                                        step="1"
                                         value={quantities[line.id] ?? ''}
                                         onChange={e => setQuantity(line.id, e.target.value)}
                                         disabled={line.remaining === 0}
