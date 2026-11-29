@@ -5,7 +5,10 @@ import api from '../api/axios'
 import LoadingSpinner from '../components/LoadingSpinner'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
-import { formatCode, formatCurrency, formatDate, formatIdentifier, formatNumber, formatPrice } from '../lib/format'
+import { formatCode, formatDate, formatIdentifier } from '../lib/format'
+import AmountInWords from '../components/invoice/AmountInWords'
+import InvoiceItemsTable from '../components/invoice/InvoiceItemsTable'
+import InvoiceTotals from '../components/invoice/InvoiceTotals'
 
 export default function OrderInvoice() {
     const { id } = useParams()
@@ -66,6 +69,9 @@ const mergedItems = order.items?.reduce((acc, item) => {
         .no-print { display: none !important; }
         body { background: white !important; }
         .invoice-wrapper { box-shadow: none !important; }
+        .invoice-grid, .invoice-grid * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .invoice-grid thead { display: table-header-group; }
+        .invoice-grid tr { break-inside: avoid; }
     }
     body {
         background: #d7dbe4ff !important;
@@ -134,64 +140,18 @@ const mergedItems = order.items?.reduce((acc, item) => {
                     </div>
                 </div>
 
-                {/* Items table */}
-                <table className="w-full mb-6">
-                    <thead>
-                        <tr className="border-b-2 border-gray-200">
-                            <th className="text-start text-xs text-gray-400 uppercase tracking-wider pb-2">{t('common.product')}</th>
-                            <th className="text-center text-xs text-gray-400 uppercase tracking-wider pb-2">{t('common.quantity')}</th>
-                            <th className="text-end text-xs text-gray-400 uppercase tracking-wider pb-2">{t('orders.unitPrice')}</th>
-                            <th className="text-end text-xs text-gray-400 uppercase tracking-wider pb-2">{t('common.total')}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {mergedItems.map((item, index) => (
-                            <tr key={index} className="border-b border-gray-100">
-                                <td className="py-3 text-gray-900 text-sm">{item.product_name}</td>
-                                <td className="py-3 text-center text-gray-600 text-sm">
-                                    {formatNumber(item.quantity)}
-                                    {item.unit_label && <span className="ms-1 text-xs text-gray-400">{item.unit_label}</span>}
-                                </td>
-                                <td className="py-3 text-end text-gray-600 text-sm">{formatPrice(item.unit_price, lang)}</td>
-                                <td className="py-3 text-end text-gray-900 text-sm font-medium">{formatCurrency(item.total, lang)}</td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+                <InvoiceItemsTable items={mergedItems} />
 
-                {/* Totals */}
-                <div className="flex justify-end mb-6">
-                    <div className="w-56 space-y-2">
-                        <div className="flex justify-between text-sm text-gray-600">
-                            <span>{t('orders.subtotal')}</span>
-                            <span>{formatCurrency(order.subtotal, lang)}</span>
-                        </div>
-                        {hasDiscount && (
-                            <div className="flex justify-between text-sm text-green-600">
-                                <span>{t('orders.discount')}</span>
-                                <span>- {formatCurrency(order.discount, lang)}</span>
-                            </div>
-                        )}
-                        <div className="flex justify-between text-base font-bold text-gray-900 border-t border-gray-200 pt-2">
-                            <span>{t('common.total')}</span>
-                            <span>{formatCurrency(order.total, lang)}</span>
-                        </div>
-                        {order.status === 'unpaid' && order.amount_remaining > 0 && (
-                            <div className="flex justify-between text-sm text-red-600">
-                                <span>{t('orders.detail.amountDue')}</span>
-                                <span>{formatCurrency(order.amount_remaining, lang)}</span>
-                            </div>
-                        )}
-                    </div>
-                </div>
+                <InvoiceTotals rows={[
+                    { label: t('orders.subtotal'), amount: order.subtotal },
+                    ...(hasDiscount ? [{ label: t('orders.discount'), amount: order.discount, negative: true }] : []),
+                    { label: t('common.total'), amount: order.total, strong: true },
+                    ...(order.status === 'unpaid' && order.amount_remaining > 0
+                        ? [{ label: t('orders.detail.amountDue'), amount: order.amount_remaining, tone: 'text-red-700' }]
+                        : []),
+                ]} />
 
-                {/* Notes */}
-                {order.notes && (
-                    <div className="border-t border-gray-200 pt-4">
-                        <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">{t('common.notes')}</p>
-                        <p className="text-gray-600 text-sm">{order.notes}</p>
-                    </div>
-                )}
+                <AmountInWords amount={order.total} />
 
                 {/* Footer */}
                 <div className="border-t border-gray-200 mt-8 pt-4 text-center">
