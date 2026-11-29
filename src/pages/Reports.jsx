@@ -36,6 +36,62 @@ const toLocalDateStr = (date) => {
 
 const noKnownCost = (s) => s.order_count > 0 && s.orders_excluded_from_profit === s.order_count;
 const hasCashOutflows = (s) => s.total_cash_refunded > 0 || s.total_credit_paid_out > 0;
+const hasReturns = (s) => (s.returns_count ?? 0) + (s.returns_reversed_count ?? 0) > 0;
+
+// Positive = taken off revenue or profit; a reversal puts it back.
+const takenOff = (v, lang) => `${v > 0 ? '−' : v < 0 ? '+' : ''}${formatCurrency(Math.abs(v), lang)}`;
+
+function ReturnsPanel({ s, t, lang }) {
+  const rows = [
+    {
+      label: t('reports.returns.value'),
+      note: t('reports.returns.count', { count: formatNumber(s.returns_count) }),
+      value: takenOff(s.returns_value, lang),
+      color: 'text-orange-400',
+    },
+    s.returns_reversed_count > 0 && {
+      label: t('reports.returns.reversed'),
+      note: t('reports.returns.count', { count: formatNumber(s.returns_reversed_count) }),
+      value: takenOff(-s.returns_reversed_value, lang),
+      color: 'text-green-400',
+    },
+    {
+      label: t('reports.returns.profitReversed'),
+      note: t('reports.returns.originalCost', { amount: formatCurrency(s.returns_original_cost, lang) }),
+      value: takenOff(s.returns_profit_reversed, lang),
+      color: 'text-blue-400',
+    },
+    s.returns_excluded_count > 0 && {
+      label: t('reports.returns.excluded'),
+      note: t('reports.returns.count', { count: formatNumber(s.returns_excluded_count) }),
+      value: formatCurrency(s.returns_excluded_from_profit, lang),
+      color: 'text-yellow-400',
+    },
+    s.returns_cost_difference !== 0 && {
+      label: t('reports.returns.costDifference'),
+      note: t('reports.returns.costDifferenceHint'),
+      value: formatCurrency(s.returns_cost_difference, lang),
+      color: 'text-gray-400',
+    },
+  ].filter(Boolean);
+
+  return (
+    <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 mb-6">
+      <h3 className="text-white font-semibold text-sm mb-3">{t('reports.returns.title')}</h3>
+      <div className="divide-y divide-gray-800">
+        {rows.map((row) => (
+          <div key={row.label} className="flex items-start justify-between gap-4 py-2">
+            <div className="min-w-0">
+              <p className="text-gray-300 text-sm">{row.label}</p>
+              <p className="text-gray-500 text-xs">{row.note}</p>
+            </div>
+            <p className={`text-sm font-semibold whitespace-nowrap ${row.color}`}>{row.value}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function Reports() {
   const { t, lang, dir } = useTranslation();
@@ -111,7 +167,7 @@ export default function Reports() {
             const url = `/reports/print?from=${from}&to=${to}`;
             window.open(url, "_blank");
           }}
-          disabled={!data || data.summary.order_count === 0}
+          disabled={!data || (data.summary.order_count === 0 && !hasReturns(data.summary))}
           className="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed text-gray-300 text-sm font-medium rounded-lg transition-colors"
         >
           {t('reports.printButton')}
@@ -183,6 +239,11 @@ export default function Reports() {
               {
                 label: t('orders.list.totalRevenue'),
                 value: formatCurrency(data.summary.total_revenue, lang),
+                color: "text-white",
+              },
+              hasReturns(data.summary) && {
+                label: t('reports.returns.netRevenue'),
+                value: formatCurrency(data.summary.net_revenue, lang),
                 color: "text-white",
               },
               {
@@ -262,6 +323,7 @@ export default function Reports() {
               </div>
             ))}
           </div>
+          {hasReturns(data.summary) && <ReturnsPanel s={data.summary} t={t} lang={lang} />}
           {/* Charts */}
           {data.daily_breakdown.total > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">

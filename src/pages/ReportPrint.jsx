@@ -13,6 +13,8 @@ function formatNetProfitPrint(netProfit, lang) {
 
 const noKnownCost = (s) => s.order_count > 0 && s.orders_excluded_from_profit === s.order_count
 const hasCashOutflows = (s) => s.total_cash_refunded > 0 || s.total_credit_paid_out > 0
+const hasReturns = (s) => (s.returns_count ?? 0) + (s.returns_reversed_count ?? 0) > 0
+const takenOff = (v, lang) => `${v > 0 ? '−' : v < 0 ? '+' : ''}${formatCurrency(Math.abs(v), lang)}`
 
 export default function ReportPrint() {
     const [searchParams] = useSearchParams()
@@ -97,6 +99,12 @@ export default function ReportPrint() {
                 <div className="grid grid-cols-3 gap-4 mb-8">
                     {[
                         { label: t('orders.list.totalRevenue'),      value: formatCurrency(data.summary.total_revenue, lang) },
+                        hasReturns(data.summary) &&
+                        { label: t('reports.returns.value'),         value: takenOff(data.summary.returns_value, lang) },
+                        data.summary.returns_reversed_count > 0 &&
+                        { label: t('reports.returns.reversed'),      value: takenOff(-data.summary.returns_reversed_value, lang) },
+                        hasReturns(data.summary) &&
+                        { label: t('reports.returns.netRevenue'),    value: formatCurrency(data.summary.net_revenue, lang) },
                         { label: t('reports.print.totalCollected'),  value: formatCurrency(data.summary.total_collected, lang) },
                         data.summary.total_cash_refunded > 0 &&
                         { label: t('reports.print.cashRefunded'),    value: formatCurrency(data.summary.total_cash_refunded, lang) },
@@ -110,7 +118,13 @@ export default function ReportPrint() {
                         { label: t('reports.print.returnOffsets'),   value: formatCurrency(data.summary.total_return_offsets, lang) },
                         { label: t('reports.print.totalSettled'),    value: formatCurrency(data.summary.total_settled, lang) },
                         { label: t('reports.print.outstanding'),     value: formatCurrency(data.summary.outstanding, lang) },
+                        hasReturns(data.summary) &&
+                        { label: t('reports.returns.profitReversed'), value: takenOff(data.summary.returns_profit_reversed, lang) },
                         { label: t('orders.detail.totalProfit'),     value: noKnownCost(data.summary) ? '—' : formatCurrency(data.summary.gross_profit, lang) },
+                        data.summary.returns_excluded_count > 0 &&
+                        { label: t('reports.returns.excluded'),      value: formatCurrency(data.summary.returns_excluded_from_profit, lang) },
+                        hasReturns(data.summary) && data.summary.returns_cost_difference !== 0 &&
+                        { label: t('reports.returns.costDifference'), value: formatCurrency(data.summary.returns_cost_difference, lang) },
                         data.summary.sales_excluded_from_profit > 0 &&
                         { label: t('reports.print.excludedFromProfit'), value: `${formatCurrency(data.summary.sales_excluded_from_profit, lang)} · ${t('reports.print.ordersShort', { count: formatNumber(data.summary.orders_excluded_from_profit) })}` },
                         { label: t('reports.print.totalExpenses'),   value: formatCurrency(data.summary.total_expenses ?? 0, lang) },
