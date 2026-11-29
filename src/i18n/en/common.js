@@ -49,6 +49,7 @@ export default {
     viewAll: 'View all',
     quantity: 'Quantity',
     product: 'Product',
+    unit: 'Unit',
     warehouse: 'Warehouse',
     shelf: 'Shelf',
     name: 'Name',

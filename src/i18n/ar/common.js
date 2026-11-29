@@ -49,6 +49,7 @@ export default {
     viewAll: 'عرض الكل',
     quantity: 'الكمية',
     product: 'المنتج',
+    unit: 'الوحدة',
     warehouse: 'المخزن',
     shelf: 'الرف',
     name: 'الاسم',
