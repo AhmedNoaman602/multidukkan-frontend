@@ -97,6 +97,16 @@ export default {
         totalProfit: 'Total profit',
         notesPlaceholder: 'Add notes…',
         loadFailed: 'Something went wrong loading the order.',
+        returnItems: 'Return items',
+        returnedCount: '{count} returned',
+        returns: 'Returns',
+        returnBy: 'by {name}',
+        returnReversed: 'Reversed',
+        returnValue: 'Value',
+        returnOffset: 'Taken off debt',
+        returnCash: 'Cash given back',
+        returnCredit: 'Kept as credit',
+        profitReturnsNote: 'Returns aren\'t deducted here yet.',
     },
 
     cancelModal: {
@@ -122,11 +132,52 @@ export default {
             other_unpaid_invoices: 'The customer owes on other invoices, so this can\'t be kept as credit.',
             no_settlement_available: 'Settle the customer\'s other invoices first, then cancel this one.',
             return_offset: 'This invoice was settled by a customer return, so it can\'t be cancelled.',
+            has_returns: 'Items from this invoice were returned, so it can\'t be cancelled.',
         },
         warning: 'Stock goes back and the invoice is removed from the customer\'s debt. This can\'t be undone.',
         keep: 'Keep the order',
         confirm: 'Cancel order',
         cancelling: 'Cancelling…',
+    },
+
+    returnModal: {
+        title: 'Return items from {invoice}',
+        pickItems: 'Enter how many of each item come back.',
+        lineStatus: 'Sold {sold} · already returned {returned} · can return {left}',
+        allReturned: 'Everything on this line was returned.',
+        quantityFor: 'Quantity of {product} to return',
+        errors: {
+            not_whole: 'Whole units only.',
+            too_many: 'Only {count} can still come back.',
+        },
+        calculating: 'Working out what this gives back…',
+        previewFailed: 'Something went wrong working out this return.',
+        value: 'Return value',
+        pays: 'Taken off what\'s owed on {invoice}',
+        leftover: 'Left to give back',
+        howToGiveBack: 'How should the {amount} left be given back?',
+        options: {
+            cash: {
+                label: 'Give it back in cash',
+                hint: '{amount} leaves the cash drawer.',
+            },
+            credit: {
+                label: 'Keep as customer credit',
+                hint: '{amount} stays on the customer\'s account for later invoices.',
+            },
+        },
+        reasons: {
+            staff_cash_off: 'Cash refunds by staff are turned off.',
+        },
+        blocked: {
+            staff_cash_off: 'This return can only be given back in cash, and cash refunds by staff are turned off. Ask the owner or a store manager.',
+        },
+        noUndo: 'A return can\'t be undone yet. Check the items and quantities before confirming.',
+        close: 'Close',
+        confirm: 'Confirm return',
+        saving: 'Saving…',
+        saved: 'Return {number} saved.',
+        failed: 'Something went wrong saving the return.',
     },
 
     invoice: {

@@ -15,6 +15,7 @@ export const typeStyles = {
   // inventory
   SALE: 'bg-blue-500/20 text-blue-400',
   RETURN: 'bg-teal-500/20 text-teal-400',
+  CUSTOMER_RETURN: 'bg-teal-500/20 text-teal-400',
   TRANSFER_IN: 'bg-cyan-500/20 text-cyan-400',
   TRANSFER_OUT: 'bg-orange-500/20 text-orange-400',
   TRANSFER: 'bg-cyan-500/20 text-cyan-400',

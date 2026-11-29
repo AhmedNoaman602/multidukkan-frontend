@@ -16,6 +16,7 @@ export default {
     reports: 'Reports',
     suppliers: 'Suppliers',
     stockTransfers: 'Transfers',
+    returns: 'Returns',
     auditLog: 'Activity',
     settings: 'Settings',
 

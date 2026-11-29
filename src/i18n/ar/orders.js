@@ -97,6 +97,16 @@ export default {
         totalProfit: 'إجمالي الربح',
         notesPlaceholder: 'أضف ملاحظات...',
         loadFailed: 'حصلت مشكلة في تحميل الطلب',
+        returnItems: 'مرتجع',
+        returnedCount: 'اترجع {count}',
+        returns: 'المرتجعات',
+        returnBy: 'بواسطة {name}',
+        returnReversed: 'ملغي',
+        returnValue: 'القيمة',
+        returnOffset: 'خصم من المديونية',
+        returnCash: 'اترد كاش',
+        returnCredit: 'اتساب رصيد للعميل',
+        profitReturnsNote: 'المرتجعات لسه مش متخصومة هنا.',
     },
 
     cancelModal: {
@@ -122,11 +132,52 @@ export default {
             other_unpaid_invoices: 'على العميل فواتير تانية مش متسددة، فمينفعش المبلغ يفضل رصيد.',
             no_settlement_available: 'سدّد فواتير العميل التانية الأول، وبعدين ألغِ الفاتورة دي.',
             return_offset: 'الفاتورة دي اتسوّت بمرتجع من العميل، فمينفعش تتلغي.',
+            has_returns: 'اترجع أصناف من الفاتورة دي، فمينفعش تتلغي.',
         },
         warning: 'المخزون هيرجع والفاتورة هتتشال من مديونية العميل. مش هتقدر ترجع في الخطوة دي.',
         keep: 'سيب الطلب',
         confirm: 'إلغاء الطلب',
         cancelling: 'جاري الإلغاء…',
+    },
+
+    returnModal: {
+        title: 'مرتجع من فاتورة {invoice}',
+        pickItems: 'اكتب كام قطعة راجعة من كل صنف.',
+        lineStatus: 'اتباع {sold} · اترجع قبل كده {returned} · ممكن يرجع {left}',
+        allReturned: 'كل اللي في السطر ده اترجع.',
+        quantityFor: 'كمية {product} الراجعة',
+        errors: {
+            not_whole: 'وحدات كاملة بس.',
+            too_many: 'فاضل {count} بس ممكن يرجعوا.',
+        },
+        calculating: 'بنحسب المرتجع ده هيرجّع كام…',
+        previewFailed: 'حصلت مشكلة في حساب المرتجع ده',
+        value: 'قيمة المرتجع',
+        pays: 'يتخصم من المتبقي على فاتورة {invoice}',
+        leftover: 'الباقي اللي هيرجع للعميل',
+        howToGiveBack: 'الـ {amount} الباقيين يرجعوا إزاي؟',
+        options: {
+            cash: {
+                label: 'يرجعوا كاش',
+                hint: '{amount} هيخرجوا من الدرج.',
+            },
+            credit: {
+                label: 'يتسابوا رصيد للعميل',
+                hint: '{amount} هيفضلوا على حساب العميل للفواتير الجاية.',
+            },
+        },
+        reasons: {
+            staff_cash_off: 'ردّ الفلوس كاش بواسطة الموظفين متقفل.',
+        },
+        blocked: {
+            staff_cash_off: 'المرتجع ده لازم يرجع كاش، وردّ الفلوس كاش بواسطة الموظفين متقفل. اطلب من المالك أو مدير المتجر.',
+        },
+        noUndo: 'المرتجع لسه مينفعش يتلغي. راجع الأصناف والكميات قبل التأكيد.',
+        close: 'إغلاق',
+        confirm: 'تأكيد المرتجع',
+        saving: 'جاري الحفظ…',
+        saved: 'تم حفظ المرتجع {number}.',
+        failed: 'حصلت مشكلة في حفظ المرتجع',
     },
 
     invoice: {

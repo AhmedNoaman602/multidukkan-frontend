@@ -22,6 +22,7 @@ export default {
         vodafone_cash: 'فودافون كاش',
         orange_cash: 'أورنج كاش',
         check: 'شيك',
+        return_offset: 'خصم مرتجع',
     },
 
     // بيان رقم المرجع المطلوب حسب طريقة الدفع.
@@ -72,6 +73,7 @@ export default {
         ADJUSTMENT_OUT: 'تسوية خصم',
         PURCHASE_IN: 'وارد مشتريات',
         PURCHASE_OUT: 'صادر مشتريات',
+        CUSTOMER_RETURN: 'مرتجع عميل',
         created: 'إنشاء',
         updated: 'تعديل',
         deleted: 'حذف',
@@ -87,6 +89,7 @@ export default {
         PurchaseOrder: 'أمر شراء',
         Expense: 'مصروف',
         StockTransfer: 'تحويل مخزون',
+        CustomerReturn: 'مرتجع عميل',
     },
 
     // المفاتيح مطابقة لـ Expense::CATEGORIES في الباك إند بالظبط.

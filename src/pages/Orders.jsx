@@ -9,6 +9,7 @@ import SearchInput from '../components/SearchInput'
 import Modal from '../components/Modal'
 import StatBoxes from '../components/StatBoxes'
 import RefundModal from '../components/RefundModal'
+import { canGiveRefund } from '../lib/permissions'
 import {useToast} from '../hooks/useToast'
 import QuickSaleModal from '../components/QuickSaleModal'
 import { useTranslation } from '../i18n/useTranslation'
@@ -36,6 +37,7 @@ export default function Orders() {
     const [showQuickSale, setShowQuickSale] = useState(false)
     const [quickSaleProducts, setQuickSaleProducts] = useState([])
     const user = JSON.parse(localStorage.getItem('user') || '{}')
+    const canRefund = canGiveRefund(user)
     const { showToast } = useToast()
     const { t, lang, dir } = useTranslation()
 
@@ -365,7 +367,7 @@ const fetchQuickSaleData = async () => {
                                                 {t('orders.list.pay')}
                                             </button>
                                         )}
-                                        {order.refundable_amount > 0 && !isWalkIn(order) && (
+                                        {order.refundable_amount > 0 && !isWalkIn(order) && canRefund && (
                                          <button
                                                onClick={(e) => {
                                                     e.stopPropagation()
@@ -376,7 +378,7 @@ const fetchQuickSaleData = async () => {
                                              {t('orders.list.refund')}
                                          </button>
                                         )}
-                                        {order.refundable_amount === 0 && order.payments_count > 0 && !isWalkIn(order) && (
+                                        {order.refundable_amount === 0 && order.payments_count > 0 && !isWalkIn(order) && canRefund && (
    <span
     title={t('orders.list.refundNotEligible')}
     className="px-3 py-1 bg-gray-500/10 border border-gray-500/20 text-gray-500 text-xs font-medium rounded-lg cursor-help"
