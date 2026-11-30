@@ -11,6 +11,19 @@ export default {
     noPayments: 'مفيش دفعات.',
     noExpenses: 'مفيش مصروفات.',
 
+    returns: {
+        title: 'مرتجعات العملاء',
+        netRevenue: 'صافي الإيرادات',
+        value: 'المرتجعات',
+        count: '{count} مرتجع',
+        reversed: 'مرتجعات اتلغت',
+        profitReversed: 'ربح اتخصم',
+        originalCost: 'بتكلفة البيع {amount}',
+        costDifference: 'فرق التكلفة على المرتجعات',
+        costDifferenceHint: 'تكلفة النهارده مقابل تكلفة البيع. للعلم بس، مش داخل في الربح.',
+        excluded: 'منها بدون تكلفة (خارج الربح)',
+    },
+
     print: {
         loadFailed: 'حصلت مشكلة في تحميل التقرير',
         salesReport: 'تقرير المبيعات',

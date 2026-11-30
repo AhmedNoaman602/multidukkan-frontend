@@ -11,6 +11,19 @@ export default {
     noPayments: 'No payments.',
     noExpenses: 'No expenses.',
 
+    returns: {
+        title: 'Customer returns',
+        netRevenue: 'Net revenue',
+        value: 'Returns',
+        count: '{count} returns',
+        reversed: 'Reversed returns',
+        profitReversed: 'Profit taken back',
+        originalCost: 'at original cost {amount}',
+        costDifference: 'Cost difference on returns',
+        costDifferenceHint: 'Today\'s cost vs. the sale cost. For information only, not in profit.',
+        excluded: 'Of which without cost (not in profit)',
+    },
+
     print: {
         loadFailed: 'Something went wrong loading the report.',
         salesReport: 'Sales Report',
