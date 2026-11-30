@@ -176,15 +176,28 @@ const updateCartItem = (productId, field, value) => {
         PURCHASE_REVERSAL: 'bg-yellow-500/20 text-yellow-400',
         SUPPLIER_PAYMENT: 'bg-green-500/20 text-green-400',
         SUPPLIER_PAYMENT_REVERSAL: 'bg-orange-500/20 text-orange-400',
+        SUPPLIER_CREDIT_CONSUMED: 'bg-purple-500/20 text-purple-400',
+        SUPPLIER_CREDIT_RESTORED: 'bg-blue-500/20 text-blue-400',
     }
 
     const unpaidOrders = purchaseOrders.
     filter(o => o.status === 'unpaid')
     .sort((a, b) => a.id - b.id)
 
+    // Credit-paid rows are undone by cancelling their purchase order, not reversed by hand.
+    const reversiblePayments = payments.filter(p => p.method !== 'credit')
+
     const ordersWithPayments = purchaseOrders.filter(o =>
-        payments.some(p => p.purchase_order_id === o.id)
+        reversiblePayments.some(p => p.purchase_order_id === o.id)
     )
+
+    if (reversiblePayments.some(p => p.purchase_order_id === null)) {
+        ordersWithPayments.push({
+            id: 0,
+            invoice_number: t('suppliers.balance.advancePayment'),
+            total: reversiblePayments.filter(p => p.purchase_order_id === null).reduce((sum, p) => sum + Number(p.amount), 0),
+        })
+    }
 
     return (
         <div className="max-w-4xl">
@@ -199,7 +212,7 @@ const updateCartItem = (productId, field, value) => {
                     <div>
                         <p className="text-gray-400 text-sm mb-1">{t('customers.balance.currentBalance')}</p>
                         <p className={`text-4xl font-bold ${isOwed ? 'text-red-400' : isOverpaid ? 'text-yellow-400' : 'text-gray-400'}`}>
-                            {formatCurrency(balance.balance, lang)}
+                            {formatCurrency(Math.abs(balance.balance), lang)}
                         </p>
                         <p className={`text-sm mt-1 ${isOwed ? 'text-red-400' : isOverpaid ? 'text-yellow-400' : 'text-green-400'}`}>
                             {isOwed ? t('suppliers.balance.statusOwed') : isOverpaid ? t('suppliers.balance.statusOverpaid') : t('customers.balance.statusSettled')}
@@ -209,22 +222,18 @@ const updateCartItem = (productId, field, value) => {
     <div className="flex gap-2">
         <button
             onClick={() => setReverseModal(true)}
-            disabled={payments.length === 0}
+            disabled={reversiblePayments.length === 0}
             className="px-4 py-2 bg-orange-600 hover:bg-orange-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg transition-colors"
         >
             {t('suppliers.balance.reversePayment')}
         </button>
         <button
             onClick={() => setPaymentModal(true)}
-            disabled={!isOwed}
             className="px-4 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg transition-colors"
         >
             {t('suppliers.balance.payToSupplier')}
         </button>
     </div>
-    {!isOwed && (
-        <p className="text-xs text-gray-500">{t('suppliers.balance.noBalanceDue')}</p>
-    )}
 </div>
                 </div>
             </div>
@@ -385,7 +394,9 @@ const updateCartItem = (productId, field, value) => {
                         {payments.map(p => (
                             <tr key={p.id}
                                 className="hover:bg-gray-800/50 transition-colors">
-                                <td className="px-4 py-3 text-gray-400 text-sm font-mono">{formatIdentifier(p.invoice_number)}</td>
+                                <td className="px-4 py-3 text-gray-400 text-sm font-mono">
+                                    {p.purchase_order_id ? formatIdentifier(p.invoice_number) : t('suppliers.balance.advancePayment')}
+                                </td>
                                 <td className="px-4 py-3 text-white text-sm">{formatCurrency(p.amount, lang)}</td>
                                 <td className="px-4 py-3 text-gray-400 text-sm">{t(`enums.paymentMethod.${p.method}`)}</td>
                                 <td className="px-4 py-3 text-gray-400 text-sm">
@@ -439,7 +450,7 @@ const updateCartItem = (productId, field, value) => {
                 open={reverseModal}
                 onClose={() => setReverseModal(false)}
                 orders={ordersWithPayments}
-                payments={payments}
+                payments={reversiblePayments}
                 onSuccess={invalidateBalance}
             />
 
@@ -506,6 +517,8 @@ const updateCartItem = (productId, field, value) => {
                                 </select>
                             </div>
                         </div>
+
+                        <p className="text-xs text-gray-500">{t('suppliers.balance.creditHint')}</p>
 
                         <div className="flex justify-end gap-2 pt-2">
                             <button
