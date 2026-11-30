@@ -106,7 +106,7 @@ export default function CustomerBalance() {
     if (isLoading) return <LoadingSpinner />
     if (!data) return null
 
-        const visiblePayments = data.payments.filter(p => !p.is_auto_reversible)
+        const visiblePayments = data.payments.filter(p => !p.is_auto_reversible && p.method !== 'return_offset')
 
     const isOwed  = data.balance > 0
     const isCredit = data.balance < 0
