@@ -1,7 +1,7 @@
 export default {
     title: 'Returns',
     loadFailed: 'Something went wrong loading the returns.',
-    searchPlaceholder: 'Return number, invoice or customer',
+    searchPlaceholder: 'Return number, invoice, customer or product',
     empty: 'No returns yet. A return is taken from its invoice.',
     emptyFiltered: 'No returns match these filters.',
     reversed: 'Reversed',
@@ -9,7 +9,13 @@ export default {
     picker: {
         title: 'Which invoice is the return from?',
         placeholder: 'Invoice number or customer name',
-        hint: 'Type an invoice number or a customer name.',
+        hint: 'Type an invoice number or a customer name, or pick the returned product or a date range.',
+        productPlaceholder: 'Returned product (if there is no invoice number)',
+        product: 'Product: {name}',
+        clearProduct: 'Clear',
+        sold: 'Sold on this invoice: {quantity}',
+        dateFrom: 'From',
+        dateTo: 'To',
         searching: 'Searching…',
         searchFailed: 'Something went wrong searching the invoices.',
         empty: 'No invoices match.',
