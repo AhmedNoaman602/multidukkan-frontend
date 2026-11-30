@@ -4,17 +4,18 @@ import { useParams, useNavigate } from 'react-router-dom'
 import api from '../api/axios'
 import LoadingSpinner from '../components/LoadingSpinner'
 import BackButton from '../components/BackButton'
+import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCode, formatCurrency, formatDate, formatIdentifier, formatNumber, formatPrice } from '../lib/format'
 
 export default function PurchaseOrderDetail() {
     const { id } = useParams()
     const navigate = useNavigate()
-    const [error, setError] = useState('')
     const [cancelling, setCancelling] = useState(false)
     const [showConfirm, setShowConfirm] = useState(false)
     const user = JSON.parse(localStorage.getItem('user') || '{}')
     const { t, lang } = useTranslation()
+    const { showToast } = useToast()
 
     const { data: order, isLoading, isError } = useQuery({
         queryKey: ['purchase-orders', id],
@@ -27,7 +28,7 @@ export default function PurchaseOrderDetail() {
             await api.delete(`/purchase-orders/${id}`)
             navigate('/purchase-orders')
         } catch (err) {
-            setError(err.response?.data?.message || t('purchaseOrders.detail.cancelFailed'))
+            showToast(err.response?.data?.message || t('purchaseOrders.detail.cancelFailed'), 'error')
             setShowConfirm(false)
         } finally {
             setCancelling(false)
@@ -59,12 +60,6 @@ export default function PurchaseOrderDetail() {
                     )}
                 </div>
             </div>
-
-            {error && (
-                <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-lg mb-6 text-sm">
-                    {error}
-                </div>
-            )}
 
             {/* Order header */}
             <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 mb-6">

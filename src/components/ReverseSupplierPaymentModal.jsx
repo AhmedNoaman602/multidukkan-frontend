@@ -29,8 +29,9 @@ export default function ReverseSupplierPaymentModal({
     }, [open, orders])
 
     // Filter payments by selected order
+    // Order id 0 stands for payments kept as credit (no purchase order).
     const filteredPayments = (payments ?? []).filter(p =>
-        reverseForm.order_id ? p.purchase_order_id === parseInt(reverseForm.order_id) : true
+        reverseForm.order_id ? (p.purchase_order_id ?? 0) === parseInt(reverseForm.order_id) : true
     )
 
     const selected = filteredPayments.find(p => p.id === parseInt(reverseForm.payment_id))
@@ -111,7 +112,11 @@ export default function ReverseSupplierPaymentModal({
                             <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
                                 <p className="text-blue-400 text-sm">
                                     {t('suppliers.balance.reverseConfirmPrefix')} <span className="font-bold">{formatCurrency(selected.amount, lang)}</span>{' '}
-                                    {t('suppliers.balance.reverseConfirmSuffix', { invoice: formatIdentifier(selected.invoice_number) })}
+                                    {t('suppliers.balance.reverseConfirmSuffix', {
+                                        invoice: selected.purchase_order_id
+                                            ? formatIdentifier(selected.invoice_number)
+                                            : t('suppliers.balance.advancePayment'),
+                                    })}
                                     <span className="text-blue-600 text-xs ms-1">{t('suppliers.balance.reverseNote')}</span>
                                 </p>
                             </div>

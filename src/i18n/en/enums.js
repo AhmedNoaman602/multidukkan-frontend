@@ -23,6 +23,7 @@ export default {
         orange_cash: 'Orange Cash',
         check: 'Cheque',
         return_offset: 'Return offset',
+        credit: 'From credit',
     },
 
     // Which reference field to ask for, per payment method.
@@ -64,6 +65,8 @@ export default {
         PURCHASE_REVERSAL: 'Purchase Reversal',
         SUPPLIER_PAYMENT: 'Supplier Payment',
         SUPPLIER_PAYMENT_REVERSAL: 'Supplier Payment Reversal',
+        SUPPLIER_CREDIT_CONSUMED: 'Supplier Credit Used',
+        SUPPLIER_CREDIT_RESTORED: 'Supplier Credit Restored',
         SALE: 'Sale',
         RETURN: 'Stock Return',
         TRANSFER_IN: 'Transfer In',

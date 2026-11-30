@@ -23,6 +23,7 @@ export default {
         orange_cash: 'أورنج كاش',
         check: 'شيك',
         return_offset: 'خصم مرتجع',
+        credit: 'من الرصيد',
     },
 
     // بيان رقم المرجع المطلوب حسب طريقة الدفع.
@@ -64,6 +65,8 @@ export default {
         PURCHASE_REVERSAL: 'عكس قيد شراء',
         SUPPLIER_PAYMENT: 'دفعة لمورد',
         SUPPLIER_PAYMENT_REVERSAL: 'عكس دفعة مورد',
+        SUPPLIER_CREDIT_CONSUMED: 'استخدام رصيد مورد',
+        SUPPLIER_CREDIT_RESTORED: 'رجوع رصيد مورد',
         SALE: 'بيع',
         RETURN: 'مرتجع مخزون',
         TRANSFER_IN: 'تحويل وارد',
