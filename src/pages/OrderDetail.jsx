@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useParams, useNavigate } from 'react-router-dom'
+import { Link, useParams, useNavigate } from 'react-router-dom'
 import api from '../api/axios'
 import LoadingSpinner from '../components/LoadingSpinner'
 import BackButton from '../components/BackButton'
@@ -370,8 +370,10 @@ function ReturnRow({ ret }) {
         <div className={`border border-gray-800 rounded-lg p-4 ${reversed ? 'opacity-60' : ''}`}>
             <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                    <p className="text-white font-mono font-semibold">
-                        {formatIdentifier(ret.return_number)}
+                    <p className="font-mono font-semibold">
+                        <Link to={`/returns/${ret.id}`} className="text-blue-400 hover:text-blue-300">
+                            {formatIdentifier(ret.return_number)}
+                        </Link>
                         {reversed && (
                             <span className="ms-2 px-2 py-0.5 rounded bg-gray-500/20 text-gray-400 text-xs font-sans">
                                 {t('orders.detail.returnReversed')}
@@ -386,6 +388,13 @@ function ReturnRow({ ret }) {
                 <div className="text-end">
                     <p className="text-gray-400 text-xs">{t('orders.detail.returnValue')}</p>
                     <p className="text-white font-semibold">{formatCurrency(ret.total_value, lang)}</p>
+                    <button
+                        type="button"
+                        onClick={() => window.open(`/returns/${ret.id}/slip`, '_blank')}
+                        className="mt-2 px-3 py-1 bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-medium rounded-lg hover:bg-green-500/20 transition-colors"
+                    >
+                        {t('returns.slip.button')}
+                    </button>
                 </div>
             </div>
 

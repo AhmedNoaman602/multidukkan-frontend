@@ -42,6 +42,8 @@ import GlobalSearch from './components/GlobalSearch'
 import { canViewCostData, canViewReports, canTransferStock } from './lib/permissions'
 import StockTransfers from './pages/StockTransfers'
 import CustomerReturns from './pages/CustomerReturns'
+import ReturnSlip from './pages/ReturnSlip'
+import ReturnDetail from './pages/ReturnDetail'
 
 // Simple auth check — is the user logged in at all?
 // Does NOT check has_store here. That's AuthGate's job with fresh data.
@@ -73,11 +75,13 @@ function ChatWidgetGuard() {
     (location.pathname.startsWith('/orders/') || location.pathname.startsWith('/purchase-orders/')) 
     
     const isReportPrint = location.pathname === '/reports/print'
+    const isReturnSlip = /^\/returns\/[^/]+\/slip$/.test(location.pathname)
 
     if (
         hiddenRoutes.includes(location.pathname) ||
         isInvoicePage ||
-        isReportPrint
+        isReportPrint ||
+        isReturnSlip
     ) {
         return null
     }
@@ -206,6 +210,11 @@ export default function App() {
                             <Layout><CreateOrder /></Layout>
                         </PrivateRoute>
                     } />
+                    <Route path="/returns/:id/slip" element={
+                        <PrivateRoute>
+                            <ReturnSlip />
+                        </PrivateRoute>
+                    } />
                     <Route path="/orders/:id/invoice" element={
                         <PrivateRoute>
                             <OrderInvoice />
@@ -215,6 +224,12 @@ export default function App() {
                         <PrivateRoute>
                             <Sidebar />
                             <Layout><OrderDetail /></Layout>
+                        </PrivateRoute>
+                    } />
+                    <Route path="/returns/:id" element={
+                        <PrivateRoute>
+                            <Sidebar />
+                            <Layout><ReturnDetail /></Layout>
                         </PrivateRoute>
                     } />
                     <Route path="/customers/:id/balance" element={

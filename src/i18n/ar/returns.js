@@ -16,8 +16,14 @@ export default {
         opening: 'بنفتح…',
         openFailed: 'حصلت مشكلة في فتح الفاتورة',
     },
-    showMore: 'عرض {count} كمان',
-    showLess: 'عرض أقل',
+    itemsCount: 'الأصناف: {count}',
+
+    detail: {
+        title: 'مرتجع',
+        items: 'الأصناف المرتجعة',
+        settlement: 'اتسوّى إزاي',
+        notes: 'ملاحظات',
+    },
 
     totals: {
         count: 'عدد المرتجعات',
@@ -31,6 +37,18 @@ export default {
         invoice: 'الفاتورة',
         items: 'الأصناف',
         value: 'القيمة',
+        returnNo: 'رقم المرتجع',
         settled: 'اتسوّى إزاي',
+    },
+
+    slip: {
+        title: 'فاتورة المرتجع',
+        button: 'فاتورة المرتجع',
+        loadFailed: 'حصلت مشكلة في تحميل المرتجع',
+        fromInvoice: 'من فاتورة',
+        invoiceDate: 'تاريخ الفاتورة',
+        total: 'قيمة المرتجع',
+        settledAs: 'اتسوّى إزاي',
+        offInvoice: 'خصم من فاتورة {number}',
     },
 }
