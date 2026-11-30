@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query'
-import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import api from '../api/axios'
 import LoadingSpinner from '../components/LoadingSpinner'
 import InvoicePickerModal from '../components/InvoicePickerModal'
@@ -9,7 +9,6 @@ import ReturnModal from '../components/ReturnModal'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCurrency, formatDate, formatIdentifier, formatNumber } from '../lib/format'
-import { visibleItems } from '../lib/returns'
 
 const SETTLEMENT = [
     ['offset_amount', 'offset'],
@@ -17,141 +16,128 @@ const SETTLEMENT = [
     ['credit_amount', 'credit'],
 ]
 
-function useExpandableRow(returns) {
-    const [expanded, setExpanded] = useState(false)
-    const lines = returns.flatMap(ret => ret.items.map(item => ({ ret, item })))
-    const { shown, hidden } = visibleItems(lines, expanded)
-    const foldable = lines.length > 2
-    const toggle = () => setExpanded(open => !open)
+// The whole row opens the return's own page, like a row on the Orders list.
+function useOpenRow(ret) {
+    const navigate = useNavigate()
+    const open = () => navigate(`/returns/${ret.id}`)
 
-    const rowProps = foldable ? {
-        onClick: toggle,
+    return {
+        onClick: open,
         onKeyDown: e => {
             if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault()
-                toggle()
+                open()
             }
         },
         tabIndex: 0,
-        'aria-expanded': expanded,
-    } : {}
-
-    return { shown, hidden, expanded, foldable, rowProps }
+        role: 'link',
+    }
 }
 
-const stopRowToggle = e => e.stopPropagation()
+function settledParts(ret) {
+    return SETTLEMENT.filter(([field]) => Number(ret[field]) > 0)
+}
 
-function ReturnedItems({ shown, hidden, expanded, foldable }) {
-    const { t, lang } = useTranslation()
+function itemCount(ret) {
+    return ret.items.reduce((count, item) => count + Number(item.quantity), 0)
+}
+
+// Same look and behaviour as the Invoice button on the Orders list.
+function PrintButton({ ret }) {
+    const { t } = useTranslation()
 
     return (
-        <div>
-        <ul className="divide-y divide-gray-800/70">
-            {shown.map(({ ret, item }) => (
-                <li key={item.id} className={`py-1.5 first:pt-0 last:pb-0 ${ret.status === 'reversed' ? 'opacity-60' : ''}`}>
-                    <div className="flex items-baseline justify-between gap-3">
-                        <span className="min-w-0">
-                            <span className="text-white">{item.product_name}</span>
-                            <span className="text-gray-400 ms-2 whitespace-nowrap">× {formatNumber(item.quantity)}</span>
-                            {item.unit_name && <span className="text-gray-500 text-xs ms-1">{item.unit_name}</span>}
-                        </span>
-                        <span className="text-gray-300 whitespace-nowrap">{formatCurrency(item.line_value, lang)}</span>
-                    </div>
-                    <div className="text-gray-500 text-xs mt-0.5">
-                        <span className="font-mono">{formatIdentifier(ret.return_number)}</span>
-                        <span> · {formatDate(ret.return_date, lang)}</span>
-                        {ret.status === 'reversed' && (
-                            <span className="ms-2 px-1.5 py-0.5 rounded bg-gray-500/20 text-gray-400">{t('returns.reversed')}</span>
-                        )}
-                    </div>
-                </li>
-            ))}
-        </ul>
-        {foldable && (
-            <p className="mt-2 flex items-center gap-1 text-xs text-blue-400">
-                <ChevronDown size={14} className={`transition-transform ${expanded ? 'rotate-180' : ''}`} />
-                {expanded ? t('returns.showLess') : t('returns.showMore', { count: formatNumber(hidden) })}
-            </p>
-        )}
-        </div>
+        <button
+            type="button"
+            onClick={e => { e.stopPropagation(); window.open(`/returns/${ret.id}/slip`, '_blank') }}
+            className="px-3 py-1 bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-medium rounded-lg hover:bg-green-500/20 transition-colors whitespace-nowrap"
+        >
+            {t('returns.slip.button')}
+        </button>
     )
 }
 
-function settledChips(amounts, t, lang) {
-    return settledParts(amounts).map(([field, key]) => (
-        <span key={key} className="px-2 py-1 rounded bg-gray-800 text-gray-300 text-xs">
-            {t(`returns.totals.${key}`)}: {formatCurrency(amounts[field], lang)}
-        </span>
-    ))
+function ReversedBadge({ ret }) {
+    const { t } = useTranslation()
+    if (ret.status !== 'reversed') return null
+
+    return <span className="ms-2 px-1.5 py-0.5 rounded bg-gray-500/20 text-gray-400 text-xs font-sans">{t('returns.reversed')}</span>
 }
 
-function InvoiceReturnsCard({ row }) {
+function ReturnCard({ ret }) {
     const { t, lang } = useTranslation()
-    const { rowProps, ...items } = useExpandableRow(row.returns)
+    const rowProps = useOpenRow(ret)
 
     return (
         <div
             {...rowProps}
-            className={`bg-gray-900 border border-gray-800 rounded-xl p-4 ${items.foldable ? 'cursor-pointer focus:outline-none focus-visible:border-blue-500' : ''}`}
+            className={`bg-gray-900 border border-gray-800 rounded-xl p-4 cursor-pointer hover:border-gray-700 focus:outline-none focus-visible:border-blue-500 transition-colors ${ret.status === 'reversed' ? 'opacity-60' : ''}`}
         >
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                    {row.order && (
-                        <Link to={`/orders/${row.order.id}`} onClick={stopRowToggle} className="text-blue-400 hover:text-blue-300 font-mono">
-                            {formatIdentifier(row.order.invoice_number)}
-                        </Link>
-                    )}
-                    <p className="text-gray-300 text-sm mt-0.5 truncate">{row.customer?.name || '—'}</p>
+                    <p className="text-white font-mono font-semibold">{formatIdentifier(ret.return_number)}<ReversedBadge ret={ret} /></p>
+                    <p className="text-gray-500 text-xs mt-0.5">{formatDate(ret.return_date, lang)}</p>
                 </div>
-                <p className="text-white font-semibold whitespace-nowrap">{formatCurrency(row.amounts.total_value, lang)}</p>
+                <p className="text-white font-semibold whitespace-nowrap">{formatCurrency(ret.total_value, lang)}</p>
             </div>
-            <div className="mt-3 pt-3 border-t border-gray-800 text-sm"><ReturnedItems {...items} /></div>
-            <div className="flex flex-wrap gap-2 mt-3">{settledChips(row.amounts, t, lang)}</div>
-            <p className="text-gray-500 text-xs mt-2">{creatorsOf(row.returns)}</p>
+            <div className="mt-3 pt-3 border-t border-gray-800 grid grid-cols-2 gap-2 text-sm">
+                <div>
+                    <p className="text-gray-500 text-xs">{t('returns.columns.invoice')}</p>
+                    <p className="text-gray-300 font-mono">{ret.order ? formatIdentifier(ret.order.invoice_number) : '—'}</p>
+                </div>
+                <div>
+                    <p className="text-gray-500 text-xs">{t('common.customer')}</p>
+                    <p className="text-gray-300 truncate">{ret.customer?.name || '—'}</p>
+                </div>
+            </div>
+            <div className="flex flex-wrap gap-2 mt-3">
+                {settledParts(ret).map(([field, key]) => (
+                    <span key={key} className="px-2 py-1 rounded bg-gray-800 text-gray-300 text-xs">
+                        {t(`returns.totals.${key}`)}: {formatCurrency(ret[field], lang)}
+                    </span>
+                ))}
+            </div>
+            <div className="flex items-center justify-between gap-3 mt-3">
+                <p className="text-gray-500 text-xs">
+                    {t('returns.itemsCount', { count: formatNumber(itemCount(ret)) })} · {ret.creator?.name || '—'}
+                </p>
+                <PrintButton ret={ret} />
+            </div>
         </div>
     )
 }
 
-function InvoiceReturnsRow({ row }) {
+function ReturnRow({ ret }) {
     const { t, lang } = useTranslation()
-    const { rowProps, ...items } = useExpandableRow(row.returns)
+    const rowProps = useOpenRow(ret)
 
     return (
         <tr
             {...rowProps}
-            className={`hover:bg-gray-800/50 transition-colors align-top ${items.foldable ? 'cursor-pointer focus:outline-none focus-visible:bg-gray-800/50' : ''}`}
+            className={`hover:bg-gray-800/50 transition-colors align-top cursor-pointer focus:outline-none focus-visible:bg-gray-800/50 ${ret.status === 'reversed' ? 'opacity-60' : ''}`}
         >
-            <td className="px-4 py-3 text-sm whitespace-nowrap">
-                {row.order ? (
-                    <Link to={`/orders/${row.order.id}`} onClick={stopRowToggle} className="text-blue-400 hover:text-blue-300 font-mono">
-                        {formatIdentifier(row.order.invoice_number)}
-                    </Link>
-                ) : '—'}
+            <td className="px-4 py-3 text-sm whitespace-nowrap text-white font-mono font-semibold">
+                {formatIdentifier(ret.return_number)}<ReversedBadge ret={ret} />
             </td>
-            <td className="px-4 py-3 text-gray-300 text-sm">{row.customer?.name || '—'}</td>
-            <td className="px-4 py-3 text-sm min-w-[18rem]"><ReturnedItems {...items} /></td>
-            <td className="px-4 py-3 text-white text-sm font-medium whitespace-nowrap">
-                {formatCurrency(row.amounts.total_value, lang)}
+            <td className="px-4 py-3 text-gray-300 text-sm whitespace-nowrap">{formatDate(ret.return_date, lang)}</td>
+            <td className="px-4 py-3 text-gray-300 text-sm font-mono whitespace-nowrap">
+                {ret.order ? formatIdentifier(ret.order.invoice_number) : '—'}
             </td>
+            <td className="px-4 py-3 text-gray-300 text-sm">{ret.customer?.name || '—'}</td>
+            <td className="px-4 py-3 text-gray-300 text-sm">{formatNumber(itemCount(ret))}</td>
+            <td className="px-4 py-3 text-white text-sm font-medium whitespace-nowrap">{formatCurrency(ret.total_value, lang)}</td>
             <td className="px-4 py-3 text-sm">
-                {settledParts(row.amounts).map(([field, key]) => (
+                {settledParts(ret).map(([field, key]) => (
                     <div key={key} className="whitespace-nowrap text-gray-300">
                         <span className="text-gray-500 text-xs">{t(`returns.totals.${key}`)}:</span>{' '}
-                        {formatCurrency(row.amounts[field], lang)}
+                        {formatCurrency(ret[field], lang)}
                     </div>
                 ))}
             </td>
-            <td className="px-4 py-3 text-gray-400 text-sm">{creatorsOf(row.returns)}</td>
+            <td className="px-4 py-3 text-gray-400 text-sm">{ret.creator?.name || '—'}</td>
+            <td className="px-4 py-3"><PrintButton ret={ret} /></td>
         </tr>
     )
-}
-
-function creatorsOf(returns) {
-    return [...new Set(returns.map(ret => ret.creator?.name).filter(Boolean))].join('، ') || '—'
-}
-
-function settledParts(amounts) {
-    return SETTLEMENT.filter(([field]) => Number(amounts[field]) > 0)
 }
 
 export default function CustomerReturns() {
@@ -373,7 +359,7 @@ export default function CustomerReturns() {
             ) : (
                 <>
                     <div className="lg:hidden space-y-3">
-                        {rows.map(row => <InvoiceReturnsCard key={row.order?.id} row={row} />)}
+                        {rows.map(ret => <ReturnCard key={ret.id} ret={ret} />)}
                         {rows.length === 0 && (
                             <div className="bg-gray-900 border border-gray-800 rounded-xl text-center py-16 text-gray-500">{emptyText}</div>
                         )}
@@ -383,7 +369,7 @@ export default function CustomerReturns() {
                         <table className="w-full">
                             <thead className="bg-gray-800">
                                 <tr>
-                                    {['returns.columns.invoice', 'common.customer', 'returns.columns.items', 'returns.columns.value', 'returns.columns.settled', 'common.createdBy'].map(key => (
+                                    {['returns.columns.returnNo', 'common.date', 'returns.columns.invoice', 'common.customer', 'returns.columns.items', 'returns.columns.value', 'returns.columns.settled', 'common.createdBy', 'common.actions'].map(key => (
                                         <th key={key} className="px-4 py-3 text-start text-xs font-medium text-gray-400 uppercase tracking-wider">
                                             {t(key)}
                                         </th>
@@ -391,7 +377,7 @@ export default function CustomerReturns() {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-800">
-                                {rows.map(row => <InvoiceReturnsRow key={row.order?.id} row={row} />)}
+                                {rows.map(ret => <ReturnRow key={ret.id} ret={ret} />)}
                             </tbody>
                         </table>
 

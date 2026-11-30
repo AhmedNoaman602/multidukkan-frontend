@@ -62,10 +62,3 @@ export function canConfirmReturn(items, choices, selected) {
 
     return choices.options.some(option => option.value === selected && option.disabledReason === null)
 }
-
-// A returns-list row with more than 2 items shows the newest 2 until it is expanded.
-export function visibleItems(items, expanded) {
-    if (expanded || items.length <= 2) return { shown: items, hidden: 0 }
-
-    return { shown: items.slice(0, 2), hidden: items.length - 2 }
-}

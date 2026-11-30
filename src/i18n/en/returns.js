@@ -16,8 +16,14 @@ export default {
         opening: 'Opening…',
         openFailed: 'Something went wrong opening the invoice.',
     },
-    showMore: 'Show {count} more',
-    showLess: 'Show less',
+    itemsCount: 'Items: {count}',
+
+    detail: {
+        title: 'Return',
+        items: 'Returned items',
+        settlement: 'How it was settled',
+        notes: 'Notes',
+    },
 
     totals: {
         count: 'Returns',
@@ -31,6 +37,18 @@ export default {
         invoice: 'Invoice',
         items: 'Items',
         value: 'Value',
+        returnNo: 'Return no.',
         settled: 'Settled as',
+    },
+
+    slip: {
+        title: 'Return invoice',
+        button: 'Return invoice',
+        loadFailed: 'Something went wrong loading the return.',
+        fromInvoice: 'From invoice',
+        invoiceDate: 'Invoice date',
+        total: 'Returned value',
+        settledAs: 'How it was settled',
+        offInvoice: 'Taken off invoice {number}',
     },
 }

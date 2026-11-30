@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { canConfirmReturn, quantityError, returnItems, returnableLines, settlementChoices, visibleItems } from './returns.js'
+import { canConfirmReturn, quantityError, returnItems, returnableLines, settlementChoices } from './returns.js'
 
 const order = {
     items: [
@@ -89,14 +89,4 @@ test('confirm needs items, no block, and an allowed choice when there is one', (
     assert.equal(canConfirmReturn(items, settlementChoices(preview()), 'credit'), true)
     assert.equal(canConfirmReturn(items, settlementChoices(preview({ cash_allowed: false })), 'cash'), false)
     assert.equal(canConfirmReturn(items, settlementChoices(preview({ settlements: ['cash'], cash_allowed: false })), 'cash'), false)
-})
-
-test('a row with up to 2 items shows them all', () => {
-    assert.deepEqual(visibleItems([1, 2], false), { shown: [1, 2], hidden: 0 })
-})
-
-test('a row with more than 2 items shows the first 2 until expanded', () => {
-    assert.deepEqual(visibleItems([1, 2, 3], false), { shown: [1, 2], hidden: 1 })
-    assert.deepEqual(visibleItems([1, 2, 3, 4], false), { shown: [1, 2], hidden: 2 })
-    assert.deepEqual(visibleItems([1, 2, 3, 4], true), { shown: [1, 2, 3, 4], hidden: 0 })
 })
