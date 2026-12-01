@@ -145,10 +145,11 @@ const mergedItems = order.items?.reduce((acc, item) => {
                 <InvoiceTotals rows={[
                     { label: t('orders.subtotal'), amount: order.subtotal },
                     ...(hasDiscount ? [{ label: t('orders.discount'), amount: order.discount, negative: true }] : []),
-                    { label: t('common.total'), amount: order.total, strong: true },
+                    { label: t('orders.list.paidAmount'), amount: order.paid },
                     ...(order.status === 'unpaid' && order.amount_remaining > 0
                         ? [{ label: t('orders.detail.amountDue'), amount: order.amount_remaining, tone: 'text-red-700' }]
                         : []),
+                    { label: t('common.total'), amount: order.total, strong: true },
                 ]} />
 
                 <AmountInWords amount={order.total} />

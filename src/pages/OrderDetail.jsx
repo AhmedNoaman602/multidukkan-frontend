@@ -263,9 +263,9 @@ export default function OrderDetail() {
 )}
 
 
-                        <div className="flex justify-between text-base font-bold text-white border-t border-gray-800 pt-2">
-                            <span>{t('common.total')}</span>
-                            <span>{formatCurrency(order.total, lang)}</span>
+                        <div className="flex justify-between text-sm text-gray-400">
+                            <span>{t('orders.list.paidAmount')}</span>
+                            <span>{formatCurrency(order.paid, lang)}</span>
                         </div>
                         {order.status === 'unpaid' && order.amount_remaining > 0 && (
                             <div className="flex justify-between text-sm text-red-400">
@@ -273,6 +273,10 @@ export default function OrderDetail() {
                                 <span>{formatCurrency(order.amount_remaining, lang)}</span>
                             </div>
                         )}
+                        <div className="flex justify-between text-base font-bold text-white border-t border-gray-800 pt-2">
+                            <span>{t('common.total')}</span>
+                            <span>{formatCurrency(order.total, lang)}</span>
+                        </div>
                     </div>
                 </div>
             </div>
