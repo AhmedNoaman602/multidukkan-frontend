@@ -39,6 +39,7 @@ import ChatWidget from './components/ChatWidget'
 import ReportPrint from './pages/ReportPrint'
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
 import GlobalSearch from './components/GlobalSearch'
+import OfflineBanner from './components/OfflineBanner'
 import { canViewCostData, canViewReports, canTransferStock } from './lib/permissions'
 import StockTransfers from './pages/StockTransfers'
 import CustomerReturns from './pages/CustomerReturns'
@@ -116,9 +117,8 @@ function AuthGate({ children }) {
                 }
             })
             .catch(() => {
-                // Token invalid/expired — clear and send to login
-                localStorage.removeItem('token')
-                localStorage.removeItem('user')
+                // A 401 is handled by the axios interceptor (clears the session, sends to login).
+                // Anything else (no internet, a server error) keeps the user signed in.
             })
     }, [location.pathname])
 
@@ -356,6 +356,7 @@ export default function App() {
                     } />
 
                 </Routes>
+                <OfflineBanner />
                 <Toast/>
                 <ChatWidgetGuard />
             </AuthGate>
