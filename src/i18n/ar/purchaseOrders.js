@@ -41,6 +41,41 @@ export default {
         yesCancel: 'أيوة، الغِ',
     },
 
+    // components/SupplierReturnModal.jsx
+    returnModal: {
+        open: 'مرتجع للمورد',
+        title: 'مرتجع للمورد — {invoice}',
+        pickItems: 'اكتب كام قطعة من كل صنف هترجع للمورد.',
+        loadFailed: 'حصلت مشكلة في تحميل الأصناف.',
+        lineStatus: 'اتشرى {bought} · المتاح للإرجاع {left} · سعر الشراء {price} للوحدة',
+        allReturned: 'الصنف ده اترجع كله قبل كده.',
+        quantityFor: 'الكمية المرتجعة من {product}',
+        from: 'هتطلع من',
+        locationOption: '{name} — موجود {stock} {unit}',
+        amount: 'قيمة المرتجع (جنيه)',
+        aboveCost: 'أكتر من سعر الشراء ({value}). اتأكد إن المورد موافق على السعر ده.',
+        errors: {
+            whole: 'اكتب رقم صحيح.',
+            tooMany: 'المتاح للإرجاع من الصنف ده {count} بس.',
+            noStock: 'الموجود في المكان ده {stock} {unit} بس.',
+            amount: 'القيمة لازم تكون أكبر من صفر.',
+        },
+        calculating: 'جاري الحساب...',
+        previewFailed: 'مقدرناش نحسب المرتجع ده.',
+        value: 'قيمة المرتجع',
+        pays: 'بيسدد فاتورة الشراء {invoice}',
+        leftover: 'الباقي',
+        howToTake: 'الباقي {amount} هتاخده إزاي؟',
+        options: {
+            credit: { label: 'يفضل رصيد عند المورد', hint: '{amount} يفضل رصيد لينا ويتخصم من أول فاتورة شراء جاية.' },
+            cash: { label: 'المورد يرجعه كاش دلوقتي', hint: 'المورد يدفعلك {amount} النهارده.' },
+        },
+        noUndo: 'المرتجع مينفعش يتلغي أو يتعدل بعد الحفظ.',
+        confirm: 'تأكيد المرتجع',
+        failed: 'حصلت مشكلة في حفظ المرتجع.',
+        done: 'تم حفظ المرتجع {number}.',
+    },
+
     invoice: {
         loadFailed: 'حصلت مشكلة في تحميل أمر الشراء',
         notFound: 'أمر الشراء غير موجود',

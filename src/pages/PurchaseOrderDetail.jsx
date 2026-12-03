@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useParams, useNavigate } from 'react-router-dom'
 import api from '../api/axios'
 import LoadingSpinner from '../components/LoadingSpinner'
 import BackButton from '../components/BackButton'
+import SupplierReturnModal from '../components/SupplierReturnModal'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCode, formatCurrency, formatDate, formatIdentifier, formatNumber, formatPrice } from '../lib/format'
@@ -13,9 +14,18 @@ export default function PurchaseOrderDetail() {
     const navigate = useNavigate()
     const [cancelling, setCancelling] = useState(false)
     const [showConfirm, setShowConfirm] = useState(false)
+    const [showReturn, setShowReturn] = useState(false)
     const user = JSON.parse(localStorage.getItem('user') || '{}')
     const { t, lang } = useTranslation()
     const { showToast } = useToast()
+    const queryClient = useQueryClient()
+
+    const handleReturned = (supplierReturn) => {
+        setShowReturn(false)
+        showToast(t('purchaseOrders.returnModal.done', { number: formatIdentifier(supplierReturn.return_number) }), 'success')
+        queryClient.invalidateQueries({ queryKey: ['purchase-orders', id] })
+        queryClient.invalidateQueries({ queryKey: ['suppliers'] })
+    }
 
     const { data: order, isLoading, isError } = useQuery({
         queryKey: ['purchase-orders', id],
@@ -50,6 +60,14 @@ export default function PurchaseOrderDetail() {
                     >
                         🖨️ {t('common.invoice')}
                     </button>
+                    {user.role === 'tenant_admin' && (
+                        <button
+                            onClick={() => setShowReturn(true)}
+                            className="px-4 py-2 bg-teal-500/10 border border-teal-500/20 text-teal-400 text-sm font-medium rounded-lg hover:bg-teal-500/20 transition-colors"
+                        >
+                            ↩ {t('purchaseOrders.returnModal.open')}
+                        </button>
+                    )}
                     {user.role === 'tenant_admin' && (
                         <button
                             onClick={() => setShowConfirm(true)}
@@ -154,6 +172,10 @@ export default function PurchaseOrderDetail() {
                     <p className="text-gray-400 text-xs uppercase tracking-wider mb-2">{t('common.notes')}</p>
                     <p className="text-white text-sm">{order.notes}</p>
                 </div>
+            )}
+
+            {showReturn && (
+                <SupplierReturnModal order={order} onClose={() => setShowReturn(false)} onReturned={handleReturned} />
             )}
 
             {/* Cancel confirm modal */}

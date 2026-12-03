@@ -41,6 +41,41 @@ export default {
         yesCancel: 'Yes, cancel',
     },
 
+    // components/SupplierReturnModal.jsx
+    returnModal: {
+        open: 'Return to supplier',
+        title: 'Return to supplier — {invoice}',
+        pickItems: 'Enter how many of each item go back to the supplier.',
+        loadFailed: 'Something went wrong loading the items.',
+        lineStatus: 'Bought {bought} · can still return {left} · paid {price} each',
+        allReturned: 'Everything on this line was already returned.',
+        quantityFor: 'Quantity of {product} to return',
+        from: 'Take it from',
+        locationOption: '{name} — {stock} {unit} in stock',
+        amount: 'Return value (EGP)',
+        aboveCost: 'Higher than what was paid ({value}). Make sure the supplier agreed to this price.',
+        errors: {
+            whole: 'Enter a whole number.',
+            tooMany: 'Only {count} can still be returned from this line.',
+            noStock: 'Only {stock} {unit} at this location.',
+            amount: 'The value must be more than zero.',
+        },
+        calculating: 'Calculating…',
+        previewFailed: 'Could not calculate this return.',
+        value: 'Return value',
+        pays: 'Pays purchase {invoice}',
+        leftover: 'Left over',
+        howToTake: 'How do you take the remaining {amount}?',
+        options: {
+            credit: { label: 'Keep as credit', hint: '{amount} stays with the supplier and pays the next purchase automatically.' },
+            cash: { label: 'Supplier pays cash now', hint: 'The supplier hands back {amount} today.' },
+        },
+        noUndo: 'A return cannot be undone or edited once saved.',
+        confirm: 'Confirm return',
+        failed: 'Something went wrong saving the return.',
+        done: 'Return {number} saved.',
+    },
+
     invoice: {
         loadFailed: 'Something went wrong loading the purchase order.',
         notFound: 'Purchase order not found',
