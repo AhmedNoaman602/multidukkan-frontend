@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from '../i18n/useTranslation'
+import { useToast } from '../hooks/useToast'
 
 export default function OfflineBanner() {
     const { t } = useTranslation()
+    const { showToast } = useToast()
     const [offline, setOffline] = useState(() => typeof navigator !== 'undefined' && navigator.onLine === false)
+    const wasOffline = useRef(offline)
 
     useEffect(() => {
         const goOffline = () => setOffline(true)
@@ -17,6 +20,11 @@ export default function OfflineBanner() {
             window.removeEventListener('online', goOnline)
         }
     }, [])
+
+    useEffect(() => {
+        if (wasOffline.current && !offline) showToast(t('common.backOnline'), 'success')
+        wasOffline.current = offline
+    }, [offline, showToast, t])
 
     if (!offline) return null
 

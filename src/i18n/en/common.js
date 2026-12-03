@@ -97,4 +97,5 @@ export default {
 
     // Shown while the browser has no internet connection (components/OfflineBanner.jsx)
     offline: 'No internet connection. You are still signed in; wait until it comes back before saving.',
+    backOnline: 'The connection is back. You can save again.',
 }
