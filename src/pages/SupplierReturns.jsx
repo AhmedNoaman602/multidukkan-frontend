@@ -16,7 +16,7 @@ const SETTLEMENT = [
 
 function useOpenRow(ret) {
     const navigate = useNavigate()
-    const open = () => navigate(`/purchase-orders/${ret.purchase_order_id}`)
+    const open = () => navigate(`/supplier-returns/${ret.id}`)
 
     return {
         onClick: open,
@@ -37,6 +37,20 @@ function settledParts(ret) {
 
 function itemCount(ret) {
     return ret.items.reduce((count, item) => count + Number(item.quantity), 0)
+}
+
+function PrintButton({ ret }) {
+    const { t } = useTranslation()
+
+    return (
+        <button
+            type="button"
+            onClick={e => { e.stopPropagation(); window.open(`/supplier-returns/${ret.id}/slip`, '_blank') }}
+            className="px-3 py-1 bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-medium rounded-lg hover:bg-green-500/20 transition-colors whitespace-nowrap"
+        >
+            {t('supplierReturns.slip.button')}
+        </button>
+    )
 }
 
 function ReturnCard({ ret }) {
@@ -72,9 +86,12 @@ function ReturnCard({ ret }) {
                     </span>
                 ))}
             </div>
-            <p className="text-gray-500 text-xs mt-3">
-                {t('returns.itemsCount', { count: formatNumber(itemCount(ret)) })} · {ret.creator?.name || '—'}
-            </p>
+            <div className="flex items-center justify-between gap-3 mt-3">
+                <p className="text-gray-500 text-xs">
+                    {t('returns.itemsCount', { count: formatNumber(itemCount(ret)) })} · {ret.creator?.name || '—'}
+                </p>
+                <PrintButton ret={ret} />
+            </div>
         </div>
     )
 }
@@ -105,6 +122,7 @@ function ReturnRow({ ret }) {
                 ))}
             </td>
             <td className="px-4 py-3 text-gray-400 text-sm">{ret.creator?.name || '—'}</td>
+            <td className="px-4 py-3"><PrintButton ret={ret} /></td>
         </tr>
     )
 }
@@ -293,7 +311,7 @@ export default function SupplierReturns() {
                         <table className="w-full">
                             <thead className="bg-gray-800">
                                 <tr>
-                                    {['returns.columns.returnNo', 'common.date', 'supplierReturns.columns.purchaseOrder', 'common.supplier', 'returns.columns.items', 'returns.columns.value', 'returns.columns.settled', 'common.createdBy'].map(key => (
+                                    {['returns.columns.returnNo', 'common.date', 'supplierReturns.columns.purchaseOrder', 'common.supplier', 'returns.columns.items', 'returns.columns.value', 'returns.columns.settled', 'common.createdBy', 'common.actions'].map(key => (
                                         <th key={key} className="px-4 py-3 text-start text-xs font-medium text-gray-400 uppercase tracking-wider">
                                             {t(key)}
                                         </th>

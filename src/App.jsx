@@ -44,6 +44,8 @@ import { canViewCostData, canViewReports, canTransferStock } from './lib/permiss
 import StockTransfers from './pages/StockTransfers'
 import CustomerReturns from './pages/CustomerReturns'
 import SupplierReturns from './pages/SupplierReturns'
+import SupplierReturnSlip from './pages/SupplierReturnSlip'
+import SupplierReturnDetail from './pages/SupplierReturnDetail'
 import ReturnSlip from './pages/ReturnSlip'
 import ReturnDetail from './pages/ReturnDetail'
 
@@ -77,7 +79,7 @@ function ChatWidgetGuard() {
     (location.pathname.startsWith('/orders/') || location.pathname.startsWith('/purchase-orders/')) 
     
     const isReportPrint = location.pathname === '/reports/print'
-    const isReturnSlip = /^\/returns\/[^/]+\/slip$/.test(location.pathname)
+    const isReturnSlip = /^\/(supplier-)?returns\/[^/]+\/slip$/.test(location.pathname)
 
     if (
         hiddenRoutes.includes(location.pathname) ||
@@ -295,6 +297,21 @@ export default function App() {
                             <RoleRoute allow={canViewCostData}>
                                 <Sidebar />
                                 <Layout><EditSupplier /></Layout>
+                            </RoleRoute>
+                        </PrivateRoute>
+                    } />
+                    <Route path="/supplier-returns/:id/slip" element={
+                        <PrivateRoute>
+                            <RoleRoute allow={canViewCostData}>
+                                <SupplierReturnSlip />
+                            </RoleRoute>
+                        </PrivateRoute>
+                    } />
+                    <Route path="/supplier-returns/:id" element={
+                        <PrivateRoute>
+                            <RoleRoute allow={canViewCostData}>
+                                <Sidebar />
+                                <Layout><SupplierReturnDetail /></Layout>
                             </RoleRoute>
                         </PrivateRoute>
                     } />

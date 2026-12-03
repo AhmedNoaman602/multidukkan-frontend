@@ -8,6 +8,7 @@ export default {
 
     columns: {
         purchaseOrder: 'Purchase order',
+        takenFrom: 'Taken from',
     },
 
     totals: {
@@ -16,5 +17,14 @@ export default {
         offset: 'Taken off purchases',
         cash: 'Cash from supplier',
         credit: 'Kept as credit',
+    },
+
+    slip: {
+        title: 'Purchase return',
+        button: 'Return invoice',
+        loadFailed: 'Something went wrong loading the return.',
+        total: 'Returned value',
+        settledAs: 'How it was settled',
+        offPurchase: 'Taken off purchase {number}',
     },
 }

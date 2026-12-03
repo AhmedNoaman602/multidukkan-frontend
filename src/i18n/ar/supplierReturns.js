@@ -8,6 +8,7 @@ export default {
 
     columns: {
         purchaseOrder: 'أمر الشراء',
+        takenFrom: 'اتسحب من',
     },
 
     totals: {
@@ -16,5 +17,14 @@ export default {
         offset: 'اتخصم من فواتير الشراء',
         cash: 'كاش من المورد',
         credit: 'رصيد عند المورد',
+    },
+
+    slip: {
+        title: 'مرتجع مشتريات',
+        button: 'فاتورة المرتجع',
+        loadFailed: 'حصلت مشكلة في تحميل المرتجع.',
+        total: 'قيمة المرتجع',
+        settledAs: 'اتسوى إزاي',
+        offPurchase: 'اتخصم من فاتورة الشراء {number}',
     },
 }

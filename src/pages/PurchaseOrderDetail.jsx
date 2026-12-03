@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useParams, useNavigate } from 'react-router-dom'
+import { Link, useParams, useNavigate } from 'react-router-dom'
 import api from '../api/axios'
 import LoadingSpinner from '../components/LoadingSpinner'
 import BackButton from '../components/BackButton'
@@ -192,7 +192,9 @@ export default function PurchaseOrderDetail() {
                         {returns.map(ret => (
                             <div key={ret.id} className="py-3 flex flex-wrap items-start justify-between gap-3">
                                 <div>
-                                    <p className="text-white text-sm font-mono">{formatIdentifier(ret.return_number)}</p>
+                                    <Link to={`/supplier-returns/${ret.id}`} className="text-blue-400 hover:text-blue-300 text-sm font-mono">
+                                        {formatIdentifier(ret.return_number)}
+                                    </Link>
                                     <p className="text-gray-500 text-xs mt-0.5">{formatDate(ret.created_at, lang)}</p>
                                 </div>
                                 <div className="text-end">
