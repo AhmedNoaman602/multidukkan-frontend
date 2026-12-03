@@ -17,6 +17,7 @@ export default {
     suppliers: 'الموردين',
     stockTransfers: 'التحويلات',
     returns: 'المرتجعات',
+    supplierReturns: 'مرتجعات الموردين',
     auditLog: 'النشاط',
     settings: 'الإعدادات',
 

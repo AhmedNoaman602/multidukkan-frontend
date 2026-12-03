@@ -43,6 +43,7 @@ import OfflineBanner from './components/OfflineBanner'
 import { canViewCostData, canViewReports, canTransferStock } from './lib/permissions'
 import StockTransfers from './pages/StockTransfers'
 import CustomerReturns from './pages/CustomerReturns'
+import SupplierReturns from './pages/SupplierReturns'
 import ReturnSlip from './pages/ReturnSlip'
 import ReturnDetail from './pages/ReturnDetail'
 
@@ -294,6 +295,14 @@ export default function App() {
                             <RoleRoute allow={canViewCostData}>
                                 <Sidebar />
                                 <Layout><EditSupplier /></Layout>
+                            </RoleRoute>
+                        </PrivateRoute>
+                    } />
+                    <Route path="/supplier-returns" element={
+                        <PrivateRoute>
+                            <RoleRoute allow={canViewCostData}>
+                                <Sidebar />
+                                <Layout><SupplierReturns /></Layout>
                             </RoleRoute>
                         </PrivateRoute>
                     } />

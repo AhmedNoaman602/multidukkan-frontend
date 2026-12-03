@@ -19,6 +19,7 @@ import quickSale from './quickSale'
 import chat from './chat'
 import stockTransfers from './stockTransfers'
 import returns from './returns'
+import supplierReturns from './supplierReturns'
 
 // Add a namespace here as each feature is migrated off hardcoded strings.
 export default {
@@ -43,4 +44,5 @@ export default {
     chat,
     stockTransfers,
     returns,
+    supplierReturns,
 }

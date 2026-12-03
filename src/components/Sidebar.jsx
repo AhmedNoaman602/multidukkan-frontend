@@ -137,6 +137,7 @@ export default function Sidebar() {
         ] },
         { title: t('navigation.groups.suppliers'), items: [
             ...(canSeeCostData ? [{ to: '/suppliers', label: t('navigation.suppliers'), icon: Building2 }] : []),
+            ...(canSeeCostData ? [{ to: '/supplier-returns', label: t('navigation.supplierReturns'), icon: Undo2 }] : []),
         ] },
         { title: t('navigation.groups.system'), items: [
             ...(canSeeAuditLog ? [{ to: '/audit-log', label: t('navigation.auditLog'), icon: History }] : []),
