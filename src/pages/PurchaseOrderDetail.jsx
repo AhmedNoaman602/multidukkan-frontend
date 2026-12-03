@@ -48,6 +48,11 @@ export default function PurchaseOrderDetail() {
     if (isLoading) return <LoadingSpinner />
     if (isError && !order) return <p className="text-red-400">{t('purchaseOrders.detail.loadFailed')}</p>
 
+    const returns = order.returns ?? []
+    const hasReturns = returns.length > 0
+    const fullyReturned = order.items.every(item => (item.returned_quantity ?? 0) >= item.quantity)
+    const isAdmin = user.role === 'tenant_admin'
+
     return (
         <div className="max-w-4xl">
             {/* Back + actions */}
@@ -60,24 +65,33 @@ export default function PurchaseOrderDetail() {
                     >
                         🖨️ {t('common.invoice')}
                     </button>
-                    {user.role === 'tenant_admin' && (
+                    {isAdmin && (
                         <button
                             onClick={() => setShowReturn(true)}
-                            className="px-4 py-2 bg-teal-500/10 border border-teal-500/20 text-teal-400 text-sm font-medium rounded-lg hover:bg-teal-500/20 transition-colors"
+                            disabled={fullyReturned}
+                            className="px-4 py-2 bg-teal-500/10 border border-teal-500/20 text-teal-400 text-sm font-medium rounded-lg hover:bg-teal-500/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                         >
                             ↩ {t('purchaseOrders.returnModal.open')}
                         </button>
                     )}
-                    {user.role === 'tenant_admin' && (
+                    {isAdmin && (
                         <button
                             onClick={() => setShowConfirm(true)}
-                            className="px-4 py-2 bg-red-500/10 border border-red-500/20 text-red-400 text-sm font-medium rounded-lg hover:bg-red-500/20 transition-colors"
+                            disabled={hasReturns}
+                            className="px-4 py-2 bg-red-500/10 border border-red-500/20 text-red-400 text-sm font-medium rounded-lg hover:bg-red-500/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                         >
                             {t('purchaseOrders.detail.cancelOrder')}
                         </button>
                     )}
                 </div>
             </div>
+
+            {isAdmin && (fullyReturned || hasReturns) && (
+                <div className="text-end text-xs text-gray-400 -mt-4 mb-6 space-y-0.5">
+                    {fullyReturned && <p>{t('purchaseOrders.detail.allReturned')}</p>}
+                    {hasReturns && <p>{t('purchaseOrders.detail.cancelBlockedByReturns')}</p>}
+                </div>
+            )}
 
             {/* Order header */}
             <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 mb-6">
@@ -135,6 +149,11 @@ export default function PurchaseOrderDetail() {
                                     {item.unit_label && (
                                         <span className={`ms-1 text-xs ${item.unit_type !== 'base' ? 'text-blue-400' : 'text-gray-500'}`}>{item.unit_label}</span>
                                     )}
+                                    {item.returned_quantity > 0 && (
+                                        <span className="ms-2 px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-400 text-xs">
+                                            {t('orders.detail.returnedCount', { count: formatNumber(item.returned_quantity) })}
+                                        </span>
+                                    )}
                                 </td>
                                 <td className="py-3 text-gray-400 text-sm">{item.warehouse_name ?? '—'}</td>
                                 <td className="py-3 text-gray-400 text-sm">{formatPrice(item.unit_price, lang)}</td>
@@ -165,6 +184,32 @@ export default function PurchaseOrderDetail() {
                     </div>
                 </div>
             </div>
+
+            {hasReturns && (
+                <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 mb-6">
+                    <h3 className="text-white font-semibold mb-4">{t('purchaseOrders.detail.returns')}</h3>
+                    <div className="divide-y divide-gray-800">
+                        {returns.map(ret => (
+                            <div key={ret.id} className="py-3 flex flex-wrap items-start justify-between gap-3">
+                                <div>
+                                    <p className="text-white text-sm font-mono">{formatIdentifier(ret.return_number)}</p>
+                                    <p className="text-gray-500 text-xs mt-0.5">{formatDate(ret.created_at, lang)}</p>
+                                </div>
+                                <div className="text-end">
+                                    <p className="text-white text-sm font-medium">{formatCurrency(ret.total_value, lang)}</p>
+                                    <p className="text-gray-400 text-xs mt-0.5">
+                                        {[
+                                            Number(ret.offset_amount) > 0 && t('purchaseOrders.detail.returnOffset', { amount: formatCurrency(ret.offset_amount, lang) }),
+                                            Number(ret.credit_amount) > 0 && t('purchaseOrders.detail.returnCredit', { amount: formatCurrency(ret.credit_amount, lang) }),
+                                            Number(ret.cash_amount) > 0 && t('purchaseOrders.detail.returnCash', { amount: formatCurrency(ret.cash_amount, lang) }),
+                                        ].filter(Boolean).join(' · ')}
+                                    </p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
 
             {/* Notes */}
             {order.notes && (

@@ -39,6 +39,12 @@ export default {
         keepOrder: 'Keep order',
         cancelling: 'Cancelling…',
         yesCancel: 'Yes, cancel',
+        returns: 'Returns to the supplier',
+        returnOffset: '{amount} off purchases',
+        returnCredit: '{amount} kept as credit',
+        returnCash: '{amount} taken in cash',
+        allReturned: 'Everything on this order was returned.',
+        cancelBlockedByReturns: 'This order has returns, so it can\'t be cancelled.',
     },
 
     // components/SupplierReturnModal.jsx

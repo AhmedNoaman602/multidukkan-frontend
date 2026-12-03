@@ -39,6 +39,12 @@ export default {
         keepOrder: 'سيب الأمر',
         cancelling: 'جاري الإلغاء...',
         yesCancel: 'أيوة، الغِ',
+        returns: 'المرتجعات للمورد',
+        returnOffset: '{amount} اتخصموا من فواتير الشراء',
+        returnCredit: '{amount} رصيد عند المورد',
+        returnCash: '{amount} اترجعوا كاش',
+        allReturned: 'كل أصناف الأمر ده اترجعت.',
+        cancelBlockedByReturns: 'الأمر ده عليه مرتجعات، فمينفعش يتلغي.',
     },
 
     // components/SupplierReturnModal.jsx
