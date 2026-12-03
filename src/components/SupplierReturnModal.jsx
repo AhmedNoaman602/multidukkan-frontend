@@ -140,7 +140,7 @@ export default function SupplierReturnModal({ order, onClose, onReturned }) {
                                     <div className="min-w-0">
                                         <p className="text-white text-sm font-medium">
                                             {line.product_name}
-                                            {line.unit_label && <span className="ms-2 text-xs text-gray-500">{line.unit_label}</span>}
+                                            {line.unit_label && <span className="ms-2 px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-300 text-xs font-semibold">{line.unit_label}</span>}
                                         </p>
                                         <p className="text-gray-400 text-xs mt-0.5">
                                             {done
@@ -152,16 +152,19 @@ export default function SupplierReturnModal({ order, onClose, onReturned }) {
                                                 })}
                                         </p>
                                     </div>
-                                    <NumberInput
-                                        decimals={0}
-                                        min="0"
-                                        value={entries[id]?.quantity ?? ''}
-                                        onChange={e => setEntry(id, 'quantity', e.target.value)}
-                                        disabled={done}
-                                        aria-label={t('purchaseOrders.returnModal.quantityFor', { product: line.product_name })}
-                                        placeholder="0"
-                                        className={`w-20 shrink-0 text-center ${inputClass}`}
-                                    />
+                                    <div className="flex items-center gap-2 shrink-0">
+                                        <NumberInput
+                                            decimals={0}
+                                            min="0"
+                                            value={entries[id]?.quantity ?? ''}
+                                            onChange={e => setEntry(id, 'quantity', e.target.value)}
+                                            disabled={done}
+                                            aria-label={t('purchaseOrders.returnModal.quantityFor', { product: line.product_name })}
+                                            placeholder="0"
+                                            className={`w-20 text-center ${inputClass}`}
+                                        />
+                                        {line.unit_label && <span className="text-sm font-semibold text-blue-300">{line.unit_label}</span>}
+                                    </div>
                                 </div>
 
                                 {s.quantity > 0 && (
@@ -188,9 +191,8 @@ export default function SupplierReturnModal({ order, onClose, onReturned }) {
                                             <span className="block text-xs text-gray-400 mb-1">{t('purchaseOrders.returnModal.amount')}</span>
                                             <NumberInput
                                                 min="0"
-                                                value={s.amount}
+                                                value={s.amount !== '' ? s.amount : String(s.purchaseValue)}
                                                 onChange={e => setEntry(id, 'amount', e.target.value)}
-                                                placeholder={String(s.purchaseValue)}
                                                 className={`w-full ${inputClass}`}
                                             />
                                         </label>
