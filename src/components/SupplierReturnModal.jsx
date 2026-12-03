@@ -83,7 +83,7 @@ export default function SupplierReturnModal({ order, onClose, onReturned }) {
         setPreviewing(true)
         const timer = setTimeout(() => {
             api.post(`/purchase-orders/${order.id}/returns/preview`, { items })
-                .then(res => { if (requestId === latestRequest.current) setPreview(res.data) })
+                .then(res => { if (requestId === latestRequest.current) setPreview(res.data.data) })
                 .catch(err => { if (requestId === latestRequest.current) setPreviewError(firstError(err) || t('purchaseOrders.returnModal.previewFailed')) })
                 .finally(() => { if (requestId === latestRequest.current) setPreviewing(false) })
         }, 400)
