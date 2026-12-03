@@ -83,4 +83,33 @@ export default {
         reversePaymentSuccess: 'تم عكس الدفعة بنجاح.',
         reversePaymentFailed: 'حصلت مشكلة في عكس الدفعة',
     },
+
+    // صفحة المورد: البضاعة اللي رجعت (بتتعمل من components/SupplierReturnModal.jsx)
+    returns: {
+        title: 'المرتجعات للمورد ده',
+        number: 'المرتجع',
+        settledAs: 'اتسوّى إزاي',
+    },
+
+    // components/SupplierRefundModal.jsx + ReverseSupplierRefundModal.jsx
+    refunds: {
+        open: 'المورد رجّع فلوس',
+        noCredit: 'مفيش رصيد لينا عند المورد ده عشان يرجّعه.',
+        title: 'المورد رجّع فلوس',
+        explain: 'سجّل الفلوس اللي المورد رجّعها من رصيدنا عنده ({amount}).',
+        tooMuch: 'المورد يقدر يرجّع بس الرصيد اللي لينا عنده ({amount}).',
+        confirm: 'حفظ',
+        saved: 'اتحفظ. الرصيد قلّ بالمبلغ ده.',
+        failed: 'حصلت مشكلة في الحفظ.',
+        listTitle: 'فلوس رجّعها المورد',
+        none: 'مفيش فلوس مرتجعة.',
+        reverse: 'عكس',
+        reverseTitle: 'تعكس الفلوس دي؟',
+        reverseExplain: 'استخدمها بس لو اتسجلت غلط. {amount} يرجعوا رصيد لينا عند المورد، والأصل يفضل في السجل.',
+        reason: 'السبب (مطلوب)',
+        reverseConfirm: 'عكس',
+        reversed: 'اتعكست. الرصيد رجع.',
+        reverseFailed: 'حصلت مشكلة في العكس.',
+        reversedOn: 'اتعكست {date}: {reason}',
+    },
 }

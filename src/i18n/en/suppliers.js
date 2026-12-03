@@ -83,4 +83,33 @@ export default {
         reversePaymentSuccess: 'Payment reversed successfully.',
         reversePaymentFailed: 'Something went wrong reversing the payment.',
     },
+
+    // Supplier page: goods sent back (components/SupplierReturnModal.jsx makes them)
+    returns: {
+        title: 'Returns to this supplier',
+        number: 'Return',
+        settledAs: 'Settled as',
+    },
+
+    // components/SupplierRefundModal.jsx + ReverseSupplierRefundModal.jsx
+    refunds: {
+        open: 'Supplier paid back',
+        noCredit: 'There is no credit with this supplier to pay back.',
+        title: 'Supplier paid back',
+        explain: 'Record money the supplier handed back from the credit you hold with him ({amount}).',
+        tooMuch: 'The supplier can only pay back the credit you hold with him ({amount}).',
+        confirm: 'Save',
+        saved: 'Saved. The credit went down by that amount.',
+        failed: 'Something went wrong saving it.',
+        listTitle: 'Money the supplier paid back',
+        none: 'No money paid back.',
+        reverse: 'Reverse',
+        reverseTitle: 'Reverse this pay-back?',
+        reverseExplain: 'Use this only if it was entered by mistake. {amount} goes back to your credit with the supplier; the original stays in the history.',
+        reason: 'Why? (required)',
+        reverseConfirm: 'Reverse',
+        reversed: 'Reversed. The credit is back.',
+        reverseFailed: 'Something went wrong reversing it.',
+        reversedOn: 'Reversed {date}: {reason}',
+    },
 }

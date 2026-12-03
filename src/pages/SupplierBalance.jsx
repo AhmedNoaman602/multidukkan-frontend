@@ -7,6 +7,8 @@ import BackButton from '../components/BackButton'
 import ProductSearchInput from '../components/ProductSearchInput'
 import Modal from '../components/Modal'
 import ReverseSupplierPaymentModal from '../components/ReverseSupplierPaymentModal'
+import SupplierRefundModal from '../components/SupplierRefundModal'
+import ReverseSupplierRefundModal from '../components/ReverseSupplierRefundModal'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCurrency, formatDate, formatIdentifier, formatNumber, formatPrice } from '../lib/format'
@@ -31,6 +33,8 @@ export default function SupplierBalance() {
     const [saving, setSaving] = useState(false)
     const [paymentModal, setPaymentModal] = useState(false)
     const [payForm, setPayForm] = useState({ amount: '', method: 'cash', purchase_order_id: '' })
+    const [refundModal, setRefundModal] = useState(false)
+    const [reversingRefund, setReversingRefund] = useState(null)
     const queryClient = useQueryClient()
 
     const { data: bundle, isLoading, isError } = useQuery({
@@ -43,8 +47,11 @@ export default function SupplierBalance() {
             return {
                 balance: {
                     balance: d.balance,
+                    available_credit: d.available_credit ?? 0,
                     supplier_name: d.supplier_name,
                 },
+                returns: d.returns || [],
+                refunds: d.refunds || [],
                 history: d.history,
                 purchaseOrders: d.purchase_orders,
                 attachedProducts: d.products,
@@ -167,7 +174,8 @@ const updateCartItem = (productId, field, value) => {
 
     if (isLoading) return <LoadingSpinner />
     if (isError || !bundle) return null
-    const { balance, history, purchaseOrders, attachedProducts, payments, allProducts } = bundle
+    const { balance, history, purchaseOrders, attachedProducts, payments, allProducts, returns, refunds } = bundle
+    const availableCredit = Number(balance.available_credit)
     const isOwed = balance.balance > 0
     const isOverpaid = balance.balance < 0
 
@@ -178,14 +186,18 @@ const updateCartItem = (productId, field, value) => {
         SUPPLIER_PAYMENT_REVERSAL: 'bg-orange-500/20 text-orange-400',
         SUPPLIER_CREDIT_CONSUMED: 'bg-purple-500/20 text-purple-400',
         SUPPLIER_CREDIT_RESTORED: 'bg-blue-500/20 text-blue-400',
+        SUPPLIER_RETURN: 'bg-teal-500/20 text-teal-400',
+        SUPPLIER_REFUND: 'bg-cyan-500/20 text-cyan-400',
+        SUPPLIER_REFUND_REVERSAL: 'bg-orange-500/20 text-orange-400',
     }
 
     const unpaidOrders = purchaseOrders.
     filter(o => o.status === 'unpaid')
     .sort((a, b) => a.id - b.id)
 
-    // Credit-paid rows are undone by cancelling their purchase order, not reversed by hand.
-    const reversiblePayments = payments.filter(p => p.method !== 'credit')
+    // Credit-paid rows are undone by cancelling their purchase order, and return offsets belong
+    // to their return: neither is reversed by hand.
+    const reversiblePayments = payments.filter(p => p.method !== 'credit' && p.method !== 'return_offset')
 
     const ordersWithPayments = purchaseOrders.filter(o =>
         reversiblePayments.some(p => p.purchase_order_id === o.id)
@@ -226,6 +238,14 @@ const updateCartItem = (productId, field, value) => {
             className="px-4 py-2 bg-orange-600 hover:bg-orange-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg transition-colors"
         >
             {t('suppliers.balance.reversePayment')}
+        </button>
+        <button
+            onClick={() => setRefundModal(true)}
+            disabled={availableCredit <= 0}
+            title={availableCredit <= 0 ? t('suppliers.refunds.noCredit') : undefined}
+            className="px-4 py-2 bg-teal-600 hover:bg-teal-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg transition-colors"
+        >
+            {t('suppliers.refunds.open')}
         </button>
         <button
             onClick={() => setPaymentModal(true)}
@@ -411,6 +431,93 @@ const updateCartItem = (productId, field, value) => {
                 )}
             </div>
 
+            {/* Returns to this supplier */}
+            {returns.length > 0 && (
+                <>
+                    <h3 className="text-white font-semibold mb-3">{t('suppliers.returns.title')}</h3>
+                    <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-x-auto mb-6">
+                        <table className="w-full">
+                            <thead className="bg-gray-800">
+                                <tr>
+                                    {['suppliers.returns.number', 'common.invoice', 'common.amount', 'suppliers.returns.settledAs', 'common.date'].map(key => (
+                                        <th key={key} className="px-4 py-3 text-start text-xs font-medium text-gray-400 uppercase tracking-wider">{t(key)}</th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-800">
+                                {returns.map(ret => (
+                                    <tr
+                                        key={ret.id}
+                                        onClick={() => navigate(`/purchase-orders/${ret.purchase_order_id}`)}
+                                        className="hover:bg-gray-800/50 transition-colors cursor-pointer"
+                                    >
+                                        <td className="px-4 py-3 text-gray-300 text-sm font-mono">{formatIdentifier(ret.return_number)}</td>
+                                        <td className="px-4 py-3 text-gray-400 text-sm font-mono">{formatIdentifier(ret.invoice_number)}</td>
+                                        <td className="px-4 py-3 text-white text-sm">{formatCurrency(ret.total_value, lang)}</td>
+                                        <td className="px-4 py-3 text-gray-400 text-xs">
+                                            {[
+                                                Number(ret.offset_amount) > 0 && t('purchaseOrders.detail.returnOffset', { amount: formatCurrency(ret.offset_amount, lang) }),
+                                                Number(ret.credit_amount) > 0 && t('purchaseOrders.detail.returnCredit', { amount: formatCurrency(ret.credit_amount, lang) }),
+                                                Number(ret.cash_amount) > 0 && t('purchaseOrders.detail.returnCash', { amount: formatCurrency(ret.cash_amount, lang) }),
+                                            ].filter(Boolean).join(' · ')}
+                                        </td>
+                                        <td className="px-4 py-3 text-gray-400 text-sm">{formatDate(ret.created_at, lang)}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </>
+            )}
+
+            {/* Money the supplier paid back */}
+                <>
+                    <h3 className="text-white font-semibold mb-3">{t('suppliers.refunds.listTitle')}</h3>
+                    <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-x-auto mb-6">
+                        <table className="w-full">
+                            <thead className="bg-gray-800">
+                                <tr>
+                                    {['common.amount', 'orders.payModal.method', 'common.notes', 'common.date', 'common.actions'].map(key => (
+                                        <th key={key} className="px-4 py-3 text-start text-xs font-medium text-gray-400 uppercase tracking-wider">{t(key)}</th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-800">
+                                {refunds.filter(refund => !refund.reversed_at).map(refund => {
+                                    const reversed = !!refund.reversed_at
+                                    return (
+                                        <tr key={refund.id}>
+                                            <td className={`px-4 py-3 text-sm ${reversed ? 'text-gray-500 line-through' : 'text-white'}`}>
+                                                {formatCurrency(refund.amount, lang)}
+                                            </td>
+                                            <td className="px-4 py-3 text-gray-400 text-sm">{t(`enums.paymentMethod.${refund.method}`)}</td>
+                                            <td className="px-4 py-3 text-gray-400 text-sm">{refund.notes || '—'}</td>
+                                            <td className="px-4 py-3 text-gray-400 text-sm">{formatDate(refund.created_at, lang)}</td>
+                                            <td className="px-4 py-3 text-sm">
+                                                {reversed ? (
+                                                    <span className="text-orange-400 text-xs">
+                                                        {t('suppliers.refunds.reversedOn', { date: formatDate(refund.reversed_at, lang), reason: refund.reversal_reason })}
+                                                    </span>
+                                                ) : (
+                                                    <button
+                                                        onClick={() => setReversingRefund(refund)}
+                                                        className="px-3 py-1 bg-orange-500/10 border border-orange-500/20 text-orange-400 text-xs font-medium rounded-lg hover:bg-orange-500/20 transition-colors"
+                                                    >
+                                                        {t('suppliers.refunds.reverse')}
+                                                    </button>
+                                                )}
+                                            </td>
+                                        </tr>
+                                    )
+                                })}
+                            </tbody>
+                        </table>
+                        {!refunds.some(refund => !refund.reversed_at) && (
+                            <div className="text-center py-10 text-gray-500 text-sm">{t('suppliers.refunds.none')}</div>
+                        )}
+                    </div>
+                </>
+
             {/* Transaction History */}
             <h3 className="text-white font-semibold mb-4">{t('common.transactionHistory')}</h3>
             <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-x-auto">
@@ -445,6 +552,23 @@ const updateCartItem = (productId, field, value) => {
                     <div className="text-center py-16 text-gray-500">{t('customers.balance.noTransactionsYet')}</div>
                 )}
             </div>
+
+            {refundModal && (
+                <SupplierRefundModal
+                    supplierId={id}
+                    availableCredit={availableCredit}
+                    onClose={() => setRefundModal(false)}
+                    onSuccess={() => { setRefundModal(false); invalidateBalance() }}
+                />
+            )}
+
+            {reversingRefund && (
+                <ReverseSupplierRefundModal
+                    refund={reversingRefund}
+                    onClose={() => setReversingRefund(null)}
+                    onSuccess={() => { setReversingRefund(null); invalidateBalance() }}
+                />
+            )}
 
             <ReverseSupplierPaymentModal
                 open={reverseModal}
