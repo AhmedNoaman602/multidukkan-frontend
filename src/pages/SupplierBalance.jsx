@@ -448,7 +448,7 @@ const updateCartItem = (productId, field, value) => {
                                 {returns.map(ret => (
                                     <tr
                                         key={ret.id}
-                                        onClick={() => navigate(`/purchase-orders/${ret.purchase_order_id}`)}
+                                        onClick={() => navigate(`/supplier-returns/${ret.id}`)}
                                         className="hover:bg-gray-800/50 transition-colors cursor-pointer"
                                     >
                                         <td className="px-4 py-3 text-gray-300 text-sm font-mono">{formatIdentifier(ret.return_number)}</td>
