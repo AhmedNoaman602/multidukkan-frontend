@@ -1,6 +1,5 @@
 export default {
     title: 'Returns to suppliers',
-    howToAdd: 'A return to a supplier is made from its purchase order.',
     loadFailed: 'Something went wrong loading the supplier returns.',
     searchPlaceholder: 'Return number, purchase order, supplier or product',
     empty: 'No returns to suppliers yet.',
@@ -17,6 +16,16 @@ export default {
         offset: 'Taken off purchases',
         cash: 'Cash from supplier',
         credit: 'Kept as credit',
+    },
+
+    picker: {
+        title: 'Which purchase order is the return from?',
+        placeholder: 'Purchase order number or supplier name',
+        hint: 'Type a purchase order number or a supplier name, or pick the returned product or a date range.',
+        productPlaceholder: 'Returned product (if you don\'t know the purchase order)',
+        bought: 'Bought on this order: {quantity}',
+        searchFailed: 'Something went wrong searching the purchase orders.',
+        empty: 'No purchase orders match.',
     },
 
     slip: {
