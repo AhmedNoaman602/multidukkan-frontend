@@ -1,131 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
 import api from '../api/axios'
 import LoadingSpinner from '../components/LoadingSpinner'
+import SupplierReturnCard from '../components/supplier-returns/SupplierReturnCard'
+import SupplierReturnRow from '../components/supplier-returns/SupplierReturnRow'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
-import { formatCurrency, formatDate, formatIdentifier, formatNumber } from '../lib/format'
-
-const SETTLEMENT = [
-    ['offset_amount', 'offset'],
-    ['cash_amount', 'cash'],
-    ['credit_amount', 'credit'],
-]
-
-function useOpenRow(ret) {
-    const navigate = useNavigate()
-    const open = () => navigate(`/supplier-returns/${ret.id}`)
-
-    return {
-        onClick: open,
-        onKeyDown: e => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                open()
-            }
-        },
-        tabIndex: 0,
-        role: 'link',
-    }
-}
-
-function settledParts(ret) {
-    return SETTLEMENT.filter(([field]) => Number(ret[field]) > 0)
-}
-
-function itemCount(ret) {
-    return ret.items.reduce((count, item) => count + Number(item.quantity), 0)
-}
-
-function PrintButton({ ret }) {
-    const { t } = useTranslation()
-
-    return (
-        <button
-            type="button"
-            onClick={e => { e.stopPropagation(); window.open(`/supplier-returns/${ret.id}/slip`, '_blank') }}
-            className="px-3 py-1 bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-medium rounded-lg hover:bg-green-500/20 transition-colors whitespace-nowrap"
-        >
-            {t('supplierReturns.slip.button')}
-        </button>
-    )
-}
-
-function ReturnCard({ ret }) {
-    const { t, lang } = useTranslation()
-    const rowProps = useOpenRow(ret)
-
-    return (
-        <div
-            {...rowProps}
-            className="bg-gray-900 border border-gray-800 rounded-xl p-4 cursor-pointer hover:border-gray-700 focus:outline-none focus-visible:border-blue-500 transition-colors"
-        >
-            <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                    <p className="text-white font-mono font-semibold">{formatIdentifier(ret.return_number)}</p>
-                    <p className="text-gray-500 text-xs mt-0.5">{formatDate(ret.return_date, lang)}</p>
-                </div>
-                <p className="text-white font-semibold whitespace-nowrap">{formatCurrency(ret.total_value, lang)}</p>
-            </div>
-            <div className="mt-3 pt-3 border-t border-gray-800 grid grid-cols-2 gap-2 text-sm">
-                <div>
-                    <p className="text-gray-500 text-xs">{t('supplierReturns.columns.purchaseOrder')}</p>
-                    <p className="text-gray-300 font-mono">{ret.invoice_number ? formatIdentifier(ret.invoice_number) : '—'}</p>
-                </div>
-                <div>
-                    <p className="text-gray-500 text-xs">{t('common.supplier')}</p>
-                    <p className="text-gray-300 truncate">{ret.supplier?.name || '—'}</p>
-                </div>
-            </div>
-            <div className="flex flex-wrap gap-2 mt-3">
-                {settledParts(ret).map(([field, key]) => (
-                    <span key={key} className="px-2 py-1 rounded bg-gray-800 text-gray-300 text-xs">
-                        {t(`supplierReturns.totals.${key}`)}: {formatCurrency(ret[field], lang)}
-                    </span>
-                ))}
-            </div>
-            <div className="flex items-center justify-between gap-3 mt-3">
-                <p className="text-gray-500 text-xs">
-                    {t('returns.itemsCount', { count: formatNumber(itemCount(ret)) })} · {ret.creator?.name || '—'}
-                </p>
-                <PrintButton ret={ret} />
-            </div>
-        </div>
-    )
-}
-
-function ReturnRow({ ret }) {
-    const { t, lang } = useTranslation()
-    const rowProps = useOpenRow(ret)
-
-    return (
-        <tr
-            {...rowProps}
-            className="hover:bg-gray-800/50 transition-colors align-top cursor-pointer focus:outline-none focus-visible:bg-gray-800/50"
-        >
-            <td className="px-4 py-3 text-sm whitespace-nowrap text-white font-mono font-semibold">{formatIdentifier(ret.return_number)}</td>
-            <td className="px-4 py-3 text-gray-300 text-sm whitespace-nowrap">{formatDate(ret.return_date, lang)}</td>
-            <td className="px-4 py-3 text-gray-300 text-sm font-mono whitespace-nowrap">
-                {ret.invoice_number ? formatIdentifier(ret.invoice_number) : '—'}
-            </td>
-            <td className="px-4 py-3 text-gray-300 text-sm">{ret.supplier?.name || '—'}</td>
-            <td className="px-4 py-3 text-gray-300 text-sm">{formatNumber(itemCount(ret))}</td>
-            <td className="px-4 py-3 text-white text-sm font-medium whitespace-nowrap">{formatCurrency(ret.total_value, lang)}</td>
-            <td className="px-4 py-3 text-sm">
-                {settledParts(ret).map(([field, key]) => (
-                    <div key={key} className="whitespace-nowrap text-gray-300">
-                        <span className="text-gray-500 text-xs">{t(`supplierReturns.totals.${key}`)}:</span>{' '}
-                        {formatCurrency(ret[field], lang)}
-                    </div>
-                ))}
-            </td>
-            <td className="px-4 py-3 text-gray-400 text-sm">{ret.creator?.name || '—'}</td>
-            <td className="px-4 py-3"><PrintButton ret={ret} /></td>
-        </tr>
-    )
-}
+import { formatCurrency, formatNumber } from '../lib/format'
 
 export default function SupplierReturns() {
     const [page, setPage] = useState(1)
@@ -301,7 +183,7 @@ export default function SupplierReturns() {
             ) : (
                 <>
                     <div className="lg:hidden space-y-3">
-                        {rows.map(ret => <ReturnCard key={ret.id} ret={ret} />)}
+                        {rows.map(ret => <SupplierReturnCard key={ret.id} ret={ret} />)}
                         {rows.length === 0 && (
                             <div className="bg-gray-900 border border-gray-800 rounded-xl text-center py-16 text-gray-500">{emptyText}</div>
                         )}
@@ -319,7 +201,7 @@ export default function SupplierReturns() {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-800">
-                                {rows.map(ret => <ReturnRow key={ret.id} ret={ret} />)}
+                                {rows.map(ret => <SupplierReturnRow key={ret.id} ret={ret} />)}
                             </tbody>
                         </table>
 
