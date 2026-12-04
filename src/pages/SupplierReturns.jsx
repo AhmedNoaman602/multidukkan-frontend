@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react'
-import { useQuery, keepPreviousData } from '@tanstack/react-query'
+import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import api from '../api/axios'
 import LoadingSpinner from '../components/LoadingSpinner'
+import SupplierReturnModal from '../components/SupplierReturnModal'
+import PurchaseOrderPickerModal from '../components/supplier-returns/PurchaseOrderPickerModal'
 import SupplierReturnCard from '../components/supplier-returns/SupplierReturnCard'
 import SupplierReturnRow from '../components/supplier-returns/SupplierReturnRow'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
-import { formatCurrency, formatNumber } from '../lib/format'
+import { formatCurrency, formatIdentifier, formatNumber } from '../lib/format'
 
 export default function SupplierReturns() {
     const [page, setPage] = useState(1)
@@ -19,9 +21,20 @@ export default function SupplierReturns() {
     const [dateFrom, setDateFrom] = useState('')
     const [dateTo, setDateTo] = useState('')
     const [dateExact, setDateExact] = useState('')
+    const [picking, setPicking] = useState(false)
+    const [returnOrder, setReturnOrder] = useState(null)
 
     const { showToast } = useToast()
     const { t, lang, dir } = useTranslation()
+    const queryClient = useQueryClient()
+
+    const handleReturned = (ret) => {
+        setReturnOrder(null)
+        queryClient.invalidateQueries({ queryKey: ['supplier-returns'] })
+        queryClient.invalidateQueries({ queryKey: ['purchase-orders'], refetchType: 'none' })
+        queryClient.invalidateQueries({ queryKey: ['suppliers'], refetchType: 'none' })
+        showToast(t('purchaseOrders.returnModal.done', { number: formatIdentifier(ret.return_number) }), 'success')
+    }
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -84,10 +97,27 @@ export default function SupplierReturns() {
 
     return (
         <div>
-            <div className="mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
                 <h2 className="text-2xl font-bold text-white">{t('supplierReturns.title')}</h2>
-                <p className="text-gray-500 text-sm mt-1">{t('supplierReturns.howToAdd')}</p>
+                <button
+                    type="button"
+                    onClick={() => setPicking(true)}
+                    className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium rounded-lg transition-colors"
+                >
+                    + {t('returns.newReturn')}
+                </button>
             </div>
+
+            {picking && (
+                <PurchaseOrderPickerModal
+                    onClose={() => setPicking(false)}
+                    onPick={order => { setPicking(false); setReturnOrder(order) }}
+                />
+            )}
+
+            {returnOrder && (
+                <SupplierReturnModal order={returnOrder} onClose={() => setReturnOrder(null)} onReturned={handleReturned} />
+            )}
 
             <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 mb-4 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
                 <input
