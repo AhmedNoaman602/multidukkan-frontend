@@ -52,6 +52,8 @@ export default {
         confirm: 'Confirm payment',
         success: 'Payment recorded successfully!',
         failed: 'Something went wrong processing the payment.',
+        uncertain: 'The connection dropped, so we can\'t tell if the payment was saved. Press confirm again — it won\'t be saved twice.',
+        alreadySaved: 'The earlier payment was already saved, so this one was not. Check the updated list before paying again.',
     },
 
     create: {

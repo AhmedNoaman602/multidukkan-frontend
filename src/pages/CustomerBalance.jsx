@@ -11,6 +11,7 @@ import { canGiveRefund, canViewStatement } from '../lib/permissions'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCurrency, formatDate, formatIdentifier, formatNumber } from '../lib/format'
 import NumberInput from '../components/NumberInput'
+import { createPaymentAttempt, isEarlierPaymentSaved, isUncertainFailure } from '../lib/paymentAttempt'
 
 const typeStyles = {
         ORDER_CHARGE:    'bg-red-500/20 text-red-400',
@@ -37,6 +38,7 @@ export default function CustomerBalance() {
 
     const [paymentModal, setPaymentModal] = useState(false)
     const [autoForm, setAutoForm] = useState({ amount: '', method: 'cash', order_id: '', payment_reference: '' })
+    const [paymentAttempt] = useState(() => createPaymentAttempt())
     const [refundModal, setRefundModal] = useState(false)
     const user = JSON.parse(localStorage.getItem('user') || '{}')
     const canRefund = canGiveRefund(user)
@@ -57,30 +59,42 @@ export default function CustomerBalance() {
     const handleAutoPayment = async (e) => {
         e.preventDefault()
         setSaving(true)
+        const request = autoForm.order_id
+            ? { url: '/payments', body: {
+                order_id:    parseInt(autoForm.order_id),
+                customer_id: parseInt(id),
+                amount:      parseFloat(autoForm.amount),
+                method:      autoForm.method,
+                payment_reference: autoForm.payment_reference || null,
+            } }
+            : { url: '/payments/auto', body: {
+                customer_id: parseInt(id),
+                amount:      parseFloat(autoForm.amount),
+                method:      autoForm.method,
+                payment_reference: autoForm.payment_reference || null,
+            } }
         try {
-            if (autoForm.order_id) {
-                await api.post('/payments', {
-                    order_id:    parseInt(autoForm.order_id),
-                    customer_id: parseInt(id),
-                    amount:      parseFloat(autoForm.amount),
-                    method:      autoForm.method,
-                    payment_reference: autoForm.payment_reference || null,
-                })
-            } else {
-                await api.post('/payments/auto', {
-                    customer_id: parseInt(id),
-                    amount:      parseFloat(autoForm.amount),
-                    method:      autoForm.method,
-                    payment_reference: autoForm.payment_reference || null,
-
-                })
-            }
+            await api.post(request.url, request.body, {
+                headers: { 'Idempotency-Key': paymentAttempt.key() },
+            })
+            paymentAttempt.forget()
             showToast(t('customers.balance.paymentReceived'), 'success')
             setPaymentModal(false)
             setAutoForm({ amount: '', method: 'cash', order_id: '' })
             invalidateSummary()
         } catch (err) {
-            showToast(err.response?.data?.message || t('customers.balance.paymentFailed'), 'error')
+            if (isEarlierPaymentSaved(err)) {
+                paymentAttempt.forget()
+                setPaymentModal(false)
+                setAutoForm({ amount: '', method: 'cash', order_id: '' })
+                showToast(t('customers.balance.paymentAlreadySaved'), 'error')
+                invalidateSummary()
+            } else if (isUncertainFailure(err)) {
+                showToast(t('customers.balance.paymentUncertain'), 'error')
+                invalidateSummary()
+            } else {
+                showToast(err.response?.data?.message || t('customers.balance.paymentFailed'), 'error')
+            }
         } finally {
             setSaving(false)
         }
