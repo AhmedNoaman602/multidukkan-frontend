@@ -60,6 +60,8 @@ export default {
         editPayment: 'Edit payment',
         paymentReceived: 'Payment received successfully.',
         paymentFailed: 'Something went wrong processing the payment.',
+        paymentUncertain: 'The connection dropped, so we can\'t tell if the payment was saved. Press confirm again — it won\'t be saved twice.',
+        paymentAlreadySaved: 'The earlier payment was already saved, so this one was not. Check the updated balance before paying again.',
         paymentUpdated: 'Payment updated successfully.',
         paymentUpdateFailed: 'Something went wrong updating the payment.',
 
