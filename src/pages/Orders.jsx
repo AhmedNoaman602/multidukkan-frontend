@@ -15,6 +15,7 @@ import QuickSaleModal from '../components/QuickSaleModal'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCurrency, formatDate, formatIdentifier, formatNumber } from '../lib/format'
 import NumberInput from '../components/NumberInput'
+import { createPaymentAttempt, isEarlierPaymentSaved, isUncertainFailure } from '../lib/paymentAttempt'
 
 const PAY_METHODS = ['cash', 'bank_transfer', 'check']
 
@@ -24,6 +25,7 @@ export default function Orders() {
     const [payTarget, setPayTarget] = useState(null)
     const [payForm, setPayForm] = useState({ amount: '', method: 'cash' })
     const [paying, setPaying] = useState(false)
+    const [paymentAttempt] = useState(() => createPaymentAttempt())
     const [page, setPage] = useState(1)
     const [monthFilter, setMonthFilter] = useState('')
     const [dateFrom, setDateFrom] = useState('')
@@ -98,17 +100,31 @@ const fetchQuickSaleData = async () => {
                 customer_id: payTarget.customer_id,
                 amount:      parseFloat(payForm.amount),
                 method:      payForm.method,
+            }, {
+                headers: { 'Idempotency-Key': paymentAttempt.key() },
             })
             showToast(t('orders.payModal.success'), 'success')
             setTimeout(() => {
+                paymentAttempt.forget()
                 setPayTarget(null)
                 setPayForm({ amount: '', method: 'cash' })
+                setPaying(false)
                 queryClient.invalidateQueries({ queryKey: ['orders'] })
             }, 1000)
         } catch (err) {
-            showToast(err.response?.data?.message || t('orders.payModal.failed'), 'error')
-        } finally {
             setPaying(false)
+            if (isEarlierPaymentSaved(err)) {
+                paymentAttempt.forget()
+                setPayTarget(null)
+                setPayForm({ amount: '', method: 'cash' })
+                showToast(t('orders.payModal.alreadySaved'), 'error')
+                queryClient.invalidateQueries({ queryKey: ['orders'] })
+            } else if (isUncertainFailure(err)) {
+                showToast(t('orders.payModal.uncertain'), 'error')
+                queryClient.invalidateQueries({ queryKey: ['orders'] })
+            } else {
+                showToast(err.response?.data?.message || t('orders.payModal.failed'), 'error')
+            }
         }
     }
 

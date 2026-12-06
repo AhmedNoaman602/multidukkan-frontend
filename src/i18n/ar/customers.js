@@ -60,6 +60,8 @@ export default {
         editPayment: 'تعديل الدفعة',
         paymentReceived: 'تم استلام الدفعة بنجاح.',
         paymentFailed: 'حصلت مشكلة في تنفيذ الدفع',
+        paymentUncertain: 'الاتصال اتقطع ومش متأكدين إن الدفعة اتسجلت. دوس تأكيد تاني — مش هتتسجل مرتين.',
+        paymentAlreadySaved: 'الدفعة اللي قبلها اتسجلت بالفعل، فدي متسجلتش. راجع الرصيد بعد التحديث قبل ما تدفع تاني.',
         paymentUpdated: 'تم تعديل الدفعة بنجاح',
         paymentUpdateFailed: 'فشل تعديل الدفعة',
 
