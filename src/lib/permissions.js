@@ -12,6 +12,11 @@ export function canGiveRefund(user) {
     return user?.role !== 'store_staff' || user?.staff_cash_refunds_enabled !== false
 }
 
+// Mirrors CustomerPolicy::viewStatement.
+export function canViewStatement(user) {
+    return user?.role === 'tenant_admin' || user?.role === 'store_manager'
+}
+
 // Mirrors StockTransferPolicy::create — the server also checks the source store.
 export function canTransferStock(user) {
     return user?.role === 'tenant_admin' || user?.role === 'store_manager'

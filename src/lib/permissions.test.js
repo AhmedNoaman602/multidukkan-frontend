@@ -1,6 +1,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { canGiveRefund } from './permissions.js'
+import { canGiveRefund, canViewStatement } from './permissions.js'
+
+test('only owners and managers see account statements', () => {
+    assert.equal(canViewStatement({ role: 'tenant_admin' }), true)
+    assert.equal(canViewStatement({ role: 'store_manager' }), true)
+    assert.equal(canViewStatement({ role: 'store_staff' }), false)
+    assert.equal(canViewStatement({}), false)
+})
 
 test('owners and managers can always refund', () => {
     for (const role of ['tenant_admin', 'store_manager']) {

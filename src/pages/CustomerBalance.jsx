@@ -7,7 +7,7 @@ import BackButton from '../components/BackButton'
 import Modal from '../components/Modal'
 import { useToast } from '../hooks/useToast'
 import RefundModal from '../components/RefundModal'
-import { canGiveRefund } from '../lib/permissions'
+import { canGiveRefund, canViewStatement } from '../lib/permissions'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCurrency, formatDate, formatIdentifier, formatNumber } from '../lib/format'
 import NumberInput from '../components/NumberInput'
@@ -40,7 +40,9 @@ export default function CustomerBalance() {
     const [autoForm, setAutoForm] = useState({ amount: '', method: 'cash', order_id: '', payment_reference: '' })
     const [paymentAttempt] = useState(() => createPaymentAttempt())
     const [refundModal, setRefundModal] = useState(false)
-    const canRefund = canGiveRefund(JSON.parse(localStorage.getItem('user') || '{}'))
+    const user = JSON.parse(localStorage.getItem('user') || '{}')
+    const canRefund = canGiveRefund(user)
+    const canStatement = canViewStatement(user)
     const queryClient = useQueryClient()
 
     const { data, isLoading, isError } = useQuery({
@@ -150,7 +152,13 @@ export default function CustomerBalance() {
                              t('customers.balance.statusSettled')}
                         </p>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap justify-end gap-2">
+                        {canStatement && (
+                            <button onClick={() => navigate(`/customers/${id}/statement`)}
+                                className="px-4 py-2 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white text-sm font-medium rounded-lg transition-colors">
+                                {t('customers.statement.open')}
+                            </button>
+                        )}
                         {canRefund && (
                             <button onClick={() => setRefundModal(true)}
                                 className="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white text-sm font-medium rounded-lg transition-colors">
