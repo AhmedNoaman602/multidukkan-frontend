@@ -387,7 +387,7 @@ const updateCartItem = (productId, field, value) => {
                                         </span>
                                     </td>
                                     <td className="px-4 py-3 text-gray-400 text-sm">
-                                        {formatDate(order.created_at, lang)}
+                                        {formatDate(order.order_date, lang)}
                                     </td>
                                 </tr>
                             )

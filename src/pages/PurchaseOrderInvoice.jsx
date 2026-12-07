@@ -91,7 +91,7 @@ export default function PurchaseOrderInvoice() {
                     <div className="text-end">
                         <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">{t('common.date')}</p>
                         <p className="text-gray-900 text-sm">
-                            {formatDate(order.created_at, lang)}
+                            {formatDate(order.order_date, lang)}
                         </p>
                         <div className="mt-2">
                             <span className={`px-2 py-1 rounded text-xs font-medium ${

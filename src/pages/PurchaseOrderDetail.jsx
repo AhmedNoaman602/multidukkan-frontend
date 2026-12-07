@@ -120,7 +120,7 @@ export default function PurchaseOrderDetail() {
                     <div>
                         <p className="text-gray-400 text-xs uppercase tracking-wider mb-1">{t('common.date')}</p>
                         <p className="text-white text-sm">
-                            {formatDate(order.created_at, lang)}
+                            {formatDate(order.order_date, lang)}
                         </p>
                     </div>
                 </div>
