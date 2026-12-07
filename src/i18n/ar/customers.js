@@ -82,6 +82,8 @@ export default {
         open: '📄 كشف حساب',
         title: 'كشف حساب عميل',
         back: 'رجوع للعميل',
+        print: '🖨️ طباعة',
+        printedOn: 'تاريخ الطباعة',
         loadFailed: 'حصلت مشكلة في تحميل كشف الحساب',
         forbidden: 'كشف الحساب للمالك ومدير الفرع بس.',
         periods: {

@@ -11,6 +11,7 @@ import CreateCustomer from './pages/CreateCustomer'
 import CreateOrder from './pages/CreateOrder'
 import CustomerBalance from './pages/CustomerBalance'
 import CustomerStatement from './pages/CustomerStatement'
+import CustomerStatementPrint from './pages/CustomerStatementPrint'
 import Inventory from './pages/Inventory'
 import Sidebar from './components/Sidebar'
 import Orders from './pages/Orders'
@@ -81,12 +82,14 @@ function ChatWidgetGuard() {
     
     const isReportPrint = location.pathname === '/reports/print'
     const isReturnSlip = /^\/(supplier-)?returns\/[^/]+\/slip$/.test(location.pathname)
+    const isStatementPrint = /^\/customers\/[^/]+\/statement\/print$/.test(location.pathname)
 
     if (
         hiddenRoutes.includes(location.pathname) ||
         isInvoicePage ||
         isReportPrint ||
-        isReturnSlip
+        isReturnSlip ||
+        isStatementPrint
     ) {
         return null
     }
@@ -247,6 +250,13 @@ export default function App() {
                             <RoleRoute allow={canViewStatement}>
                                 <Sidebar />
                                 <Layout><CustomerStatement /></Layout>
+                            </RoleRoute>
+                        </PrivateRoute>
+                    } />
+                    <Route path="/customers/:id/statement/print" element={
+                        <PrivateRoute>
+                            <RoleRoute allow={canViewStatement}>
+                                <CustomerStatementPrint />
                             </RoleRoute>
                         </PrivateRoute>
                     } />

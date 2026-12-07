@@ -82,6 +82,8 @@ export default {
         open: 'Account statement',
         title: 'Account statement',
         back: 'Back to the customer',
+        print: '🖨️ Print',
+        printedOn: 'Printed on',
         loadFailed: 'Something went wrong loading the statement.',
         forbidden: 'Only the owner and store managers can see account statements.',
         periods: {

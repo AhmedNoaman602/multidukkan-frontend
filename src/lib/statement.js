@@ -24,3 +24,9 @@ export function periodRange(period, today) {
 
     return { from: `${year}-01-01`, to: today }
 }
+
+export function statementError(error, t) {
+    if (error?.response?.status === 403) return t('customers.statement.forbidden')
+    if (error?.response?.status === 422) return error.response.data?.message || t('customers.statement.loadFailed')
+    return t('customers.statement.loadFailed')
+}
