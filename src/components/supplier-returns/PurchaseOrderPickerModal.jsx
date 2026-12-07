@@ -108,7 +108,7 @@ export default function PurchaseOrderPickerModal({ onClose, onPick }) {
                                     <span className="min-w-0">
                                         <span className="block text-white text-sm font-mono">{formatIdentifier(order.invoice_number)}</span>
                                         <span className="block text-gray-400 text-xs truncate">
-                                            {order.supplier_name} · {formatDate(order.created_at, lang)}
+                                            {order.supplier_name} · {formatDate(order.order_date, lang)}
                                         </span>
                                         {product && (
                                             <span className="block text-blue-300 text-xs truncate">
