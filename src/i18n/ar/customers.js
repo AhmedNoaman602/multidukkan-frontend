@@ -94,8 +94,8 @@ export default {
         columns: {
             description: 'البيان',
             document: 'رقم المستند',
-            credit: 'له',
-            debit: 'عليه',
+            owedToThem: 'له',
+            owedByThem: 'عليه',
             balance: 'الرصيد',
             method: 'ط. الدفع',
         },
@@ -109,8 +109,8 @@ export default {
             payout: 'مدفوعات الى العميل',
         },
         side: {
-            debit: 'عليه',
-            credit: 'له',
+            owedByThem: 'عليه',
+            owedToThem: 'له',
         },
         opening: 'رصيد بداية الفترة',
         totals: 'الإجماليات',

@@ -1,6 +1,30 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { balanceSide, periodRange } from './statement.js'
+import { STATEMENT_PARTIES, balanceSide, periodRange, sideLabel } from './statement.js'
+
+const { customer, supplier } = STATEMENT_PARTIES
+
+test('a customer who owes us prints as عليه, and their credit as له', () => {
+    assert.equal(sideLabel(customer, balanceSide('300.00').side), 'owedByThem')
+    assert.equal(sideLabel(customer, balanceSide('-50.00').side), 'owedToThem')
+})
+
+test('a supplier we owe prints as له, and our credit with them as عليه', () => {
+    assert.equal(sideLabel(supplier, balanceSide('108.45').side), 'owedToThem')
+    assert.equal(sideLabel(supplier, balanceSide('-300.00').side), 'owedByThem')
+})
+
+test('a supplier purchase (a debit) goes in the له column, a payment (a credit) in عليه', () => {
+    assert.equal(supplier.owedToThem, 'debit')
+    assert.equal(supplier.owedByThem, 'credit')
+    assert.equal(customer.owedToThem, 'credit')
+    assert.equal(customer.owedByThem, 'debit')
+})
+
+test('a zero balance has no side on either statement', () => {
+    assert.equal(sideLabel(supplier, balanceSide('0.00').side), null)
+    assert.equal(sideLabel(customer, balanceSide('0.00').side), null)
+})
 
 test('a positive balance is owed by the customer', () => {
     assert.deepEqual(balanceSide('3080.00'), { amount: 3080, side: 'debit' })

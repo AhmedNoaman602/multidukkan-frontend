@@ -14,7 +14,7 @@ function readUser() {
     }
 }
 
-export default function CustomerStatementPrint() {
+export default function StatementPrintPage({ party }) {
     const { id } = useParams()
     const [searchParams] = useSearchParams()
     const { t } = useTranslation()
@@ -24,8 +24,8 @@ export default function CustomerStatementPrint() {
     const user = readUser()
 
     const { data, isLoading, isError, error } = useQuery({
-        queryKey: ['customers', id, 'statement', from, to],
-        queryFn: () => api.get(`/customers/${id}/statement`, { params }).then(res => res.data.data),
+        queryKey: [party.ns, id, 'statement', from, to],
+        queryFn: () => api.get(`/${party.ns}/${id}/statement`, { params }).then(res => res.data.data),
         retry: false,
     })
 
@@ -37,7 +37,7 @@ export default function CustomerStatementPrint() {
 
     if (isError || !data) return (
         <div className="flex items-center justify-center min-h-screen bg-white">
-            <p className="text-red-600">{statementError(error, t)}</p>
+            <p className="text-red-600">{statementError(error, t, party)}</p>
         </div>
     )
 
@@ -77,6 +77,7 @@ export default function CustomerStatementPrint() {
 
             <div className="statement-paper max-w-4xl mx-auto bg-white shadow-lg rounded-lg p-8 mb-10 text-gray-900">
                 <StatementSheet
+                    party={party}
                     data={data}
                     print
                     businessName={user.business_name}

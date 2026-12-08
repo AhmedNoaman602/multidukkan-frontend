@@ -94,8 +94,8 @@ export default {
         columns: {
             description: 'Description',
             document: 'Document no.',
-            credit: 'Credit',
-            debit: 'Debit',
+            owedToThem: 'Credit',
+            owedByThem: 'Debit',
             balance: 'Balance',
             method: 'Paid by',
         },
@@ -109,8 +109,8 @@ export default {
             payout: 'Paid to the customer',
         },
         side: {
-            debit: 'owed',
-            credit: 'in credit',
+            owedByThem: 'owed',
+            owedToThem: 'in credit',
         },
         opening: 'Balance at the start of the period',
         totals: 'Totals',
