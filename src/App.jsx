@@ -10,8 +10,9 @@ import Customers from './pages/Customers'
 import CreateCustomer from './pages/CreateCustomer'
 import CreateOrder from './pages/CreateOrder'
 import CustomerBalance from './pages/CustomerBalance'
-import CustomerStatement from './pages/CustomerStatement'
-import CustomerStatementPrint from './pages/CustomerStatementPrint'
+import StatementPage from './pages/StatementPage'
+import StatementPrintPage from './pages/StatementPrintPage'
+import { STATEMENT_PARTIES } from './lib/statement'
 import Inventory from './pages/Inventory'
 import Sidebar from './components/Sidebar'
 import Orders from './pages/Orders'
@@ -82,7 +83,7 @@ function ChatWidgetGuard() {
     
     const isReportPrint = location.pathname === '/reports/print'
     const isReturnSlip = /^\/(supplier-)?returns\/[^/]+\/slip$/.test(location.pathname)
-    const isStatementPrint = /^\/customers\/[^/]+\/statement\/print$/.test(location.pathname)
+    const isStatementPrint = /^\/(customers|suppliers)\/[^/]+\/statement\/print$/.test(location.pathname)
 
     if (
         hiddenRoutes.includes(location.pathname) ||
@@ -249,14 +250,14 @@ export default function App() {
                         <PrivateRoute>
                             <RoleRoute allow={canViewStatement}>
                                 <Sidebar />
-                                <Layout><CustomerStatement /></Layout>
+                                <Layout><StatementPage party={STATEMENT_PARTIES.customer} /></Layout>
                             </RoleRoute>
                         </PrivateRoute>
                     } />
                     <Route path="/customers/:id/statement/print" element={
                         <PrivateRoute>
                             <RoleRoute allow={canViewStatement}>
-                                <CustomerStatementPrint />
+                                <StatementPrintPage party={STATEMENT_PARTIES.customer} />
                             </RoleRoute>
                         </PrivateRoute>
                     } />
@@ -308,6 +309,21 @@ export default function App() {
                             <RoleRoute allow={canViewCostData}>
                                 <Sidebar />
                                 <Layout><SupplierBalance /></Layout>
+                            </RoleRoute>
+                        </PrivateRoute>
+                    } />
+                    <Route path="/suppliers/:id/statement" element={
+                        <PrivateRoute>
+                            <RoleRoute allow={canViewCostData}>
+                                <Sidebar />
+                                <Layout><StatementPage party={STATEMENT_PARTIES.supplier} /></Layout>
+                            </RoleRoute>
+                        </PrivateRoute>
+                    } />
+                    <Route path="/suppliers/:id/statement/print" element={
+                        <PrivateRoute>
+                            <RoleRoute allow={canViewCostData}>
+                                <StatementPrintPage party={STATEMENT_PARTIES.supplier} />
                             </RoleRoute>
                         </PrivateRoute>
                     } />

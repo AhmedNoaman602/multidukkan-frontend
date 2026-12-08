@@ -233,6 +233,12 @@ const updateCartItem = (productId, field, value) => {
                   <div className="flex flex-col items-end gap-1">
     <div className="flex gap-2">
         <button
+            onClick={() => navigate(`/suppliers/${id}/statement`)}
+            className="px-4 py-2 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white text-sm font-medium rounded-lg transition-colors"
+        >
+            {t('suppliers.statement.open')}
+        </button>
+        <button
             onClick={() => setReverseModal(true)}
             disabled={reversiblePayments.length === 0}
             className="px-4 py-2 bg-orange-600 hover:bg-orange-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg transition-colors"
