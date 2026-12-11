@@ -55,7 +55,7 @@ export default {
         subtitle: 'سجّل أول عملائك — يمكنك إضافة المزيد لاحقاً.',
         nameRequired: 'الاسم *',
         namePlaceholder: 'مثال: محمد أحمد',
-        phoneRequired: 'رقم الهاتف *',
+        phoneLabel: 'رقم الهاتف',
         phonePlaceholder: '٠١xxxxxxxxx',
         priceTierLabel: 'فئة السعر',
     },

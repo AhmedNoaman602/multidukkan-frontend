@@ -171,7 +171,7 @@ export default function Onboarding() {
         if (step === 2) return storeForm.name.trim() !== ''
         if (step === 3) return warehouseForm.name.trim() !== ''
         if (step === 4) return productForm.name.trim() !== '' && productForm.sku.trim() !== '' && productForm.price !== '' && productForm.unit.trim() !== ''
-        if (step === 5) return customerForm.name.trim() !== '' && customerForm.phone.trim() !== ''
+        if (step === 5) return customerForm.name.trim() !== ''
         if (step === 6) return teamForm.name.trim() !== '' && teamForm.email.trim() !== '' && teamForm.password.trim() !== ''
         return true
     }
@@ -362,7 +362,7 @@ export default function Onboarding() {
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label className={lbl}>{t('onboarding.customer.phoneRequired')}</label>
+                                    <label className={lbl}>{t('onboarding.customer.phoneLabel')}</label>
                                     <input value={displayIdentifier(customerForm.phone)} onChange={e => setCustomerForm({ ...customerForm, phone: phoneInput(e.target) })} placeholder={t('onboarding.customer.phonePlaceholder')} dir="ltr" className={`${inp} rtl:text-right [unicode-bidi:bidi-override]`} />
                                 </div>
                                 <div>

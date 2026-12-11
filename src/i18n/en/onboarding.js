@@ -55,7 +55,7 @@ export default {
         subtitle: "Register your first customer — you can add more later.",
         nameRequired: 'Name *',
         namePlaceholder: 'e.g. Mohamed Ahmed',
-        phoneRequired: 'Phone number *',
+        phoneLabel: 'Phone number',
         phonePlaceholder: '01xxxxxxxxx',
         priceTierLabel: 'Price tier',
     },

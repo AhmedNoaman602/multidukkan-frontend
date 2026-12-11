@@ -70,7 +70,6 @@ export default function CreateSupplier() {
                         <input
                             value={displayIdentifier(form.phone)}
                             onChange={(e) => setForm({ ...form, phone: phoneInput(e.target) })}
-                            required
                             dir="ltr"
                             className="w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-blue-500 text-sm rtl:text-right [unicode-bidi:bidi-override]"
                         />
