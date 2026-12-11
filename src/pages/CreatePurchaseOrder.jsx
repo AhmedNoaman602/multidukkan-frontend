@@ -11,6 +11,7 @@ import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCode, formatNumber } from '../lib/format'
 import { parseNumber } from '../lib/number'
+import { focusVisible } from '../lib/focus'
 import { PRICE_FORMAT, TOTAL_FORMAT, moneyTotal, roundPrice } from '../lib/money'
 import NumberInput from '../components/NumberInput'
 import { changeLinePrice, changeLineUnit, confirmLinePrice, convertLinePrice, convertedPrice, needsPriceReview, newLine } from '../lib/purchaseLine'
@@ -231,10 +232,7 @@ const supplierChanged = items.length > 0 && supplierId !== pricedForSupplier
             const next = [...prev, newLine(product, getCostPrice(product))]
             setFlashIndex(next.length - 1)
             // Focus the qty input of the new row after render
-            setTimeout(() => {
-                const el = document.querySelector(`[data-qty="${next.length - 1}"]`)
-                if (el) { el.focus(); el.select() }
-            }, 50)
+            setTimeout(() => focusVisible(`[data-qty="${next.length - 1}"]`, { select: true }), 50)
             return next
         })
     }, [supplierProducts])
@@ -267,8 +265,7 @@ const supplierChanged = items.length > 0 && supplierId !== pricedForSupplier
     const handleQtyKeyDown = (e, index) => {
         if (e.key === 'Enter') {
             e.preventDefault()
-            const wh = document.querySelector(`[data-wh="${index}"]`)
-            if (wh) wh.focus()
+            focusVisible(`[data-wh="${index}"]`)
         }
     }
 

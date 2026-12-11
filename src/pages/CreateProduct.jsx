@@ -37,7 +37,7 @@ export default function CreateProduct() {
     description_en: '',
 })
     const [stocks, setStocks] = useState([
-        { warehouse_id: '', quantity: 1, threshold: 10, unit_type: 'base', isNew: true }
+        { warehouse_id: '', quantity: 0, threshold: 0, unit_type: 'base', isNew: true }
     ])
     const navigate = useNavigate()
     const { showToast } = useToast()
@@ -105,20 +105,6 @@ export default function CreateProduct() {
         return
     }
 
-    // A row needs something in it: boxes, loose pieces, or both.
-    const hasInvalidQuantity = stocks.some(s =>
-        s.warehouse_id && (parseInt(s.quantity) || 0) + (parseInt(s.loose_quantity) || 0) <= 0
-    )
-    if (hasInvalidQuantity) {
-        showToast(t('products.create.quantityInvalid'), 'error')
-        setSaving(false)
-        return
-    }
-    if (form.cost_price && stocks.length === 0) {
-    showToast(t('products.create.openingStockRequired'), 'error')
-    setSaving(false)
-    return
-}
         try {
             await api.post('/products', {
                 ...form,
@@ -156,6 +142,7 @@ export default function CreateProduct() {
                                 value={form.name}
                                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                                 required
+                                autoFocus
                                 className="w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-blue-500 text-sm"
                             />
                         </div>

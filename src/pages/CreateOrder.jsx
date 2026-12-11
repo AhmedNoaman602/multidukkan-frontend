@@ -11,6 +11,7 @@ import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCode, formatNumber } from '../lib/format'
 import { parseNumber } from '../lib/number'
+import { focusVisible } from '../lib/focus'
 import { TOTAL_FORMAT, moneyTotal, orderTotals, priceText, roundTotal } from '../lib/money'
 import StockAvailability from '../components/StockAvailability'
 import { useStoreAvailability, baseNeedsByProduct } from '../hooks/useStoreAvailability'
@@ -195,10 +196,7 @@ export default function CreateOrder() {
             }]
             setFlashIndex(next.length - 1)
             // Focus the qty input of the new row after render
-            setTimeout(() => {
-                const el = document.querySelector(`[data-qty="${next.length - 1}"]`)
-                if (el) { el.focus(); el.select() }
-            }, 50)
+            setTimeout(() => focusVisible(`[data-qty="${next.length - 1}"]`, { select: true }), 50)
             return next
         })
     }

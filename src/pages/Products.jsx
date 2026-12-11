@@ -8,7 +8,8 @@ import SearchInput from '../components/SearchInput'
 import {useToast} from '../hooks/useToast'
 import DeleteModal from '../components/DeleteModal'
 import { useTranslation } from '../i18n/useTranslation'
-import { formatCode, formatNumber, formatPercent, formatPrice } from '../lib/format'
+import { formatCode, formatNumber, formatPercent, formatPrice, formatUnitBreakdown } from '../lib/format'
+import { totalStock } from '../lib/locations'
 import { PRICE_FORMAT, roundPrice } from '../lib/money'
 import { canViewCostData } from '../lib/permissions'
 
@@ -92,7 +93,7 @@ export default function Products() {
                                 'common.name', 'common.code', 'products.defaultPrice',
                                 'enums.priceTier.a', 'enums.priceTier.b', 'enums.priceTier.c', 'enums.priceTier.d', 'enums.priceTier.e',
                                 ...(showCost ? ['products.costPrice', 'products.profitMargin'] : []),
-                                'common.warehouse', 'common.actions',
+                                'products.totalStock', 'common.actions',
                             ].map(key => (
                                 <th key={key} className="px-4 py-3 text-start text-xs font-medium text-gray-400 uppercase tracking-wider">
                                     {t(key)}
@@ -137,7 +138,9 @@ export default function Products() {
             </td>
         </>
     )}
-                                <td className="px-4 py-3 text-gray-400 text-sm">{product.unit}</td>
+                                <td className={`px-4 py-3 text-sm whitespace-nowrap ${totalStock(product.stocks) > 0 ? 'text-white' : 'text-red-400'}`}>
+                                    {formatUnitBreakdown(totalStock(product.stocks), product)}
+                                </td>
                                 <td className="px-4 py-3">
     <div className="flex gap-2">
         {user.role === 'tenant_admin' && (
