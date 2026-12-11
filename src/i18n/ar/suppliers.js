@@ -10,12 +10,22 @@ export default {
     deleted: 'تم حذف المورد بنجاح.',
     deleteFailed: 'حصلت مشكلة في حذف المورد',
 
+    form: {
+        codePlaceholder: 'يتولد تلقائي (S-XXX)',
+        codeHint: 'سيبه فاضي عشان يتولد تلقائي',
+        namePlaceholder: 'اسم المورد',
+        phonePlaceholder: 'رقم التليفون',
+        areaPlaceholder: 'المنطقة أو الحي',
+        addressPlaceholder: 'العنوان بالكامل',
+        notesPlaceholder: 'أي ملاحظات عن المورد',
+    },
+
     create: {
         title: 'إضافة مورد جديد',
         backToSuppliers: 'رجوع للموردين',
         submit: 'حفظ المورد',
+        created: 'تم إضافة المورد بنجاح',
         createFailed: 'حصلت مشكلة في إنشاء المورد',
-        codeAuto: 'تلقائي لو سيبته فاضي',
     },
 
     edit: {

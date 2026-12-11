@@ -10,12 +10,22 @@ export default {
     deleted: 'Supplier deleted successfully.',
     deleteFailed: 'Something went wrong deleting the supplier.',
 
+    form: {
+        codePlaceholder: 'Auto-generated (S-XXX)',
+        codeHint: 'Leave blank to auto-generate',
+        namePlaceholder: 'Supplier name',
+        phonePlaceholder: 'Phone number',
+        areaPlaceholder: 'Area or neighborhood',
+        addressPlaceholder: 'Full address',
+        notesPlaceholder: 'Any notes about the supplier',
+    },
+
     create: {
         title: 'Add New Supplier',
         backToSuppliers: 'Back to suppliers',
         submit: 'Save Supplier',
+        created: 'Supplier added successfully.',
         createFailed: 'Something went wrong creating the supplier.',
-        codeAuto: 'Auto if left empty',
     },
 
     edit: {
