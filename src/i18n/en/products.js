@@ -5,7 +5,7 @@ export default {
     duplicate: 'Duplicate',
     defaultPrice: 'Default price',
     costPrice: 'Cost price',
-    profitMargin: 'Profit margin',
+    profitMargin: 'Markup on cost',
     totalStock: 'Stock',
     empty: 'No products yet. Add your first product.',
     noResultsFor: 'No products matching "{query}"',
