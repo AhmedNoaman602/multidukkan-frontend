@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatUnitBreakdown } from '../lib/format'
 import { isShelf, sortShelfFirst } from '../lib/locations'
@@ -29,7 +30,16 @@ export default function StockLocationEditor({ rows, onChange, warehouses, stores
 
     const update = (i, changes) => onChange(rows.map((r, idx) => (idx === i ? { ...r, ...changes } : r)))
     const remove = (i) => onChange(rows.filter((_, idx) => idx !== i))
-    const add = () => onChange([...rows, { warehouse_id: '', quantity: '', loose_quantity: '', unit_type: 'base', threshold: 10, isNew: true }])
+    const add = () => onChange([...rows, { warehouse_id: '', quantity: 0, loose_quantity: '', unit_type: 'base', threshold: 0, isNew: true }])
+
+    // Enter on a quantity moves to that row's threshold instead of submitting the form.
+    const tableRef = useRef(null)
+    const toThreshold = (e, i) => {
+        if (e.key !== 'Enter') return
+        e.preventDefault()
+        tableRef.current?.querySelector(`[data-threshold="${i}"]`)?.focus()
+    }
+    const selectAll = (e) => e.target.select()
 
     // Base units a row stands for: "2 box + 7 pcs" = 31. Display only — the server converts.
     const baseOf = (row) => {
@@ -67,7 +77,7 @@ export default function StockLocationEditor({ rows, onChange, warehouses, stores
             </div>
 
             <div className="sm:overflow-auto sm:max-h-80">
-            <table className="w-full block sm:table">
+            <table ref={tableRef} className="w-full block sm:table">
                 <thead className="hidden sm:table-header-group bg-gray-800 sticky top-0 z-10">
                     <tr>
                         {['common.warehouse', 'common.quantity', 'products.form.threshold', null].map(key => (
@@ -104,6 +114,8 @@ export default function StockLocationEditor({ rows, onChange, warehouses, stores
 
                                         value={row.quantity}
                                         onChange={e => update(i, { quantity: e.target.value, quantityEdited: true })}
+                                        onKeyDown={e => toThreshold(e, i)}
+                                        onFocus={selectAll}
                                         className={`w-full sm:w-24 text-center ${cell}`}
                                     />
                                     {hasSecondary && (
@@ -149,6 +161,8 @@ export default function StockLocationEditor({ rows, onChange, warehouses, stores
                                         min="0"
                                         value={row.threshold}
                                         onChange={e => update(i, { threshold: e.target.value })}
+                                        onFocus={selectAll}
+                                        data-threshold={i}
                                         className={`w-full sm:w-24 text-center ${cell}`}
                                     />
                                 </td>

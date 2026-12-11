@@ -26,6 +26,9 @@ export const stockPayload = (rows, hasSecondary) => rows
                 unit_type: secondary ? 'secondary' : 'base',
                 ...(secondary && parseInt(r.loose_quantity) > 0 && { loose_quantity: parseInt(r.loose_quantity) }),
             }),
-            threshold: parseInt(r.threshold) || 10,
+            ...(Number.isInteger(parseInt(r.threshold)) && { threshold: parseInt(r.threshold) }),
         }
     })
+
+// A product's stock across every location, in base units.
+export const totalStock = (stocks) => (stocks ?? []).reduce((sum, s) => sum + (Number(s.quantity) || 0), 0)

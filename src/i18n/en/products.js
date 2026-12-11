@@ -6,6 +6,7 @@ export default {
     defaultPrice: 'Default price',
     costPrice: 'Cost price',
     profitMargin: 'Profit margin',
+    totalStock: 'Stock',
     empty: 'No products yet. Add your first product.',
     noResultsFor: 'No products matching "{query}"',
     loadFailed: 'Something went wrong loading products.',
@@ -52,8 +53,6 @@ export default {
         created: 'Product created successfully.',
         createFailed: 'Something went wrong creating the product.',
         warehouseRequired: 'Please choose a warehouse for every stock row, or remove the empty ones.',
-        quantityInvalid: 'Enter a quantity greater than 0 for every warehouse row.',
-        openingStockRequired: 'Add stock to at least one location when setting a cost price.',
     },
 
     edit: {

@@ -6,6 +6,7 @@ export default {
     defaultPrice: 'السعر الافتراضي',
     costPrice: 'سعر التكلفة',
     profitMargin: 'هامش الربح',
+    totalStock: 'المخزون',
     empty: 'مفيش منتجات لسه. أضف أول منتج.',
     noResultsFor: 'مفيش منتجات بـ "{query}"',
     loadFailed: 'حصلت مشكلة في تحميل المنتجات',
@@ -54,8 +55,6 @@ export default {
         created: 'تم إنشاء المنتج بنجاح',
         createFailed: 'حصلت مشكلة في إنشاء المنتج',
         warehouseRequired: 'من فضلك اختر المخزن لكل صفوف المخزون، أو امسح الصفوف الفاضية.',
-        quantityInvalid: 'اكتب كمية أكبر من ٠ لكل صفوف المخازن.',
-        openingStockRequired: 'لازم تضيف مخزون لمكان واحد على الأقل لما تحدد سعر التكلفة.',
     },
 
     edit: {
