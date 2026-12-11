@@ -77,11 +77,11 @@ export default function SupplierSearchInput({ selected, onSelect, excludeIds = [
                         <span className="text-purple-400 text-xs font-bold">{selected.name.charAt(0)}</span>
                     </div>
                     <div className="min-w-0">
-                        <span className="text-white text-sm font-medium">{selected.name}</span>
-                        <span className="text-gray-400 text-sm ms-2">{formatCode(selected.phone)}</span>
-                        {selected.code && (
-                            <span className="text-gray-500 text-xs ms-2">{formatCode(selected.code)}</span>
-                        )}
+                        <p className="text-white text-sm font-medium truncate">{selected.name}</p>
+                        <p className="text-xs truncate">
+                            {selected.code && <span className="text-gray-400">{formatCode(selected.code)}</span>}
+                            {selected.phone && <span className="text-gray-500 ms-2">{formatCode(selected.phone)}</span>}
+                        </p>
                     </div>
                 </div>
                 <button

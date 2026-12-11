@@ -15,6 +15,7 @@ export default {
         backToSuppliers: 'Back to suppliers',
         submit: 'Save Supplier',
         createFailed: 'Something went wrong creating the supplier.',
+        codeAuto: 'Auto if left empty',
     },
 
     edit: {

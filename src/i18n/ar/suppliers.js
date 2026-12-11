@@ -15,6 +15,7 @@ export default {
         backToSuppliers: 'رجوع للموردين',
         submit: 'حفظ المورد',
         createFailed: 'حصلت مشكلة في إنشاء المورد',
+        codeAuto: 'تلقائي لو سيبته فاضي',
     },
 
     edit: {
