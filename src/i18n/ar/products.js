@@ -5,7 +5,7 @@ export default {
     duplicate: 'نسخ',
     defaultPrice: 'السعر الافتراضي',
     costPrice: 'سعر التكلفة',
-    profitMargin: 'هامش الربح',
+    profitMargin: 'نسبة الربح على التكلفة',
     totalStock: 'المخزون',
     empty: 'مفيش منتجات لسه. أضف أول منتج.',
     noResultsFor: 'مفيش منتجات بـ "{query}"',
