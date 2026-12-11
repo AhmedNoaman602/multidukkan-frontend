@@ -317,7 +317,7 @@ const supplierChanged = items.length > 0 && supplierId !== pricedForSupplier
 
             <form onSubmit={handleSubmit}>
                 {/* Store + Supplier row */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+                <div className={`grid grid-cols-1 sm:grid-cols-2 ${user.store_id ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} gap-4 mb-4`}>
                     {!user.store_id && (
                         <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
                             <label className="block text-xs text-gray-400 mb-1.5 uppercase tracking-wider">{t('common.store')}</label>
@@ -332,7 +332,18 @@ const supplierChanged = items.length > 0 && supplierId !== pricedForSupplier
                             </select>
                         </div>
                     )}
-                    <div className={`bg-gray-900 border border-gray-800 rounded-xl p-4 ${user.store_id ? 'col-span-2' : ''}`}>
+                    <div id="supplier-panel" className="bg-gray-900 border border-gray-800 rounded-xl p-4 scroll-mt-20">
+                        <label className="flex items-center gap-1.5 text-xs text-gray-400 mb-1.5 uppercase tracking-wider">
+                            <span className="flex items-center justify-center w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] normal-case">1</span>
+                            {t('common.supplier')}
+                        </label>
+                        <SupplierSearchInput
+                            selected={selectedSupplier}
+                            onSelect={handleSupplierSelect}
+                            autoFocus
+                        />
+                    </div>
+                    <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
                         <label className="flex items-center gap-1.5 text-xs text-gray-400 mb-1.5 uppercase tracking-wider">
                             <span className="flex items-center justify-center w-4 h-4 rounded-full bg-gray-700 text-gray-300 text-[10px] normal-case">2</span>
                             {t('orders.create.addProduct')}
@@ -364,7 +375,7 @@ const supplierChanged = items.length > 0 && supplierId !== pricedForSupplier
                 <div className="flex flex-col lg:flex-row gap-4 items-start">
 
                     {/* Items table */}
-                    <div className="flex-1 bg-gray-900 border border-gray-800 rounded-xl overflow-x-auto min-w-0">
+                    <div className="w-full lg:w-auto flex-1 bg-gray-900 border border-gray-800 rounded-xl overflow-x-auto min-w-0">
                         <div className="px-4 py-2.5 border-b border-gray-800 flex items-center justify-between">
                             <h3 className="text-white text-sm font-semibold">
                                 {items.length > 0 ? t('orders.create.itemsCount', { count: items.length }) : t('orders.create.items')}
@@ -550,19 +561,6 @@ const supplierChanged = items.length > 0 && supplierId !== pricedForSupplier
 
                     {/* Sticky right panel */}
                     <div className="w-full lg:w-[340px] shrink-0 lg:sticky lg:top-4 space-y-3">
-
-                        {/* Supplier search */}
-                        <div id="supplier-panel" className="bg-gray-900 border border-gray-800 rounded-xl p-4 scroll-mt-20">
-                            <p className="flex items-center gap-1.5 text-[11px] text-gray-400 mb-2 uppercase tracking-wider font-medium">
-                                <span className="flex items-center justify-center w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] normal-case">1</span>
-                                {t('common.supplier')}
-                            </p>
-                            <SupplierSearchInput
-                                selected={selectedSupplier}
-                                onSelect={handleSupplierSelect}
-                                autoFocus
-                            />
-                        </div>
 
                         {/* Summary */}
                         <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 space-y-2.5">

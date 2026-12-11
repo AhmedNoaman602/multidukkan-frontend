@@ -46,16 +46,18 @@ export default function CreateSupplier() {
 
             <div className="bg-gray-900 border border-gray-800 rounded-xl p-6">
                 <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                     <div>
+                    <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
                         <label className="block text-sm text-gray-400 mb-1">{t('common.code')}</label>
                         <input
                             value={displayIdentifier(form.code)}
                             onChange={(e) => setForm({ ...form, code: codeInput(e.target) })}
+                            placeholder={t('suppliers.create.codeAuto')}
                             dir="ltr"
-                            className={`w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-blue-500 text-sm rtl:text-right ${codeBoxClass(form.code)}`}
+                            className={`w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-blue-500 text-sm rtl:text-right placeholder:text-gray-500 ${codeBoxClass(form.code)}`}
                         />
                     </div>
-                    <div>
+                    <div className="sm:col-span-2">
                         <label className="block text-sm text-gray-400 mb-1">{t('common.name')}</label>
                         <input
                             value={form.name}
@@ -63,6 +65,7 @@ export default function CreateSupplier() {
                             required
                             className="w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-blue-500 text-sm"
                         />
+                    </div>
                     </div>
 
                     <div>
