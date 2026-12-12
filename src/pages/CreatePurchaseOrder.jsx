@@ -321,7 +321,7 @@ const supplierChanged = items.length > 0 && supplierId !== pricedForSupplier
 
             <form onSubmit={handleSubmit}>
                 {/* Store + Supplier row */}
-                <div className={`grid grid-cols-1 sm:grid-cols-2 ${user.store_id ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} gap-4 mb-4`}>
+                <div className={`grid grid-cols-1 sm:grid-cols-2 ${user.store_id ? '2xl:grid-cols-5' : '2xl:grid-cols-6'} gap-4 mb-4`}>
                     {!user.store_id && (
                         <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
                             <label className="block text-xs text-gray-400 mb-1.5 uppercase tracking-wider">{t('common.store')}</label>
@@ -336,7 +336,7 @@ const supplierChanged = items.length > 0 && supplierId !== pricedForSupplier
                             </select>
                         </div>
                     )}
-                    <div id="supplier-panel" className="bg-gray-900 border border-gray-800 rounded-xl p-4 scroll-mt-20">
+                    <div id="supplier-panel" className="2xl:col-span-2 bg-gray-900 border border-gray-800 rounded-xl p-4 scroll-mt-20">
                         <label className="flex items-center gap-1.5 text-xs text-gray-400 mb-1.5 uppercase tracking-wider">
                             <span className="flex items-center justify-center w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] normal-case">1</span>
                             {t('common.supplier')}
@@ -348,7 +348,7 @@ const supplierChanged = items.length > 0 && supplierId !== pricedForSupplier
                             allowCreate
                         />
                     </div>
-                    <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+                    <div className="2xl:col-span-2 bg-gray-900 border border-gray-800 rounded-xl p-4">
                         <label className="flex items-center gap-1.5 text-xs text-gray-400 mb-1.5 uppercase tracking-wider">
                             <span className="flex items-center justify-center w-4 h-4 rounded-full bg-gray-700 text-gray-300 text-[10px] normal-case">2</span>
                             {t('orders.create.addProduct')}
