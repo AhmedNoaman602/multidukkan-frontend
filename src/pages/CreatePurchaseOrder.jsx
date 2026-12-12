@@ -7,6 +7,7 @@ import LoadingSpinner from '../components/LoadingSpinner'
 import BackButton from '../components/BackButton'
 import ProductSearchInput from '../components/ProductSearchInput'
 import SupplierSearchInput from '../components/SupplierSearchInput'
+import NewProductModal from '../components/NewProductModal'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCode, formatNumber } from '../lib/format'
@@ -64,6 +65,7 @@ function UnitToggle({ item, product, onChange, className }) {
 export default function CreatePurchaseOrder() {
     const [saving, setSaving] = useState(false)
     const [flashIndex, setFlashIndex] = useState(-1)
+    const [creatingProduct, setCreatingProduct] = useState(null)
     const navigate = useNavigate()
     const user = JSON.parse(localStorage.getItem('user') || '{}')
     const productSearchRef = useRef(null)
@@ -358,7 +360,16 @@ const supplierChanged = items.length > 0 && supplierId !== pricedForSupplier
                             inputRef={productSearchRef}
                             disabled={!supplierId}
                             placeholder={!supplierId ? t('purchaseOrders.create.selectSupplierFirst') : undefined}
+                            onCreateNew={setCreatingProduct}
                         />
+                        {creatingProduct !== null && (
+                            <NewProductModal
+                                initialName={creatingProduct}
+                                initialSuppliers={selectedSupplier ? [selectedSupplier] : []}
+                                onClose={() => setCreatingProduct(null)}
+                                onCreated={(product) => { setCreatingProduct(null); handleProductSelect(product) }}
+                            />
+                        )}
                     </div>
                     <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
     <label className="block text-xs text-gray-400 mb-1.5 uppercase tracking-wider">
@@ -537,7 +548,7 @@ const supplierChanged = items.length > 0 && supplierId !== pricedForSupplier
                                                     value={item.warehouse_id}
                                                     onChange={e => handleWhChange(index, e.target.value)}
                                                     required
-                                                    className="flex-1 min-w-0 px-1.5 py-1.5 bg-gray-800 border border-gray-700 text-white rounded text-xs focus:outline-none focus:border-blue-500"
+                                                    className="flex-1 min-w-0 max-w-[9rem] px-1.5 py-1.5 bg-gray-800 border border-gray-700 text-white rounded text-xs focus:outline-none focus:border-blue-500"
                                                 >
                                                     <option value="">{t('products.form.chooseWarehouse')}</option>
                                                     {warehouses

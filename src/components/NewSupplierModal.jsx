@@ -6,6 +6,7 @@ import Modal from './Modal'
 import SupplierFormFields from './SupplierFormFields'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
+import { nextFieldOnShiftEnter } from '../lib/formKeys'
 
 const EMPTY = { code: '', name: '', phone: '', address: '', area: '', notes: '' }
 
@@ -39,8 +40,8 @@ export default function NewSupplierModal({ initialName = '', onClose, onCreated 
 
     return createPortal(
         <Modal open onClose={onClose} title={t('suppliers.create.title')} error={error} maxWidth="max-w-2xl">
-            <form onSubmit={handleSubmit} className="space-y-5">
-                <SupplierFormFields form={form} setForm={setForm} showCodeHint autoFocusName />
+            <form onSubmit={handleSubmit} onKeyDown={nextFieldOnShiftEnter} className="space-y-5">
+                <SupplierFormFields form={form} setForm={setForm} showCodeHint autoFocusCode />
                 <div className="flex items-center gap-3 pt-2">
                     <button
                         type="submit"

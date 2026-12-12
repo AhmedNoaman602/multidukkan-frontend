@@ -16,6 +16,7 @@ export default {
         countLabel: 'المنتجات: {count}',
         noResults: 'مفيش منتجات بـ "{query}"',
         noResultsBrowse: 'مفيش منتجات.',
+        addNamed: '+ إضافة "{name}" كمنتج جديد',
     },
 
     customer: {
@@ -24,6 +25,7 @@ export default {
         countLabel: 'العملاء: {count}',
         noResults: 'مفيش عملاء بـ "{query}"',
         noResultsBrowse: 'مفيش عملاء.',
+        addNamed: '+ إضافة "{name}" كعميل جديد',
     },
 
     supplier: {

@@ -17,6 +17,7 @@ export default {
         countLabel: '{count} products',
         noResults: 'No products found for "{query}"',
         noResultsBrowse: 'No products.',
+        addNamed: '+ Add "{name}" as a new product',
     },
 
     customer: {
@@ -25,6 +26,7 @@ export default {
         countLabel: '{count} customers',
         noResults: 'No customers found for "{query}"',
         noResultsBrowse: 'No customers.',
+        addNamed: '+ Add "{name}" as a new customer',
     },
 
     supplier: {

@@ -5,6 +5,7 @@ import BackButton from '../components/BackButton'
 import SupplierFormFields from '../components/SupplierFormFields'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
+import { nextFieldOnShiftEnter } from '../lib/formKeys'
 
 export default function CreateSupplier() {
     const [saving, setSaving] = useState(false)
@@ -36,7 +37,7 @@ export default function CreateSupplier() {
                 <h2 className="text-2xl font-bold text-white">{t('suppliers.create.title')}</h2>
             </div>
             <div className="bg-gray-900 border border-gray-800 rounded-xl p-6">
-                <form onSubmit={handleSubmit} className="space-y-5">
+                <form onSubmit={handleSubmit} onKeyDown={nextFieldOnShiftEnter} className="space-y-5">
                     <SupplierFormFields form={form} setForm={setForm} showCodeHint />
 
                     <div className="flex items-center gap-3 pt-2">

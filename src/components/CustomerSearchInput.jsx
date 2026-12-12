@@ -2,10 +2,12 @@ import { useState, useRef, useEffect } from 'react'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCode } from '../lib/format'
 import { useLookupPages, useLookupSearch } from '../hooks/useLookup'
+import NewCustomerModal from './NewCustomerModal'
 
 // Searches /customers/lookup on the server (MUL2-53). `selected` is the chosen customer object;
-// onSelect receives a customer, or null when the choice is cleared.
-export default function CustomerSearchInput({ selected, onSelect, placeholder, autoFocus = false }) {
+// onSelect receives a customer, or null when the choice is cleared. `allowCreate` adds "+ New",
+// which saves a customer in a modal and selects it (every role may create customers).
+export default function CustomerSearchInput({ selected, onSelect, placeholder, autoFocus = false, allowCreate = false }) {
     const { t } = useTranslation()
     const effectivePlaceholder = placeholder ?? t('search.customer.placeholder')
     const [query, setQuery] = useState('')
@@ -13,6 +15,7 @@ export default function CustomerSearchInput({ selected, onSelect, placeholder, a
     const [highlighted, setHighlighted] = useState(0)
     const [browseOpen, setBrowseOpen] = useState(false)
     const [browseQuery, setBrowseQuery] = useState('')
+    const [creating, setCreating] = useState(null)
     const ref = useRef(null)
 
     const search = useLookupSearch('/customers/lookup', query)
@@ -51,7 +54,24 @@ export default function CustomerSearchInput({ selected, onSelect, placeholder, a
         setQuery('')
     }
 
+    const startCreate = (name = '') => {
+        setOpen(false)
+        setCreating(name)
+    }
+
+    const handleCreated = (customer) => {
+        setCreating(null)
+        handleSelect(customer)
+    }
+
+    const canOfferCreate = allowCreate && !search.searching && !search.failed && query.trim().length > 0 && filtered.length === 0
+
     const handleKeyDown = (e) => {
+        if (e.key === 'Enter' && canOfferCreate) {
+            e.preventDefault()
+            startCreate(query)
+            return
+        }
         if (e.key === 'ArrowDown') {
             e.preventDefault()
             setOpen(true)
@@ -140,11 +160,30 @@ export default function CustomerSearchInput({ selected, onSelect, placeholder, a
                     )}
 
                     {open && filtered.length === 0 && dropdownMessage && (
-                        <div className="absolute z-50 w-full mt-1 bg-gray-800 border border-gray-700 rounded-lg shadow-xl px-3 py-3 text-gray-400 text-sm">
-                            {dropdownMessage}
+                        <div className="absolute z-50 w-full mt-1 bg-gray-800 border border-gray-700 rounded-lg shadow-xl overflow-hidden text-sm">
+                            <div className="px-3 py-3 text-gray-400">{dropdownMessage}</div>
+                            {canOfferCreate && (
+                                <button
+                                    type="button"
+                                    onMouseDown={(e) => { e.preventDefault(); startCreate(query) }}
+                                    className="w-full text-start px-3 py-2.5 border-t border-gray-700 text-blue-400 hover:bg-gray-700 transition-colors"
+                                >
+                                    {t('search.customer.addNamed', { name: query.trim() })}
+                                </button>
+                            )}
                         </div>
                     )}
                 </div>
+
+                {allowCreate && (
+                    <button
+                        type="button"
+                        onClick={() => startCreate(query)}
+                        className="px-3 py-2 bg-gray-700 hover:bg-gray-600 border border-gray-600 text-gray-300 text-sm rounded-lg transition-colors whitespace-nowrap"
+                    >
+                        {t('search.addNew')}
+                    </button>
+                )}
 
                 <button
                     type="button"
@@ -230,6 +269,14 @@ export default function CustomerSearchInput({ selected, onSelect, placeholder, a
                         </div>
                     </div>
                 </div>
+            )}
+
+            {creating !== null && (
+                <NewCustomerModal
+                    initialName={creating}
+                    onClose={() => setCreating(null)}
+                    onCreated={handleCreated}
+                />
             )}
         </>
     )

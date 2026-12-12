@@ -70,6 +70,7 @@ export default {
         detachFailed: 'Something went wrong removing the product.',
         alreadySelected: 'This product is already selected.',
         alreadyLinked: 'This product is already linked to this supplier.',
+        newProduct: '+ New product',
         bulkLinked: 'Products linked to the supplier — {count} total.',
         bulkAttachFailed: 'Something went wrong linking the products.',
         attachModalTitle: 'Link products to supplier',

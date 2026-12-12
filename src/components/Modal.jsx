@@ -1,18 +1,24 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+
+// Esc closes only the modal on top, so a modal opened from inside another keeps the one below.
 export default function Modal({ open, onClose, title, children, error, success, maxWidth = 'max-w-md' }) {
+    const overlayRef = useRef(null)
+
     useEffect(() => {
         if (!open) return
         const handleEsc = (e) => {
-            if (e.key === 'Escape') onClose()
+            if (e.key !== 'Escape') return
+            const overlays = document.querySelectorAll('[data-modal-overlay]')
+            if (overlays[overlays.length - 1] === overlayRef.current) onClose()
         }
         window.addEventListener('keydown', handleEsc)
         return () => window.removeEventListener('keydown', handleEsc)
     }, [open, onClose])
 
-    if (!open) return null  
+    if (!open) return null
     return (
-    
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
+
+    <div ref={overlayRef} data-modal-overlay className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
       <div className={`bg-gray-900 border border-gray-800 rounded-xl p-6 w-full ${maxWidth} mx-4 max-h-[90vh] overflow-y-auto`} onClick={e => e.stopPropagation()}>
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-lg font-semibold text-white">{title}</h3>

@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../api/axios'
 import BackButton from '../components/BackButton'
+import CustomerFormFields from '../components/CustomerFormFields'
 import {useToast} from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
-import { codeBoxClass, codeInput, displayIdentifier, phoneInput } from '../lib/identifierInput'
+import { nextFieldOnShiftEnter } from '../lib/formKeys'
 
 export default function CreateCustomer() {
     const [saving, setSaving] = useState(false)
@@ -44,93 +45,8 @@ const { t } = useTranslation()
                 <h2 className="text-2xl font-bold text-white">{t('customers.create.title')}</h2>
             </div>
             <div className="bg-gray-900 border border-gray-800 rounded-xl p-6">
-                <form onSubmit={handleSubmit} className="space-y-5">
-
-                    {/* Code + Name */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label className="block text-sm text-gray-400 mb-1.5">{t('common.code')}</label>
-                            <input
-                                value={displayIdentifier(form.code)}
-                                onChange={e => setForm({ ...form, code: codeInput(e.target) })}
-                                placeholder={t('customers.form.codePlaceholder')}
-                                dir="ltr"
-                                className={`w-full px-3 py-2.5 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-blue-500 text-sm rtl:text-right ${codeBoxClass(form.code)}`}
-                            />
-                            <p className="text-gray-500 text-xs mt-1">{t('customers.form.codeHint')}</p>
-                        </div>
-
-                        <div>
-                            <label className="block text-sm text-gray-400 mb-1.5">
-                                {t('common.name')} <span className="text-red-400">*</span>
-                            </label>
-                            <input
-                                value={form.name}
-                                onChange={e => setForm({ ...form, name: e.target.value })}
-                                required
-                                placeholder={t('customers.form.namePlaceholder')}
-                                className="w-full px-3 py-2.5 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-blue-500 text-sm"
-                            />
-                        </div>
-                    </div>
-
-                    {/* Phone + Area */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label className="block text-sm text-gray-400 mb-1.5">
-                                {t('common.phone')}
-                            </label>
-                            <input
-                                value={displayIdentifier(form.phone)}
-                                onChange={e => setForm({ ...form, phone: phoneInput(e.target) })}
-                                placeholder={t('customers.form.phonePlaceholder')}
-                                dir="ltr"
-                                className="w-full px-3 py-2.5 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-blue-500 text-sm rtl:text-right [unicode-bidi:bidi-override]"
-                            />
-                        </div>
-
-                        <div>
-                            <label className="block text-sm text-gray-400 mb-1.5">{t('common.area')}</label>
-                            <input
-                                value={form.area}
-                                onChange={e => setForm({ ...form, area: e.target.value })}
-                                placeholder={t('customers.form.areaPlaceholder')}
-                                className="w-full px-3 py-2.5 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-blue-500 text-sm"
-                            />
-                        </div>
-                    </div>
-
-                    {/* Address (full width) */}
-                    <div>
-                        <label className="block text-sm text-gray-400 mb-1.5">{t('common.address')}</label>
-                        <input
-                            value={form.address}
-                            onChange={e => setForm({ ...form, address: e.target.value })}
-                            placeholder={t('customers.form.addressPlaceholder')}
-                            className="w-full px-3 py-2.5 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-blue-500 text-sm"
-                        />
-                    </div>
-
-                    {/* Price Tier */}
-                    <div>
-                        <label className="block text-sm text-gray-400 mb-2">{t('customers.priceTier')}</label>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-                            {['default', 'a', 'b', 'c', 'd', 'e'].map(tier => (
-                                <button
-                                    key={tier}
-                                    type="button"
-                                    onClick={() => setForm({ ...form, price_tier: tier })}
-                                    className={`py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                                        form.price_tier === tier
-                                            ? 'bg-blue-600 text-white'
-                                            : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
-                                    }`}
-                                >
-                                    {t(`enums.priceTier.${tier}`)}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
+                <form onSubmit={handleSubmit} onKeyDown={nextFieldOnShiftEnter} className="space-y-5">
+                    <CustomerFormFields form={form} setForm={setForm} />
 
                     {/* Submit */}
                     <div className="flex items-center gap-3 pt-2">
