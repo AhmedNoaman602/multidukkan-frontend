@@ -7,6 +7,7 @@ import { markSeen, nextAnnouncement } from '../lib/announcements'
 const CARD_WIDTH = 280
 const GAP = 12
 const ARROW_OFFSET = 24
+const SHOW_AFTER_MS = 3000
 
 const visibleTarget = (name) => {
     const el = document.querySelector(`[data-tour="${name}"]`)
@@ -42,7 +43,7 @@ export default function Spotlight() {
         const user = JSON.parse(localStorage.getItem('user') || '{}')
         const next = nextAnnouncement(user.role)
         if (!next) return
-        const timer = setTimeout(() => setAnnouncement(next), 800)
+        const timer = setTimeout(() => setAnnouncement(next), SHOW_AFTER_MS)
         return () => clearTimeout(timer)
     }, [])
 
