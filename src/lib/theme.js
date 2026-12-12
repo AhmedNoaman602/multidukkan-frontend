@@ -2,7 +2,7 @@
 // (theme-grey …); dark is the default and has no class. index.html applies the saved
 // theme before the first paint, so keep its list of names in step with THEMES.
 
-export const THEMES = ['dark', 'grey']
+export const THEMES = ['dark', 'grey', 'light']
 const KEY = 'theme'
 const EVENT = 'themechange'
 

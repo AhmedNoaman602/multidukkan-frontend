@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import api from '../api/axios'
 import LoadingSpinner from '../components/LoadingSpinner'
 import QuickSaleModal from '../components/QuickSaleModal'
+import Spotlight from '../components/Spotlight'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCurrency, formatDate, formatNumber } from '../lib/format'
@@ -152,6 +153,7 @@ export default function Dashboard() {
 
     return (
         <div className="space-y-6">
+            <Spotlight />
 
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">

@@ -30,6 +30,14 @@ test('grey adds its class, dark removes it', () => {
     assert.deepEqual([...root.classes], [])
 })
 
+test('switching grey → off-white leaves only the off-white class', () => {
+    const root = fakeRoot()
+    applyTheme('grey', root)
+    applyTheme('light', root)
+    assert.deepEqual([...root.classes], ['theme-light'])
+    assert.equal(readTheme(memoryStorage({ theme: 'light' })), 'light')
+})
+
 test('other classes on <html> are left alone', () => {
     const root = fakeRoot(['some-other'])
     applyTheme('grey', root)

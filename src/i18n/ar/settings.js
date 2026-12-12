@@ -14,7 +14,7 @@ export default {
     appearance: {
         theme: 'لون البرنامج',
         themeDescription: 'بيتحفظ على الجهاز ده بس، فكل جهاز ممكن يبقى له لون مختلف.',
-        themes: { dark: 'غامق', grey: 'رمادي' },
+        themes: { dark: 'غامق', grey: 'رمادي', light: 'فاتح' },
         language: 'اللغة',
     },
 

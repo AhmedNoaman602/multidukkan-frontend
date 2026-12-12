@@ -2,7 +2,7 @@ import { useTranslation } from '../i18n/useTranslation'
 import { useTheme } from '../hooks/useTheme'
 import { THEMES } from '../lib/theme'
 
-const swatches = { dark: 'bg-[#111827]', grey: 'bg-[#565d6a]' }
+const swatches = { dark: 'bg-[#111827]', grey: 'bg-[#565d6a]', light: 'bg-[#f3f1ec]' }
 
 export default function ThemeSwitcher({ className = '' }) {
     const { t } = useTranslation()

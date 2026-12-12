@@ -1,3 +1,41 @@
+import defaultColors from 'tailwindcss/colors'
+
+const rgb = (hex) => hex.slice(1).match(/../g).map(h => parseInt(h, 16)).join(' ')
+const GRAY_SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
+
+// Off-white theme: dark pages use the light end (50–400) of each palette for coloured
+// text. On paper-white those shades read from variables that point at the dark end.
+const TINTED = ['slate', 'red', 'orange', 'amber', 'yellow', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple']
+const LIGHT_SWAP = { 50: 900, 100: 800, 200: 800, 300: 700, 400: 700 }
+
+const tinted = Object.fromEntries(TINTED.map(name => [name, {
+  ...defaultColors[name],
+  ...Object.fromEntries(Object.keys(LIGHT_SWAP).map(shade =>
+    [shade, `rgb(var(--${name}-${shade}, ${rgb(defaultColors[name][shade])}) / <alpha-value>)`])),
+}]))
+
+// Surfaces that keep their original colours whatever the theme: paper (print pages,
+// statement sheet), the dark login screens (.keep-dark) and, in off-white, solid
+// coloured buttons, whose white text and light sub-text must stay as they are.
+const PAPER = ['.keep-dark', '.bg-white']
+const SOLID = ['blue-500', 'blue-600', 'blue-700', 'red-500', 'red-600', 'red-700', 'green-500', 'green-600', 'green-700',
+  'emerald-500', 'emerald-600', 'purple-500', 'purple-600', 'purple-700', 'violet-500', 'indigo-500', 'teal-500', 'teal-600',
+  'teal-700', 'cyan-500', 'orange-500', 'orange-600', 'orange-700', 'amber-500', 'yellow-500']
+  .flatMap(c => [`.bg-${c}`, `.hover\\:bg-${c}:hover`])
+
+function themeIslands({ addBase }) {
+  const originalColours = {
+    ...Object.fromEntries(GRAY_SHADES.map(s => [`--gray-${s}`, rgb(defaultColors.gray[s])])),
+    ...Object.fromEntries(TINTED.flatMap(name => Object.keys(LIGHT_SWAP).map(s => [`--${name}-${s}`, 'initial']))),
+    '--text-white': 'initial',
+  }
+  addBase({
+    ':root.theme-light': Object.fromEntries(TINTED.flatMap(name =>
+      Object.entries(LIGHT_SWAP).map(([from, to]) => [`--${name}-${from}`, rgb(defaultColors[name][to])]))),
+    [`:root:is(.theme-grey, .theme-light) :is(${PAPER.join(', ')}), :root.theme-light :is(${SOLID.join(', ')})`]: originalColours,
+  })
+}
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: ["class"],
@@ -14,9 +52,9 @@ export default {
         // Every gray shade reads a CSS variable, so a theme class on <html> can repaint
         // the whole app (src/index.css). <alpha-value> keeps forms like gray-800/50 working.
         gray: Object.fromEntries(
-          [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
-            .map(shade => [shade, `rgb(var(--gray-${shade}) / <alpha-value>)`]),
+          GRAY_SHADES.map(shade => [shade, `rgb(var(--gray-${shade}) / <alpha-value>)`]),
         ),
+        ...tinted,
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {
@@ -51,6 +89,10 @@ export default {
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
       },
+      // Only text: bg-white stays white (paper), text-white turns near-black in off-white.
+      textColor: {
+        white: 'rgb(var(--text-white, 255 255 255) / <alpha-value>)',
+      },
       borderRadius: {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
@@ -81,5 +123,5 @@ export default {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [require("tailwindcss-animate"), themeIslands],
 }

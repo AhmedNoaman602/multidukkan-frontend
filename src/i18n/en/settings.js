@@ -14,7 +14,7 @@ export default {
     appearance: {
         theme: 'Colour theme',
         themeDescription: 'Saved on this device only, so each device can have its own theme.',
-        themes: { dark: 'Dark', grey: 'Grey' },
+        themes: { dark: 'Dark', grey: 'Grey', light: 'Off-white' },
         language: 'Language',
     },
 

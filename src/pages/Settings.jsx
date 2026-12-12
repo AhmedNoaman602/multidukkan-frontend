@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import api from '../api/axios'
 import LoadingSpinner from '../components/LoadingSpinner'
 import { useToast } from '../hooks/useToast'
@@ -21,7 +21,12 @@ export default function Settings() {
     const [showCreateStore, setShowCreateStore] = useState(false)
     const [storeForm, setStoreForm] = useState({ name: '', address: '', phone: '' })
     const user = JSON.parse(localStorage.getItem('user') || '{}')
-    const [activeTab, setActiveTab] = useState(user.role === 'tenant_admin' ? 'stores' : 'users')
+    const [searchParams] = useSearchParams()
+    const [activeTab, setActiveTab] = useState(() => {
+        const asked = searchParams.get('tab')
+        if (['users', 'warehouses', 'units', 'security', 'appearance'].includes(asked)) return asked
+        return user.role === 'tenant_admin' ? 'stores' : 'users'
+    })
     const navigate = useNavigate()
     const [showCreateWarehouse, setShowCreateWarehouse] = useState(false)
     const [warehouseForm, setWarehouseForm] = useState({
