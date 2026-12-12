@@ -40,7 +40,7 @@ function NavGroup({ title, items, onNavigate }) {
             )}
             <div className="flex flex-col gap-1">
                 {items.map(item => (
-                    <NavLink key={item.to} to={item.to} onClick={onNavigate} className={navLinkClass}>
+                    <NavLink key={item.to} to={item.to} onClick={onNavigate} className={navLinkClass} data-tour={item.tour}>
                         <item.icon size={18} strokeWidth={1.75} className="shrink-0" />
                         <span>{item.label}</span>
                     </NavLink>
@@ -53,7 +53,7 @@ function NavGroup({ title, items, onNavigate }) {
 function Brand() {
     return (
         <span className="text-xl font-bold text-white">
-            Multi<span className="text-blue-400">Dukkan</span>
+            Multi<span className="brand-blue">Dukkan</span>
         </span>
     )
 }
@@ -141,7 +141,7 @@ export default function Sidebar() {
         ] },
         { title: t('navigation.groups.system'), items: [
             ...(canSeeAuditLog ? [{ to: '/audit-log', label: t('navigation.auditLog'), icon: History }] : []),
-            ...(canSeeSettings ? [{ to: '/settings', label: t('navigation.settings'), icon: Settings }] : []),
+            ...(canSeeSettings ? [{ to: '/settings', label: t('navigation.settings'), icon: Settings, tour: 'settings' }] : []),
         ] },
     ]
 
@@ -167,6 +167,7 @@ export default function Sidebar() {
                         onClick={() => setMobileOpen(true)}
                         className="text-white p-2 -ms-2"
                         aria-label={t('navigation.openMenu')}
+                        data-tour="menu"
                     >
                         <Menu size={22} />
                     </button>

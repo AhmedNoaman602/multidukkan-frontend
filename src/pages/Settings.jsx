@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import api from '../api/axios'
 import LoadingSpinner from '../components/LoadingSpinner'
 import { useToast } from '../hooks/useToast'
@@ -11,6 +11,8 @@ import { displayIdentifier, phoneInput } from '../lib/identifierInput'
 import { formatCode } from '../lib/format'
 import { isShelf, sortShelfFirst } from '../lib/locations'
 import StaffCashRefundsSwitch from '../components/StaffCashRefundsSwitch'
+import ThemeSwitcher from '../components/ThemeSwitcher'
+import LanguageSwitcher from '../components/LanguageSwitcher'
 
 export default function Settings() {
     const { t } = useTranslation()
@@ -19,7 +21,12 @@ export default function Settings() {
     const [showCreateStore, setShowCreateStore] = useState(false)
     const [storeForm, setStoreForm] = useState({ name: '', address: '', phone: '' })
     const user = JSON.parse(localStorage.getItem('user') || '{}')
-    const [activeTab, setActiveTab] = useState(user.role === 'tenant_admin' ? 'stores' : 'users')
+    const [searchParams] = useSearchParams()
+    const [activeTab, setActiveTab] = useState(() => {
+        const asked = searchParams.get('tab')
+        if (['users', 'warehouses', 'units', 'security', 'appearance'].includes(asked)) return asked
+        return user.role === 'tenant_admin' ? 'stores' : 'users'
+    })
     const navigate = useNavigate()
     const [showCreateWarehouse, setShowCreateWarehouse] = useState(false)
     const [warehouseForm, setWarehouseForm] = useState({
@@ -262,6 +269,7 @@ const handleDeleteUnit = async () => {
                     { key: 'warehouses', label: t('settings.tabs.warehouses'), icon: '🏭' },
                     { key: 'units', label: t('settings.tabs.units'), icon: '📦' },
                     { key: 'security', label: t('settings.tabs.security'), icon: '🔐' },
+                    { key: 'appearance', label: t('settings.tabs.appearance'), icon: '🎨' },
                 ].map(tab => (
                     <button
                         key={tab.key}
@@ -617,6 +625,24 @@ const handleDeleteUnit = async () => {
                         title={t('settings.security.signOutAllConfirm')}
                         warning={t('settings.security.signOutAllDescription')}
                     />
+                </div>
+            )}
+
+            {activeTab === 'appearance' && (
+                <div>
+                    <h3 className="text-white font-semibold mb-4">{t('settings.tabs.appearance')}</h3>
+
+                    <div className="bg-gray-900 border border-gray-800 rounded-xl p-5 space-y-6">
+                        <div>
+                            <p className="text-white font-medium mb-1">{t('settings.appearance.theme')}</p>
+                            <p className="text-gray-400 text-sm mb-3">{t('settings.appearance.themeDescription')}</p>
+                            <ThemeSwitcher className="max-w-sm" />
+                        </div>
+                        <div className="pt-6 border-t border-gray-800">
+                            <p className="text-white font-medium mb-3">{t('settings.appearance.language')}</p>
+                            <LanguageSwitcher className="max-w-sm" />
+                        </div>
+                    </div>
                 </div>
             )}
         </div>

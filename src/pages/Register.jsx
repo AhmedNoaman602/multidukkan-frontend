@@ -36,7 +36,7 @@ export default function Register() {
     }
 
     return (
-        <div className="relative min-h-screen flex items-center justify-center px-4 overflow-hidden bg-[#020617]">
+        <div className="relative min-h-screen flex items-center justify-center px-4 overflow-hidden bg-[#020617] keep-dark">
 
             {/* Same aurora background as login */}
             <div className="absolute inset-0 overflow-hidden">

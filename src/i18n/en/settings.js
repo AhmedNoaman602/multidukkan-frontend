@@ -8,6 +8,14 @@ export default {
         warehouses: 'Warehouses',
         units: 'Units',
         security: 'Security',
+        appearance: 'Appearance',
+    },
+
+    appearance: {
+        theme: 'Colour theme',
+        themeDescription: 'Saved on this device only, so each device can have its own theme.',
+        themes: { dark: 'Dark', grey: 'Grey', light: 'Off-white' },
+        language: 'Language',
     },
 
     security: {

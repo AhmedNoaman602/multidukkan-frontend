@@ -4,6 +4,7 @@ import api from "../api/axios";
 import LoadingSpinner from "../components/LoadingSpinner";
 import { useToast } from "../hooks/useToast";
 import { useTranslation } from "../i18n/useTranslation";
+import { useTheme } from "../hooks/useTheme";
 import { formatCurrency, formatDate, formatIdentifier, formatNumber, formatPercent, formatTime } from "../lib/format";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
@@ -93,8 +94,17 @@ function ReturnsPanel({ s, t, lang }) {
   );
 }
 
+// Recharts takes colours as props, so they can't follow the CSS theme variables.
+const CHART_COLORS = {
+  dark: { grid: "#374151", tick: "#9ca3af", tipBg: "#1f2937", tipBorder: "#374151", tipText: "#fff", line: "#3b82f6", lineText: "#60a5fa", bar: "#10b981" },
+  grey: { grid: "#737c8b", tick: "#dee2e7", tipBg: "#636b79", tipBorder: "#737c8b", tipText: "#fff", line: "#93c5fd", lineText: "#bfdbfe", bar: "#34d399" },
+  light: { grid: "#ddd8cf", tick: "#5f5a52", tipBg: "#fbfaf7", tipBorder: "#ddd8cf", tipText: "#1f2329", line: "#2563eb", lineText: "#1d4ed8", bar: "#059669" },
+};
+
 export default function Reports() {
   const { t, lang, dir } = useTranslation();
+  const { theme } = useTheme();
+  const chart = CHART_COLORS[theme];
   const { showToast } = useToast();
   const PrevIcon = dir === 'rtl' ? ChevronRight : ChevronLeft;
   const NextIcon = dir === 'rtl' ? ChevronLeft : ChevronRight;
@@ -334,30 +344,30 @@ export default function Reports() {
                 </h3>
                 <ResponsiveContainer width="100%" height={200}>
                   <LineChart data={data.daily_breakdown.data}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                    <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
                     <XAxis
                       dataKey="date"
-                      tick={{ fill: "#9ca3af", fontSize: 11 }}
+                      tick={{ fill: chart.tick, fontSize: 11 }}
                       tickFormatter={(d) => formatDate(d, lang, { day: '2-digit', month: '2-digit' })}
                     />
-                    <YAxis tick={{ fill: "#9ca3af", fontSize: 11 }} tickFormatter={(v) => formatNumber(v)} />
+                    <YAxis tick={{ fill: chart.tick, fontSize: 11 }} tickFormatter={(v) => formatNumber(v)} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "#1f2937",
-                        border: "1px solid #374151",
+                        backgroundColor: chart.tipBg,
+                        border: `1px solid ${chart.tipBorder}`,
                         borderRadius: "8px",
                       }}
-                      labelStyle={{ color: "#fff" }}
-                      itemStyle={{ color: "#60a5fa" }}
+                      labelStyle={{ color: chart.tipText }}
+                      itemStyle={{ color: chart.lineText }}
                       formatter={(value) => [formatCurrency(value, lang), t('orders.detail.revenue')]}
                       labelFormatter={(d) => formatDate(d, lang)}
                     />
                     <Line
                       type="monotone"
                       dataKey="revenue"
-                      stroke="#3b82f6"
+                      stroke={chart.line}
                       strokeWidth={2}
-                      dot={{ fill: "#3b82f6", r: 4 }}
+                      dot={{ fill: chart.line, r: 4 }}
                     />
                   </LineChart>
                 </ResponsiveContainer>
@@ -370,10 +380,10 @@ export default function Reports() {
                 </h3>
                 <ResponsiveContainer width="100%" height={200}>
                   <BarChart data={data.products_sold.slice(0, 5)}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                    <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
                     <XAxis
                       dataKey="product_name"
-                      tick={{ fill: "#9ca3af", fontSize: 10 }}
+                      tick={{ fill: chart.tick, fontSize: 10 }}
                       angle={-35}
                       textAnchor="end"
                       height={60}
@@ -381,20 +391,20 @@ export default function Reports() {
                         name.length > 10 ? name.substring(0, 10) + "..." : name
                       }
                     />
-                    <YAxis tick={{ fill: "#9ca3af", fontSize: 11 }} tickFormatter={(v) => formatNumber(v)} />
+                    <YAxis tick={{ fill: chart.tick, fontSize: 11 }} tickFormatter={(v) => formatNumber(v)} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "#1f2937",
-                        border: "1px solid #374151",
+                        backgroundColor: chart.tipBg,
+                        border: `1px solid ${chart.tipBorder}`,
                         borderRadius: "8px",
                       }}
-                      labelStyle={{ color: "#fff" }}
-                      itemStyle={{ color: "#10b981" }}
+                      labelStyle={{ color: chart.tipText }}
+                      itemStyle={{ color: chart.bar }}
                       formatter={(value) => [formatNumber(value), t('reports.unitsSold')]}
                     />
                     <Bar
                       dataKey="units_sold"
-                      fill="#10b981"
+                      fill={chart.bar}
                       radius={[4, 4, 0, 0]}
                     />
                   </BarChart>

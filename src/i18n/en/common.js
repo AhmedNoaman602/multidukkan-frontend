@@ -105,4 +105,16 @@ export default {
         continue: 'Continue',
         startOver: 'Start over',
     },
+
+    // "New" — shown once per device, pointing at where the feature lives (components/Spotlight.jsx)
+    announcements: {
+        themes: {
+            badge: 'New',
+            title: 'You can change the app’s colours',
+            body: 'Dark, grey or off-white, in Settings → Appearance.',
+            bodyMobile: 'Dark, grey or off-white: menu → Settings → Appearance.',
+            show: 'Show me',
+            later: 'Not now',
+        },
+    },
 }
