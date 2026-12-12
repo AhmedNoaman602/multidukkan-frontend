@@ -4,7 +4,7 @@ import { codeBoxClass, codeInput, displayIdentifier, phoneInput } from '../lib/i
 const inputClass = 'w-full px-3 py-2.5 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-blue-500 text-sm'
 
 // The supplier fields shared by the create and edit pages, laid out like the customer form.
-export default function SupplierFormFields({ form, setForm, showCodeHint = false }) {
+export default function SupplierFormFields({ form, setForm, showCodeHint = false, autoFocusName = false }) {
     const { t } = useTranslation()
     const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
 
@@ -30,6 +30,7 @@ export default function SupplierFormFields({ form, setForm, showCodeHint = false
                     <input
                         value={form.name}
                         onChange={set('name')}
+                        autoFocus={autoFocusName}
                         required
                         placeholder={t('suppliers.form.namePlaceholder')}
                         className={inputClass}

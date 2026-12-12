@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-export default function Modal({ open, onClose, title, children, error, success }) {
+export default function Modal({ open, onClose, title, children, error, success, maxWidth = 'max-w-md' }) {
     useEffect(() => {
         if (!open) return
         const handleEsc = (e) => {
@@ -13,7 +13,7 @@ export default function Modal({ open, onClose, title, children, error, success }
     return (
     
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
-      <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 w-full max-w-md mx-4" onClick={e => e.stopPropagation()}>
+      <div className={`bg-gray-900 border border-gray-800 rounded-xl p-6 w-full ${maxWidth} mx-4 max-h-[90vh] overflow-y-auto`} onClick={e => e.stopPropagation()}>
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-lg font-semibold text-white">{title}</h3>
           <button onClick={onClose} className="text-gray-400 hover:text-white">✕</button>

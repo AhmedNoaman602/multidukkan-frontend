@@ -343,6 +343,7 @@ const supplierChanged = items.length > 0 && supplierId !== pricedForSupplier
                             selected={selectedSupplier}
                             onSelect={handleSupplierSelect}
                             autoFocus
+                            allowCreate
                         />
                     </div>
                     <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">

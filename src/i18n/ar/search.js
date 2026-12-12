@@ -4,6 +4,7 @@
 // المكونات دي آمن بغض النظر عن حالة ترجمة الصفحة اللي بتستخدمها.
 export default {
     browse: 'تصفح',
+    addNew: '+ جديد',
     searching: 'جاري البحث...',
     showMore: 'عرض المزيد',
     failed: 'حصلت مشكلة في البحث، جرب تاني',
@@ -31,6 +32,7 @@ export default {
         countLabel: 'الموردين: {count}',
         noResults: 'مفيش موردين بـ "{query}"',
         noResultsBrowse: 'مفيش موردين.',
+        addNamed: '+ إضافة "{name}" كمورد جديد',
     },
 
     order: {

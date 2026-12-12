@@ -5,6 +5,7 @@
 // migration status.
 export default {
     browse: 'Browse',
+    addNew: '+ New',
     searching: 'Searching…',
     showMore: 'Show more',
     failed: 'Search failed, try again',
@@ -32,6 +33,7 @@ export default {
         countLabel: '{count} suppliers',
         noResults: 'No suppliers found for "{query}"',
         noResultsBrowse: 'No suppliers.',
+        addNamed: '+ Add "{name}" as a new supplier',
     },
 
     order: {

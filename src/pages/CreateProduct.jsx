@@ -166,6 +166,7 @@ export default function CreateProduct() {
         onChange={setLinkedSuppliers}
         placeholder={t('products.form.supplierSearchPlaceholder')}
         allSelectedLabel={t('products.form.allSuppliersLinked')}
+        allowCreate
     />
 </div>
 

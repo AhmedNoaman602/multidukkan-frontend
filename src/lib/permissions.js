@@ -3,6 +3,11 @@ export function canViewCostData(user) {
     return user?.role === 'tenant_admin'
 }
 
+// Mirrors SupplierPolicy::create.
+export function canCreateSupplier(user) {
+    return user?.role === 'tenant_admin'
+}
+
 export function canViewReports(user) {
     return user?.role === 'tenant_admin'
 }
