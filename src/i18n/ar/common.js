@@ -98,4 +98,11 @@ export default {
     // بيظهر طول ما مفيش إنترنت (components/OfflineBanner.jsx)
     offline: 'مفيش اتصال بالإنترنت. إنت لسه مسجل دخول، استنى لما النت يرجع قبل ما تحفظ.',
     backOnline: 'النت رجع. تقدر تحفظ تاني.',
+
+    // فاتورة جديدة أو أمر شراء جديد فتح ومعاه مسودة مش محفوظة (components/DraftBar.jsx)
+    draftBar: {
+        items: 'الأصناف: {count}',
+        continue: 'كمّل',
+        startOver: 'ابدأ من جديد',
+    },
 }

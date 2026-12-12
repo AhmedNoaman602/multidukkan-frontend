@@ -14,6 +14,8 @@ import { parseNumber } from '../lib/number'
 import { focusVisible } from '../lib/focus'
 import { PRICE_FORMAT, TOTAL_FORMAT, moneyTotal, roundPrice } from '../lib/money'
 import NumberInput from '../components/NumberInput'
+import DraftBar from '../components/DraftBar'
+import { draftDate, draftItemCount, readDraft } from '../lib/draft'
 import { changeLinePrice, changeLineUnit, confirmLinePrice, convertLinePrice, convertedPrice, needsPriceReview, newLine } from '../lib/purchaseLine'
 const STORAGE_KEY = 'createPurchaseOrderDraft'
 
@@ -73,11 +75,8 @@ export default function CreatePurchaseOrder() {
     const HintIcon = dir === 'rtl' ? ChevronLeft : ChevronRight
 
     // ---- Form state (restored from draft) ----
-    const draft = (() => {
-        try { return JSON.parse(sessionStorage.getItem(STORAGE_KEY)) || {} }
-        catch { return {} }
-    })()
-
+    const draft = readDraft(STORAGE_KEY)
+    const [showDraftBar, setShowDraftBar] = useState(() => draftItemCount(draft) > 0)
 
     const [storeId, setStoreId] = useState(draft.storeId || '')
     const [supplierId, setSupplierId] = useState(draft.supplierId || '')
@@ -100,15 +99,7 @@ export default function CreatePurchaseOrder() {
 
 const supplierChanged = items.length > 0 && supplierId !== pricedForSupplier
 
-    const [orderDate, setOrderDate] = useState(() => {
-        const today = new Date().toLocaleDateString('en-CA')
-        const saved = localStorage.getItem('order_draft_date')
-        return saved || today
-    })
-
-    useEffect(() => {
-        localStorage.setItem('order_draft_date', orderDate)
-    }, [orderDate])
+    const [orderDate, setOrderDate] = useState(() => draftDate(draft, new Date().toLocaleDateString('en-CA')))
 
     // Fetch data
     // A restored draft only knows the supplier's id, so that one supplier is loaded by id.
@@ -145,6 +136,13 @@ const supplierChanged = items.length > 0 && supplierId !== pricedForSupplier
     const handleSupplierSelect = (supplier) => {
         setPickedSupplier(supplier)
         setSupplierId(supplier ? supplier.id : '')
+    }
+
+    const startOver = () => {
+        setItems([])
+        handleSupplierSelect(null)
+        setOrderDate(new Date().toLocaleDateString('en-CA'))
+        setShowDraftBar(false)
     }
 
     useEffect(() => {
@@ -297,7 +295,6 @@ const supplierChanged = items.length > 0 && supplierId !== pricedForSupplier
                 }))
             })
             sessionStorage.removeItem(STORAGE_KEY)
-            localStorage.removeItem('order_draft_date')
             navigate('/purchase-orders')
         } catch (err) {
             showToast(err.response?.data?.message || t('purchaseOrders.create.createFailed'), 'error')
@@ -314,6 +311,11 @@ const supplierChanged = items.length > 0 && supplierId !== pricedForSupplier
                 <BackButton label={t('purchaseOrders.create.backToOrders')} to="/purchase-orders" />
                 <h2 className="text-2xl font-bold text-white">{t('purchaseOrders.create.title')}</h2>
             </div>
+
+            {showDraftBar && items.length > 0 && (
+                <DraftBar message={t('purchaseOrders.create.unsavedDraft')} count={items.length}
+                    onContinue={() => setShowDraftBar(false)} onStartOver={startOver} />
+            )}
 
             <form onSubmit={handleSubmit}>
                 {/* Store + Supplier row */}
