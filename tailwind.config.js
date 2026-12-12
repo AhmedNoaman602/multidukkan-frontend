@@ -11,6 +11,12 @@ export default {
         sans: ['Cairo', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       colors: {
+        // Every gray shade reads a CSS variable, so a theme class on <html> can repaint
+        // the whole app (src/index.css). <alpha-value> keeps forms like gray-800/50 working.
+        gray: Object.fromEntries(
+          [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
+            .map(shade => [shade, `rgb(var(--gray-${shade}) / <alpha-value>)`]),
+        ),
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {

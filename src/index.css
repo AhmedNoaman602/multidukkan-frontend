@@ -2,7 +2,64 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ─── shadcn/ui theme tokens (dark values only — this app has no light mode) ─── */
+/* ─── Themes ───
+   :root is the dark theme: Tailwind's own gray values, so it looks exactly as before.
+   A theme class on <html> (set by src/lib/theme.js) swaps the values. */
+@layer base {
+  :root {
+    --gray-50: 249 250 251;
+    --gray-100: 243 244 246;
+    --gray-200: 229 231 235;
+    --gray-300: 209 213 219;
+    --gray-400: 156 163 175;
+    --gray-500: 107 114 128;
+    --gray-600: 75 85 99;
+    --gray-700: 55 65 81;
+    --gray-800: 31 41 55;
+    --gray-900: 17 24 39;
+    --gray-950: 3 7 18;
+  }
+
+  /* Grey: dark backgrounds lifted to mid grey, muted text lifted so it stays readable on them. */
+  :root.theme-grey {
+    --gray-50: 250 251 252;
+    --gray-100: 246 247 249;
+    --gray-200: 240 242 245;
+    --gray-300: 232 235 239;
+    --gray-400: 222 226 231;
+    --gray-500: 204 209 217;
+    --gray-600: 150 158 172;
+    --gray-700: 115 124 139;
+    --gray-800: 99 107 121;
+    --gray-900: 86 93 106;
+    --gray-950: 74 80 92;
+
+    --background: 220 10.8% 32.5%;
+    --card: 219 10.4% 37.6%;
+    --popover: 219 10.4% 37.6%;
+    --secondary: 218 10% 43.1%;
+    --muted: 218 10% 43.1%;
+    --muted-foreground: 216 13.9% 85.9%;
+    --accent: 218 10% 43.1%;
+    --border: 217.5 9.5% 49.8%;
+    --input: 217.5 9.5% 49.8%;
+  }
+}
+
+/* Grey: the -400 coloured text that reads well on near-black is too faint on grey
+   (red-400 measured 2.4:1 on the grey card), so this theme uses lighter shades. */
+:root.theme-grey :is(.text-red-400, .text-red-500, .text-red-300) { color: #fecaca; }
+:root.theme-grey .text-green-400 { color: #86efac; }
+:root.theme-grey :is(.text-blue-400, .text-blue-300) { color: #bfdbfe; }
+:root.theme-grey :is(.text-purple-400, .text-purple-300) { color: #e9d5ff; }
+:root.theme-grey .text-orange-400 { color: #fed7aa; }
+:root.theme-grey :is(.text-yellow-400, .text-amber-400) { color: #fde047; }
+:root.theme-grey .text-teal-400 { color: #99f6e4; }
+:root.theme-grey .text-cyan-400 { color: #a5f3fc; }
+:root.theme-grey .text-sky-400 { color: #bae6fd; }
+:root.theme-grey .text-violet-400 { color: #ddd6fe; }
+
+/* ─── shadcn/ui theme tokens (dark values; the themes above override some) ─── */
 @layer base {
   :root {
     --background: 222.2 84% 4.9%;
