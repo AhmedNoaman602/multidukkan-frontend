@@ -9,6 +9,7 @@ import Spotlight from '../components/Spotlight'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCurrency, formatDate, formatNumber } from '../lib/format'
+import { fatherGreeting } from '../lib/fatherGreeting'
 import {
     Banknote, ShoppingCart, Clock, Receipt, Users, Package,
     AlertTriangle, CheckCircle2, Plus, BarChart3, Zap, Inbox,
@@ -58,6 +59,7 @@ export default function Dashboard() {
 
     // 5. Derived values — computed from state/props, no side effects
     const user = JSON.parse(localStorage.getItem('user') || '{}')
+    const fatherMessage = fatherGreeting(user)
     // en-CA gives the ISO shape the API expects — not a display value, keep as is.
     const today = new Date().toLocaleDateString('en-CA')
     const todayFormatted = formatDate(new Date(), lang, {
@@ -164,7 +166,9 @@ export default function Dashboard() {
                     </div>
                     <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
                         {/* {getGreeting()} */}
-                        {t('dashboard.greetingWithName', { name: user.name })}
+                        {fatherMessage
+                            ? <bdi>{fatherMessage}</bdi>
+                            : t('dashboard.greetingWithName', { name: user.name })}
                     </h1>
                     <p className="text-gray-500 text-sm mt-1">
                         {/* {getSubMessage()} */}
