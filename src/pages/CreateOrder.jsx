@@ -16,6 +16,8 @@ import { TOTAL_FORMAT, moneyTotal, orderTotals, priceText, roundTotal } from '..
 import StockAvailability from '../components/StockAvailability'
 import { useStoreAvailability, baseNeedsByProduct } from '../hooks/useStoreAvailability'
 import NumberInput from '../components/NumberInput'
+import DraftBar from '../components/DraftBar'
+import { draftItemCount, readDraft } from '../lib/draft'
 const STORAGE_KEY = 'createOrderDraft'
 
 export default function CreateOrder() {
@@ -31,11 +33,8 @@ export default function CreateOrder() {
     const HintIcon = dir === 'rtl' ? ChevronLeft : ChevronRight
 
     // ---- Form state (restored from draft) ----
-    const draft = (() => {
-        try { return JSON.parse(sessionStorage.getItem(STORAGE_KEY)) || {} }
-        catch { return {} }
-    })()
-
+    const draft = readDraft(STORAGE_KEY)
+    const [showDraftBar, setShowDraftBar] = useState(() => draftItemCount(draft) > 0)
 
     const [storeId, setStoreId] = useState(draft.storeId || '')
     const [customerId, setCustomerId] = useState(draft.customerId || '')
@@ -169,6 +168,15 @@ export default function CreateOrder() {
         }))
     }
 
+    const startOver = () => {
+        setItems([])
+        setPickedCustomer(null)
+        setCustomerId('')
+        setDiscountValue(0)
+        setDiscountType('amount')
+        setShowDraftBar(false)
+    }
+
     const lineSum = items.reduce((total, item) => {
         const product = products.find(p => p.id === parseInt(item.product_id))
         if (!product || !item.quantity) return total
@@ -270,6 +278,11 @@ export default function CreateOrder() {
                 <BackButton label={t('orders.create.backToOrders')} to="/orders" />
                 <h2 className="text-2xl font-bold text-white">{t('orders.create.title')}</h2>
             </div>
+
+            {showDraftBar && items.length > 0 && (
+                <DraftBar message={t('orders.create.unsavedDraft')} count={items.length}
+                    onContinue={() => setShowDraftBar(false)} onStartOver={startOver} />
+            )}
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4 lg:block">
                 {/* Store + Customer row */}

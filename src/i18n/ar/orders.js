@@ -58,6 +58,7 @@ export default {
 
     create: {
         title: 'إنشاء طلب جديد',
+        unsavedDraft: 'عندك طلب مش محفوظ من قبل كده',
         backToOrders: 'رجوع للطلبات',
         chooseStore: 'اختر المتجر',
         orderDate: 'تاريخ الطلب',

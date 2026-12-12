@@ -58,6 +58,7 @@ export default {
 
     create: {
         title: 'Create New Order',
+        unsavedDraft: 'You have an unsaved order from before',
         backToOrders: 'Back to orders',
         chooseStore: 'Choose store',
         orderDate: 'Order date',
