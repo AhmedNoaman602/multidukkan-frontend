@@ -41,8 +41,48 @@ test('Western digits stay Western', () => {
     assert.equal(input.value, 'AB-12')
 })
 
-test('Arabic letters are left as they are', () => {
-    assert.equal(codeInput(fakeInput('مسمار-ab١٢')), 'مسمار-AB12')
+// Types one key at a time, the way the box sees it: each key is converted before the next one.
+const typeKeys = (keys) => {
+    const input = fakeInput('')
+    for (const key of keys) {
+        input.value += key
+        input.setSelectionRange(input.value.length, input.value.length)
+        codeInput(input)
+    }
+    return input.value
+}
+
+test('letters typed with the keyboard on Arabic become the English letter of the same key', () => {
+    assert.equal(typeKeys(['ض', 'ص', 'ث', 'ق', 'ف', 'غ', 'ع', 'ه', 'خ', 'ح']), 'QWERTYUIOP')
+    assert.equal(typeKeys(['ش', 'س', 'ي', 'ب', 'ل', 'ا', 'ت', 'ن', 'م']), 'ASDFGHJKL')
+    assert.equal(typeKeys(['ئ', 'ء', 'ؤ', 'ر', 'لا', 'ى', 'ة']), 'ZXCVBNM')
+})
+
+test('the B key, which types two Arabic letters, becomes one B; G then H stay GH', () => {
+    assert.equal(typeKeys(['لا']), 'B')
+    assert.equal(typeKeys(['ل', 'ا']), 'GH')
+})
+
+test('Shift on an Arabic keyboard still gives the key letter', () => {
+    assert.equal(typeKeys(['أ', 'إ', 'آ', 'لأ']), 'HYNG')
+})
+
+test('a real code typed on an Arabic keyboard, digits and dash included', () => {
+    assert.equal(typeKeys(['ف', 'ى', '-', '١', '٠', '٠', '٠']), 'TN-1000')
+})
+
+test('a pasted Arabic word is converted letter by letter', () => {
+    assert.equal(codeInput(fakeInput('مسمار-ab١٢')), 'LSLHV-AB12')
+})
+
+test('the cursor stays in place after a two-letter key in the middle', () => {
+    const input = fakeInput('abلاcd', 4) // cursor right after "لا"
+    assert.equal(codeInput(input), 'ABBCD')
+    assert.deepEqual([input.selectionStart, input.selectionEnd], [3, 3])
+})
+
+test('phones are not touched by the keyboard mapping', () => {
+    assert.equal(phoneInput(fakeInput('مسمار')), 'مسمار')
 })
 
 test('a code copied from an Arabic screen pastes without its invisible marks, cursor at the end', () => {
