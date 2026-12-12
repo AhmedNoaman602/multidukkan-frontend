@@ -70,6 +70,7 @@ export default {
         detachFailed: 'حصلت مشكلة في شيل المنتج',
         alreadySelected: 'المنتج متحدد بالفعل',
         alreadyLinked: 'المنتج مربوط بالفعل بالمورد ده',
+        newProduct: '+ منتج جديد',
         bulkLinked: 'تم ربط المنتجات بالمورد — العدد: {count}',
         bulkAttachFailed: 'حصلت مشكلة في ربط المنتجات',
         attachModalTitle: 'ربط منتجات بالمورد',

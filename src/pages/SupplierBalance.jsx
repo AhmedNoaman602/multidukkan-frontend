@@ -6,6 +6,7 @@ import LoadingSpinner from '../components/LoadingSpinner'
 import BackButton from '../components/BackButton'
 import ProductSearchInput from '../components/ProductSearchInput'
 import Modal from '../components/Modal'
+import NewProductModal from '../components/NewProductModal'
 import ReverseSupplierPaymentModal from '../components/ReverseSupplierPaymentModal'
 import SupplierRefundModal from '../components/SupplierRefundModal'
 import ReverseSupplierRefundModal from '../components/ReverseSupplierRefundModal'
@@ -35,6 +36,7 @@ export default function SupplierBalance() {
     const [payForm, setPayForm] = useState({ amount: '', method: 'cash', purchase_order_id: '' })
     const [refundModal, setRefundModal] = useState(false)
     const [reversingRefund, setReversingRefund] = useState(null)
+    const [creatingProduct, setCreatingProduct] = useState(false)
     const queryClient = useQueryClient()
 
     const { data: bundle, isLoading, isError } = useQuery({
@@ -273,18 +275,33 @@ const updateCartItem = (productId, field, value) => {
                 ({attachedProducts.length})
             </span>
         </h3>
-        <button
-            onClick={() => {
-                setPivotForm({ cost_price: '', is_preferred: false, notes: '' })
-                setCart([])
-                setSelectedProduct(null)
-                setAttachModal(true)
-            }}
-            className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-sm rounded-lg transition-colors"
-        >
-            {t('products.addProduct')}
-        </button>
+        <div className="flex items-center gap-2">
+            <button
+                onClick={() => setCreatingProduct(true)}
+                className="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-300 text-sm rounded-lg transition-colors"
+            >
+                {t('suppliers.balance.newProduct')}
+            </button>
+            <button
+                onClick={() => {
+                    setPivotForm({ cost_price: '', is_preferred: false, notes: '' })
+                    setCart([])
+                    setSelectedProduct(null)
+                    setAttachModal(true)
+                }}
+                className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-sm rounded-lg transition-colors"
+            >
+                {t('products.addProduct')}
+            </button>
+        </div>
     </div>
+    {creatingProduct && (
+        <NewProductModal
+            initialSuppliers={[{ id: Number(id), name: balance.supplier_name }]}
+            onClose={() => setCreatingProduct(false)}
+            onCreated={() => setCreatingProduct(false)}
+        />
+    )}
     {attachedProducts.length > 0 ? (
         <table className="w-full">
             <thead className="bg-gray-800">

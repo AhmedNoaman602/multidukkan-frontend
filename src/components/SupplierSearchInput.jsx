@@ -2,10 +2,13 @@ import { useState, useRef, useEffect } from 'react'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCode } from '../lib/format'
 import { useLookupPages, useLookupSearch } from '../hooks/useLookup'
+import { canCreateSupplier } from '../lib/permissions'
+import NewSupplierModal from './NewSupplierModal'
 
 // Searches /suppliers/lookup on the server. `selected` is the chosen supplier object; onSelect
 // receives a supplier, or null when the choice is cleared. `excludeIds` hides suppliers already picked.
-export default function SupplierSearchInput({ selected, onSelect, excludeIds = [], placeholder, autoFocus = false }) {
+// `allowCreate` adds "+ New", which saves a supplier in a modal and selects it.
+export default function SupplierSearchInput({ selected, onSelect, excludeIds = [], placeholder, autoFocus = false, allowCreate = false }) {
     const { t } = useTranslation()
     const effectivePlaceholder = placeholder ?? t('search.supplier.placeholder')
     const [query, setQuery] = useState('')
@@ -13,7 +16,9 @@ export default function SupplierSearchInput({ selected, onSelect, excludeIds = [
     const [highlighted, setHighlighted] = useState(0)
     const [browseOpen, setBrowseOpen] = useState(false)
     const [browseQuery, setBrowseQuery] = useState('')
+    const [creating, setCreating] = useState(null)
     const ref = useRef(null)
+    const canCreate = allowCreate && canCreateSupplier(JSON.parse(localStorage.getItem('user') || '{}'))
 
     const notExcluded = s => !excludeIds.includes(s.id)
     const search = useLookupSearch('/suppliers/lookup', query)
@@ -53,7 +58,24 @@ export default function SupplierSearchInput({ selected, onSelect, excludeIds = [
         setQuery('')
     }
 
+    const startCreate = (name = '') => {
+        setOpen(false)
+        setCreating(name)
+    }
+
+    const handleCreated = (supplier) => {
+        setCreating(null)
+        handleSelect(supplier)
+    }
+
+    const canOfferCreate = canCreate && !search.searching && !search.failed && query.trim().length > 0 && filtered.length === 0
+
     const handleKeyDown = (e) => {
+        if (e.key === 'Enter' && canOfferCreate) {
+            e.preventDefault()
+            startCreate(query)
+            return
+        }
         if (e.key === 'ArrowDown') {
             e.preventDefault()
             setOpen(true)
@@ -142,11 +164,30 @@ export default function SupplierSearchInput({ selected, onSelect, excludeIds = [
                     )}
 
                     {open && filtered.length === 0 && dropdownMessage && (
-                        <div className="absolute z-50 w-full mt-1 bg-gray-800 border border-gray-700 rounded-lg shadow-xl px-3 py-3 text-gray-400 text-sm">
-                            {dropdownMessage}
+                        <div className="absolute z-50 w-full mt-1 bg-gray-800 border border-gray-700 rounded-lg shadow-xl overflow-hidden text-sm">
+                            <div className="px-3 py-3 text-gray-400">{dropdownMessage}</div>
+                            {canOfferCreate && (
+                                <button
+                                    type="button"
+                                    onMouseDown={(e) => { e.preventDefault(); startCreate(query) }}
+                                    className="w-full text-start px-3 py-2.5 border-t border-gray-700 text-blue-400 hover:bg-gray-700 transition-colors"
+                                >
+                                    {t('search.supplier.addNamed', { name: query.trim() })}
+                                </button>
+                            )}
                         </div>
                     )}
                 </div>
+
+                {canCreate && (
+                    <button
+                        type="button"
+                        onClick={() => startCreate(query)}
+                        className="px-3 py-2 bg-gray-700 hover:bg-gray-600 border border-gray-600 text-gray-300 text-sm rounded-lg transition-colors whitespace-nowrap"
+                    >
+                        {t('search.addNew')}
+                    </button>
+                )}
 
                 <button
                     type="button"
@@ -231,6 +272,14 @@ export default function SupplierSearchInput({ selected, onSelect, excludeIds = [
                         </div>
                     </div>
                 </div>
+            )}
+
+            {creating !== null && (
+                <NewSupplierModal
+                    initialName={creating}
+                    onClose={() => setCreating(null)}
+                    onCreated={handleCreated}
+                />
             )}
         </>
     )

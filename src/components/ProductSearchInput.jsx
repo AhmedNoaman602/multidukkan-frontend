@@ -4,7 +4,9 @@ import { formatCode, formatNumber } from '../lib/format'
 import { PRICE_FORMAT, roundPrice } from '../lib/money'
 import { matchesSearch } from '../lib/search'
 
-export default function ProductSearchInput({ products, onSelect, showCostPrice = false, placeholder, inputRef: externalRef, disabled = false }) {
+// `onCreateNew(typedText)`, when given, adds "+ New" and a "+ Add X" line for a search with no
+// match; the page opens the product modal, since it knows the context (e.g. the supplier).
+export default function ProductSearchInput({ products, onSelect, showCostPrice = false, placeholder, inputRef: externalRef, disabled = false, onCreateNew }) {
     const { t } = useTranslation()
     const effectivePlaceholder = placeholder ?? t('search.product.placeholder')
     const [query, setQuery] = useState('')
@@ -51,7 +53,20 @@ export default function ProductSearchInput({ products, onSelect, showCostPrice =
         setBrowseQuery('')
     }
 
+    const canOfferCreate = !!onCreateNew && query.trim().length > 0 && filtered.length === 0
+
+    const startCreate = () => {
+        setOpen(false)
+        onCreateNew(query)
+        setQuery('')
+    }
+
     const handleKeyDown = (e) => {
+        if (e.key === 'Enter' && canOfferCreate) {
+            e.preventDefault()
+            startCreate()
+            return
+        }
         if (e.key === 'ArrowDown') {
             e.preventDefault()
             setOpen(true)
@@ -113,11 +128,31 @@ export default function ProductSearchInput({ products, onSelect, showCostPrice =
                     )}
 
                     {open && query.length > 0 && filtered.length === 0 && (
-                        <div className="absolute z-50 w-full mt-1 bg-gray-800 border border-gray-700 rounded-lg shadow-xl px-3 py-3 text-gray-400 text-sm">
-                            {t('search.product.noResults', { query })}
+                        <div className="absolute z-50 w-full mt-1 bg-gray-800 border border-gray-700 rounded-lg shadow-xl overflow-hidden text-sm">
+                            <div className="px-3 py-3 text-gray-400">{t('search.product.noResults', { query })}</div>
+                            {canOfferCreate && (
+                                <button
+                                    type="button"
+                                    onMouseDown={(e) => { e.preventDefault(); startCreate() }}
+                                    className="w-full text-start px-3 py-2.5 border-t border-gray-700 text-blue-400 hover:bg-gray-700 transition-colors"
+                                >
+                                    {t('search.product.addNamed', { name: query.trim() })}
+                                </button>
+                            )}
                         </div>
                     )}
                 </div>
+
+                {onCreateNew && (
+                    <button
+                        type="button"
+                        onClick={() => onCreateNew(query)}
+                        disabled={disabled}
+                        className="px-3 py-2 bg-gray-700 hover:bg-gray-600 border border-gray-600 text-gray-300 text-sm rounded-lg transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-gray-700"
+                    >
+                        {t('search.addNew')}
+                    </button>
+                )}
 
                 <button
                     type="button"

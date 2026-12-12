@@ -513,6 +513,7 @@ export default function CreateOrder() {
                                 selected={selectedCustomer}
                                 onSelect={handleCustomerSelect}
                                 autoFocus
+                                allowCreate
                             />
                         </div>
 

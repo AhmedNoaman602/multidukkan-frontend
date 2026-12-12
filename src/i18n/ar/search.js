@@ -4,6 +4,7 @@
 // المكونات دي آمن بغض النظر عن حالة ترجمة الصفحة اللي بتستخدمها.
 export default {
     browse: 'تصفح',
+    addNew: '+ جديد',
     searching: 'جاري البحث...',
     showMore: 'عرض المزيد',
     failed: 'حصلت مشكلة في البحث، جرب تاني',
@@ -15,6 +16,7 @@ export default {
         countLabel: 'المنتجات: {count}',
         noResults: 'مفيش منتجات بـ "{query}"',
         noResultsBrowse: 'مفيش منتجات.',
+        addNamed: '+ إضافة "{name}" كمنتج جديد',
     },
 
     customer: {
@@ -23,6 +25,7 @@ export default {
         countLabel: 'العملاء: {count}',
         noResults: 'مفيش عملاء بـ "{query}"',
         noResultsBrowse: 'مفيش عملاء.',
+        addNamed: '+ إضافة "{name}" كعميل جديد',
     },
 
     supplier: {
@@ -31,6 +34,7 @@ export default {
         countLabel: 'الموردين: {count}',
         noResults: 'مفيش موردين بـ "{query}"',
         noResultsBrowse: 'مفيش موردين.',
+        addNamed: '+ إضافة "{name}" كمورد جديد',
     },
 
     order: {

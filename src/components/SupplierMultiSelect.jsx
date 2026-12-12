@@ -6,7 +6,7 @@ import { useLookupTotal } from '../hooks/useLookup'
 // `value` holds the picked supplier objects, so the chips show names without loading
 // every supplier. Already-picked suppliers are hidden from the search so the same one
 // can't be added twice; the lookup's total tells when every supplier is linked.
-export default function SupplierMultiSelect({ value = [], onChange, placeholder, allSelectedLabel }) {
+export default function SupplierMultiSelect({ value = [], onChange, placeholder, allSelectedLabel, allowCreate = false }) {
     const selected = value
     const total = useLookupTotal('/suppliers/lookup')
     const allSelected = total > 0 && selected.length >= total
@@ -20,7 +20,7 @@ export default function SupplierMultiSelect({ value = [], onChange, placeholder,
 
     return (
         <div className="space-y-2">
-            {allSelected ? (
+            {allSelected && !allowCreate ? (
                 <div className="px-3 py-2.5 bg-gray-800/60 border border-gray-700 rounded-lg text-sm text-gray-400 text-center">
                     {allSelectedLabel}
                 </div>
@@ -29,7 +29,8 @@ export default function SupplierMultiSelect({ value = [], onChange, placeholder,
                     selected={null}
                     onSelect={add}
                     excludeIds={selected.map(s => s.id)}
-                    placeholder={placeholder}
+                    placeholder={allSelected ? allSelectedLabel : placeholder}
+                    allowCreate={allowCreate}
                 />
             )}
 
