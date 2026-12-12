@@ -13,6 +13,7 @@ export default {
 
     create: {
         title: 'Create New Purchase Order',
+        unsavedDraft: 'You have an unsaved purchase order from before',
         backToOrders: 'Back to purchase orders',
         orderDate: 'Purchase order date',
         selectSupplierFirst: 'Select a supplier first',

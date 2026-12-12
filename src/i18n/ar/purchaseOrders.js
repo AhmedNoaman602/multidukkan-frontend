@@ -13,6 +13,7 @@ export default {
 
     create: {
         title: 'إنشاء أمر شراء جديد',
+        unsavedDraft: 'عندك أمر شراء مش محفوظ من قبل كده',
         backToOrders: 'رجوع لأوامر الشراء',
         orderDate: 'تاريخ أمر الشراء',
         selectSupplierFirst: 'اختر المورد أولاً',
