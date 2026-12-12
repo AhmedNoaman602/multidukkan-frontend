@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import { Plus } from 'lucide-react'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCode } from '../lib/format'
 import { useLookupPages, useLookupSearch } from '../hooks/useLookup'
@@ -183,9 +184,11 @@ export default function SupplierSearchInput({ selected, onSelect, excludeIds = [
                     <button
                         type="button"
                         onClick={() => startCreate(query)}
-                        className="px-3 py-2 bg-gray-700 hover:bg-gray-600 border border-gray-600 text-gray-300 text-sm rounded-lg transition-colors whitespace-nowrap"
+                        title={t('search.addNew')}
+                        aria-label={t('search.addNew')}
+                        className="w-10 shrink-0 flex items-center justify-center bg-gray-700 hover:bg-gray-600 border border-gray-600 text-gray-300 rounded-lg transition-colors"
                     >
-                        {t('search.addNew')}
+                        <Plus size={18} />
                     </button>
                 )}
 

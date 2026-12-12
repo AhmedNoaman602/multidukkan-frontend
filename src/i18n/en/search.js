@@ -5,7 +5,7 @@
 // migration status.
 export default {
     browse: 'Browse',
-    addNew: '+ New',
+    addNew: 'Add new',
     searching: 'Searching…',
     showMore: 'Show more',
     failed: 'Search failed, try again',
