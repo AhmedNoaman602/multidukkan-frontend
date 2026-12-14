@@ -152,8 +152,10 @@ export default function CustomerSearchInput({ selected, onSelect, placeholder, a
                                         <span className="font-medium">{customer.name}</span>
                                         <span className={`text-xs ${i === highlighted ? 'text-blue-200' : 'text-gray-400'}`}>{formatCode(customer.phone)}</span>
                                     </div>
-                                    {customer.code && (
-                                        <div className={`text-xs mt-0.5 ${i === highlighted ? 'text-blue-200' : 'text-gray-500'}`}>{formatCode(customer.code)}</div>
+                                    {(customer.code || customer.area) && (
+                                        <div className={`text-xs mt-0.5 ${i === highlighted ? 'text-blue-200' : 'text-gray-500'}`}>
+                                            {[formatCode(customer.code), customer.area].filter(Boolean).join(' · ')}
+                                        </div>
                                     )}
                                 </div>
                             ))}
@@ -245,8 +247,8 @@ export default function CustomerSearchInput({ selected, onSelect, placeholder, a
                                         </div>
                                         <div>
                                             <p className="text-white text-sm font-medium">{customer.name}</p>
-                                            {customer.code && (
-                                                <p className="text-gray-500 text-xs mt-0.5">{formatCode(customer.code)}</p>
+                                            {(customer.code || customer.area) && (
+                                                <p className="text-gray-500 text-xs mt-0.5">{[formatCode(customer.code), customer.area].filter(Boolean).join(' · ')}</p>
                                             )}
                                         </div>
                                     </div>

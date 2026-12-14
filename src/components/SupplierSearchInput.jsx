@@ -156,8 +156,10 @@ export default function SupplierSearchInput({ selected, onSelect, excludeIds = [
                                         <span className="font-medium">{supplier.name}</span>
                                         <span className={`text-xs ${i === highlighted ? 'text-blue-200' : 'text-gray-400'}`}>{formatCode(supplier.phone)}</span>
                                     </div>
-                                    {supplier.code && (
-                                        <div className={`text-xs mt-0.5 ${i === highlighted ? 'text-blue-200' : 'text-gray-500'}`}>{formatCode(supplier.code)}</div>
+                                    {(supplier.code || supplier.area) && (
+                                        <div className={`text-xs mt-0.5 ${i === highlighted ? 'text-blue-200' : 'text-gray-500'}`}>
+                                            {[formatCode(supplier.code), supplier.area].filter(Boolean).join(' · ')}
+                                        </div>
                                     )}
                                 </div>
                             ))}
@@ -248,8 +250,8 @@ export default function SupplierSearchInput({ selected, onSelect, excludeIds = [
                                         </div>
                                         <div>
                                             <p className="text-white text-sm font-medium">{supplier.name}</p>
-                                            {supplier.code && (
-                                                <p className="text-gray-500 text-xs mt-0.5">{formatCode(supplier.code)}</p>
+                                            {(supplier.code || supplier.area) && (
+                                                <p className="text-gray-500 text-xs mt-0.5">{[formatCode(supplier.code), supplier.area].filter(Boolean).join(' · ')}</p>
                                             )}
                                         </div>
                                     </div>

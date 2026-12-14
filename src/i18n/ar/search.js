@@ -20,7 +20,7 @@ export default {
     },
 
     customer: {
-        placeholder: 'ابحث بالاسم أو التليفون أو الكود...',
+        placeholder: 'ابحث بالاسم أو التليفون أو الكود أو المنطقة...',
         browseTitle: 'تصفح العملاء',
         countLabel: 'العملاء: {count}',
         noResults: 'مفيش عملاء بـ "{query}"',
@@ -29,7 +29,7 @@ export default {
     },
 
     supplier: {
-        placeholder: 'ابحث بالاسم أو التليفون أو الكود...',
+        placeholder: 'ابحث بالاسم أو التليفون أو الكود أو المنطقة...',
         browseTitle: 'تصفح الموردين',
         countLabel: 'الموردين: {count}',
         noResults: 'مفيش موردين بـ "{query}"',
