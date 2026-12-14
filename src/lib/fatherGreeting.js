@@ -17,5 +17,5 @@ export function fatherGreeting(user, now = new Date()) {
     const message = BY_WEEKDAY[now.getDay()]
     if (!message || typeof message === 'string') return message ?? null
     const hour = now.getHours()
-    return hour >= 5 && hour < 12 ? message.morning : EVENING
+    return hour >= 5 && hour < 15 ? message.morning : EVENING
 }
