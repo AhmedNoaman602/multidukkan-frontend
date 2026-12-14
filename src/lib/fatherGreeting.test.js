@@ -25,11 +25,12 @@ test('Sunday, his day off, keeps the normal greeting', () => {
     assert.equal(fatherGreeting(father, at(13, 10)), null)
 })
 
-test('"good morning" only from 5 am to noon, "good evening" otherwise', () => {
+test('"good morning" from 5 am until 3 pm (he arrives around 1–2 pm), "good evening" otherwise', () => {
     for (const day of [14, 16]) {
         assert.match(fatherGreeting(father, at(day, 5)), /صباح/)
-        assert.match(fatherGreeting(father, at(day, 11)), /صباح/)
-        assert.equal(fatherGreeting(father, at(day, 12)), 'مساء الفل يا حاج 🌙')
+        assert.match(fatherGreeting(father, at(day, 13)), /صباح/)
+        assert.match(fatherGreeting(father, at(day, 14)), /صباح/)
+        assert.equal(fatherGreeting(father, at(day, 15)), 'مساء الفل يا حاج 🌙')
         assert.equal(fatherGreeting(father, at(day, 22)), 'مساء الفل يا حاج 🌙')
         assert.equal(fatherGreeting(father, at(day, 2)), 'مساء الفل يا حاج 🌙')
     }
