@@ -22,3 +22,19 @@ export function matchesSearch(value, query) {
     if (value === null || value === undefined) return false
     return toWesternDigits(value).toLowerCase().includes(toWesternDigits(query).toLowerCase())
 }
+
+// Same order as the server: the name starts with the text, then a word in it does, then the
+// text is inside a word, then the rest. Ties keep the list's own order.
+export function searchRank(value, query) {
+    if (value === null || value === undefined) return 3
+    const text = toWesternDigits(value).toLowerCase()
+    const typed = toWesternDigits(query).toLowerCase()
+    if (text.startsWith(typed)) return 0
+    if (text.includes(` ${typed}`)) return 1
+    if (text.includes(typed)) return 2
+    return 3
+}
+
+export function sortBySearchMatch(items, query, nameOf = item => item.name) {
+    return [...items].sort((a, b) => searchRank(nameOf(a), query) - searchRank(nameOf(b), query))
+}

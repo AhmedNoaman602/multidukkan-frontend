@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCode, formatNumber } from '../lib/format'
 import { PRICE_FORMAT, roundPrice } from '../lib/money'
-import { matchesSearch } from '../lib/search'
+import { matchesSearch, sortBySearchMatch } from '../lib/search'
 
 // `onCreateNew(typedText)`, when given, adds "+ New" and a "+ Add X" line for a search with no
 // match; the page opens the product modal, since it knows the context (e.g. the supplier).
@@ -20,11 +20,11 @@ export default function ProductSearchInput({ products, onSelect, showCostPrice =
     const inputRefToUse = externalRef || internalInputRef
 
     const filtered = query.length > 0
-        ? products.filter(p => matchesSearch(p.name, query) || matchesSearch(p.sku, query)).slice(0, 8)
+        ? sortBySearchMatch(products.filter(p => matchesSearch(p.name, query) || matchesSearch(p.sku, query)), query).slice(0, 8)
         : []
 
     const browseFiltered = browseQuery.length > 0
-        ? products.filter(p => matchesSearch(p.name, browseQuery) || matchesSearch(p.sku, browseQuery))
+        ? sortBySearchMatch(products.filter(p => matchesSearch(p.name, browseQuery) || matchesSearch(p.sku, browseQuery)), browseQuery)
         : products
 
     useEffect(() => {

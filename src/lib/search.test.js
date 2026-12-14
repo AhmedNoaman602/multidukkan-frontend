@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { matchesSearch, normalizeSearchParams } from './search.js'
+import { matchesSearch, normalizeSearchParams, searchRank, sortBySearchMatch } from './search.js'
 import { formatIdentifier } from './formatCore.js'
 
 test('search and q params are sent with Western digits', () => {
@@ -37,4 +37,31 @@ test('matchesSearch ignores letter case and handles missing values', () => {
     assert.ok(matchesSearch('Test Nails', 'nails'))
     assert.equal(matchesSearch(null, 'a'), false)
     assert.equal(matchesSearch('2026-001', '2027'), false)
+})
+
+test('a name that starts with the text ranks first, then a word in it, then inside a word', () => {
+    assert.equal(searchRank('مسمار', 'مس'), 0)
+    assert.equal(searchRank('خرطوم مسطح', 'مس'), 1)
+    assert.equal(searchRank('بلاط ممسوح', 'مس'), 2)
+    assert.equal(searchRank('خرطوم', 'مس'), 3)
+    assert.equal(searchRank(null, 'مس'), 3)
+})
+
+test('ranking ignores case and digit form', () => {
+    assert.equal(searchRank('Pipe 20mm', 'pi'), 0)
+    assert.equal(searchRank('Pipe 20mm', '٢٠'), 1)
+})
+
+test('the best matches come first and ties keep the list order', () => {
+    const products = ['بلاط مسدس', 'خرطوم مسطح', 'جبس ممسوح', 'مسمار', 'مسامير صغيرة'].map(name => ({ name }))
+    assert.deepEqual(
+        sortBySearchMatch(products, 'مس').map(p => p.name),
+        ['مسمار', 'مسامير صغيرة', 'بلاط مسدس', 'خرطوم مسطح', 'جبس ممسوح'],
+    )
+})
+
+test('sorting does not change the caller\'s list', () => {
+    const products = [{ name: 'خرطوم مسطح' }, { name: 'مسمار' }]
+    sortBySearchMatch(products, 'مس')
+    assert.equal(products[0].name, 'خرطوم مسطح')
 })
