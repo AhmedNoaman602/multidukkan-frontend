@@ -21,7 +21,7 @@ export default {
     },
 
     customer: {
-        placeholder: 'Search by name, phone, or code…',
+        placeholder: 'Search by name, phone, code, or area…',
         browseTitle: 'Browse Customers',
         countLabel: '{count} customers',
         noResults: 'No customers found for "{query}"',
@@ -30,7 +30,7 @@ export default {
     },
 
     supplier: {
-        placeholder: 'Search by name, phone, or code…',
+        placeholder: 'Search by name, phone, code, or area…',
         browseTitle: 'Browse Suppliers',
         countLabel: '{count} suppliers',
         noResults: 'No suppliers found for "{query}"',
