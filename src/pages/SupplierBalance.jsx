@@ -17,7 +17,7 @@ import { priceText } from '../lib/money'
 import NumberInput from '../components/NumberInput'
 import { reportInvalidNumberInput } from '../lib/number'
 
-const PAYMENT_METHODS = ['cash', 'bank_transfer', 'check']
+const PAYMENT_METHODS = ['cash', 'bank_transfer', 'instapay', 'vodafone_cash', 'orange_cash', 'check']
 
 export default function SupplierBalance() {
     const { id } = useParams()

@@ -13,7 +13,7 @@ import { useTranslation } from "../i18n/useTranslation";
 import { formatCurrency, formatDate, formatIdentifier, formatNumber } from "../lib/format";
 import NumberInput from '../components/NumberInput';
 
-const PAY_METHODS = ["cash", "bank_transfer", "check"];
+const PAY_METHODS = ["cash", "bank_transfer", "instapay", "vodafone_cash", "orange_cash", "check"];
 
 export default function PurchaseOrders() {
   const [search, setSearch] = useState("");
