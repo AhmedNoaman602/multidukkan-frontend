@@ -13,7 +13,7 @@ import { fatherGreeting } from '../lib/fatherGreeting'
 import {
     Banknote, ShoppingCart, Clock, Receipt, Users, Package,
     AlertTriangle, CheckCircle2, Plus, BarChart3, Zap, Inbox,
-    ChevronLeft, ChevronRight,
+    ChevronLeft, ChevronRight, HandCoins,
 } from 'lucide-react'
 
 // 2. Constants — small reusable sub-component used only by this file
@@ -291,6 +291,13 @@ export default function Dashboard() {
                     >
                         <Plus size={15} strokeWidth={2} />
                         {t('dashboard.actions.addCustomer')}
+                    </button>
+                    <button
+                        onClick={() => navigate('/cash-sheet')}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-gray-900 hover:bg-gray-800 border border-gray-700 text-gray-300 hover:text-white text-sm font-medium rounded-lg transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
+                    >
+                        <HandCoins size={15} strokeWidth={2} />
+                        {t('navigation.cashSheet')}
                     </button>
                     {user.role === 'tenant_admin' && (
                         <>

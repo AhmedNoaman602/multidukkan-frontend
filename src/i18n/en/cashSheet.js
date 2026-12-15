@@ -1,0 +1,38 @@
+export default {
+    title: 'Cash sheet',
+    hint: "Pick the customer, type the amount and press Enter: the payment drops into the list. Check the totals, then save all. The money pays the customer's oldest invoices first, and anything left becomes credit.",
+    tabs: {
+        customers: 'Customers',
+        suppliers: 'Suppliers',
+    },
+    party: {
+        customers: 'Customer',
+        suppliers: 'Supplier',
+    },
+    amount: 'Amount',
+    method: 'Method',
+    add: 'Add',
+    saveEdit: 'Save edit',
+    cancelEdit: 'Cancel',
+    editRow: 'Edit',
+    removeRow: 'Remove',
+    count: 'Payments',
+    empty: 'Payments you add show up here',
+    total: 'Total',
+    saveAll: 'Save all ({count})',
+    saving: 'Saving...',
+    savedAll: '{count} payments saved, total {amount}',
+    savedSome: '{saved} of {total} saved; the rest are still in the list',
+    problem: {
+        customer: 'Pick a customer',
+        amount: 'Enter an amount',
+        method: 'Pick a method',
+    },
+    status: {
+        saving: 'Saving...',
+        saved: '✓ Saved',
+        alreadySaved: '✓ Saved earlier',
+        uncertain: '⚠ Not sure it was saved. Press Save again; it will not be paid twice',
+        failed: 'Not saved',
+    },
+}

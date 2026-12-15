@@ -20,6 +20,7 @@ import chat from './chat'
 import stockTransfers from './stockTransfers'
 import returns from './returns'
 import supplierReturns from './supplierReturns'
+import cashSheet from './cashSheet'
 
 // Add a namespace here as each feature is migrated off hardcoded strings.
 export default {
@@ -45,4 +46,5 @@ export default {
     stockTransfers,
     returns,
     supplierReturns,
+    cashSheet,
 }
