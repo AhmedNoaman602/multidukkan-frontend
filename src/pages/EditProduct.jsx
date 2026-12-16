@@ -18,14 +18,12 @@ export default function EditProduct() {
     const navigate = useNavigate()
     const [saving, setSaving] = useState(false)
     const [linkedSuppliers, setLinkedSuppliers] = useState([])
-    const [generatingDesc, setGeneratingDesc] = useState(false)
     const [stocks, setStocks] = useState([])
     const [hadCost, setHadCost] = useState(false)
     const [form, setForm] = useState({
         name: '', sku: '', price: '', unit: '',
         price_a: '', price_b: '', price_c: '', price_d: '', price_e: '',
-        cost_price:'',
-        description_ar: '', description_en: '',
+        cost_price:'', description: '',
         secondary_unit: '', conversion_factor: '',
     })
     const { showToast } = useToast()
@@ -71,10 +69,9 @@ export default function EditProduct() {
             price_d:           priceText(p.price_d),
             price_e:           priceText(p.price_e),
             cost_price:        priceText(p.cost_price),
+            description:       p.description || '',
             secondary_unit:    p.secondary_unit || '',
             conversion_factor: p.conversion_factor || '',
-            description_ar:    p.description_ar || '',
-            description_en:    p.description_en || '',
         })
 
         setLinkedSuppliers(data.linkedSuppliers)
@@ -95,30 +92,6 @@ export default function EditProduct() {
     const units = data?.units || []
     const stores = data?.stores || []
     const hasSecondaryUnit = !!form.secondary_unit && Number(form.conversion_factor) > 1
-
-    const handleGenerateDescription = async () => {
-        if (!form.name || !form.price || !form.unit) {
-            showToast(t('products.form.aiFieldsRequired'), 'error')
-            return
-        }
-        setGeneratingDesc(true)
-        try {
-            const res = await api.post('/ai/describe-product', {
-                name: form.name,
-                price: parseFloat(form.price),
-            })
-            setForm(f => ({
-                ...f,
-                description_ar: res.data.ar,
-                description_en: res.data.en,
-                description: `${res.data.ar}\n${res.data.en}`,
-            }))
-        } catch {
-            showToast(t('products.form.aiFailed'), 'error')
-        } finally {
-            setGeneratingDesc(false)
-        }
-    }
 
     const handleSubmit = async (e) => {
         e.preventDefault()
@@ -230,20 +203,11 @@ export default function EditProduct() {
                     </div>
 
                                             <div className="sm:col-span-2">
-    <div className="flex items-center justify-between mb-1">
-        <label className="block text-sm text-gray-400">{t('products.form.description')}</label>
-        <button
-            type="button"
-            onClick={handleGenerateDescription}
-            disabled={generatingDesc || !form.name || !form.price}
-            className="px-3 py-1 bg-purple-600/20 border border-purple-500/30 text-purple-400 hover:bg-purple-600/30 disabled:opacity-40 text-xs font-medium rounded-lg transition-colors"
-        >
-            {generatingDesc ? t('products.form.generating') : t('products.form.generateWithAi')}
-        </button>
-    </div>
+    <label className="block text-sm text-gray-400 mb-1">{t('products.form.description')}</label>
     <textarea
         value={form.description || ''}
         onChange={(e) => setForm({ ...form, description: e.target.value })}
+        maxLength={1000}
         rows={3}
         placeholder={t('products.form.descriptionPlaceholder')}
         className="w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-blue-500 text-sm resize-none placeholder-gray-600"
