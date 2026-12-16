@@ -18,6 +18,7 @@ export default {
     stockTransfers: 'التحويلات',
     returns: 'المرتجعات',
     supplierReturns: 'مرتجعات الموردين',
+    cashSheet: 'كشف التحصيل',
     auditLog: 'النشاط',
     settings: 'الإعدادات',
 
