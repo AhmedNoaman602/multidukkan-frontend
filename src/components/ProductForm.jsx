@@ -33,8 +33,6 @@ export default function ProductForm({ duplicate, initialName = '', initialSuppli
     secondary_unit: duplicate?.secondary_unit || '',
     conversion_factor: duplicate?.conversion_factor || '',
     description: '',
-    description_ar: '',
-    description_en: '',
 })
     const [stocks, setStocks] = useState([
         { warehouse_id: '', quantity: 0, threshold: 0, unit_type: 'base', isNew: true }
@@ -239,6 +237,7 @@ export default function ProductForm({ duplicate, initialName = '', initialSuppli
     <textarea
         value={form.description || ''}
         onChange={(e) => setForm({ ...form, description: e.target.value })}
+        maxLength={1000}
         rows={3}
         placeholder={t('products.form.descriptionPlaceholder')}
         className="w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-blue-500 text-sm resize-none placeholder-gray-600"
