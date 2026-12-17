@@ -317,7 +317,7 @@ const fetchQuickSaleData = async () => {
                 <table className="w-full">
                     <thead className="bg-gray-800">
                         <tr>
-                            {['common.invoice', 'common.customer', 'common.items', 'common.total', 'common.status', 'common.date', null].map(key => (
+                            {['common.invoice', 'common.customer', 'common.total', 'orders.list.paidAmount', 'common.remaining', 'orders.list.customerBalance', 'common.date', null].map(key => (
                                 <th key={key ?? 'actions'} className="px-4 py-3 text-start text-xs font-medium text-gray-400 uppercase tracking-wider">
                                     {key ? t(key) : ''}
                                 </th>
@@ -346,16 +346,18 @@ const fetchQuickSaleData = async () => {
                                     {formatIdentifier(order.invoice_number || `#${order.id}`)}
                                 </td>
                                 <td className="px-4 py-3 text-white text-sm font-medium">{order.customer_name}</td>
-                                <td className="px-4 py-3 text-gray-400 text-sm">{order.items_count} {t('orders.list.unit')}</td>
                                 <td className="px-4 py-3 text-white text-sm">{formatCurrency(order.total, lang)}</td>
-                                <td className="px-4 py-3">
-                                    <span className={`px-2 py-1 rounded text-xs font-medium ${
-                                        order.status === 'paid'
-                                            ? 'bg-green-500/20 text-green-400'
-                                            : 'bg-red-500/20 text-red-400'
-                                    }`}>
-                                        {t(`enums.orderStatus.${order.status}`)}
-                                    </span>
+                                <td className="px-4 py-3 text-gray-300 text-sm">{formatCurrency(order.paid, lang)}</td>
+                                <td className={`px-4 py-3 text-sm font-medium ${order.amount_remaining > 0 ? 'text-red-400' : 'text-green-400'}`}>
+                                    {formatCurrency(order.amount_remaining, lang)}
+                                </td>
+                                <td className={`px-4 py-3 text-sm ${
+                                    isWalkIn(order) ? 'text-gray-500'
+                                        : order.customer_balance > 0 ? 'text-red-400'
+                                        : order.customer_balance < 0 ? 'text-green-400'
+                                        : 'text-gray-400'
+                                }`}>
+                                    {isWalkIn(order) ? '—' : formatCurrency(order.customer_balance, lang)}
                                 </td>
                                 <td className="px-4 py-3 text-gray-400 text-sm">
                                     {formatDate(order.order_date ?? order.created_at, lang)}

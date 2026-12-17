@@ -34,7 +34,7 @@ export default {
         paidAmount: 'المدفوع',
         settledAmount: 'مسدد',
         unpaidAmount: 'غير المدفوع',
-        unit: 'وحدة',
+        customerBalance: 'رصيد العميل',
         pay: 'دفع',
         refund: 'استرداد',
         refundNotEligible: 'المبلغ ده رصيد آجل مش دفعة. الغِ الطلب بدل ما تعمل استرداد.',
