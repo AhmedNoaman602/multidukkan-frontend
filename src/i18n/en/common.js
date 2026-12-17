@@ -100,6 +100,10 @@ export default {
     offlineSignedOut: 'No internet connection. Sign in once it comes back.',
     backOnline: 'The connection is back. You can save again.',
 
+    // A payment got no clear reply (pressing again is safe), or a 409 (an earlier try was saved)
+    paymentUncertain: 'Not sure it saved. Press again — it won\'t be paid twice.',
+    paymentAlreadySaved: 'This payment was already saved. Check the account.',
+
     // A new order or purchase opened with an unsaved draft (components/DraftBar.jsx)
     draftBar: {
         items: 'Items: {count}',

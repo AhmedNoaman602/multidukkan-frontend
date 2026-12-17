@@ -31,8 +31,6 @@ export default {
     status: {
         saving: 'Saving...',
         saved: '✓ Saved',
-        alreadySaved: '✓ Saved earlier',
-        uncertain: '⚠ Not sure it was saved. Press Save again; it will not be paid twice',
         failed: 'Not saved',
     },
 }

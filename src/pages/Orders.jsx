@@ -117,10 +117,10 @@ const fetchQuickSaleData = async () => {
                 paymentAttempt.forget()
                 setPayTarget(null)
                 setPayForm({ amount: '', method: 'cash' })
-                showToast(t('orders.payModal.alreadySaved'), 'error')
+                showToast(t('common.paymentAlreadySaved'), 'error')
                 queryClient.invalidateQueries({ queryKey: ['orders'] })
             } else if (isUncertainFailure(err)) {
-                showToast(t('orders.payModal.uncertain'), 'error')
+                showToast(t('common.paymentUncertain'), 'error')
                 queryClient.invalidateQueries({ queryKey: ['orders'] })
             } else {
                 showToast(err.response?.data?.message || t('orders.payModal.failed'), 'error')

@@ -17,9 +17,11 @@ export default function CashSheetRow({ row, number, locked, editing, latest, onE
     const { t } = useTranslation()
     const editable = canEdit(row) && !locked
 
-    const statusText = row.status === 'failed'
-        ? row.message || t('cashSheet.status.failed')
-        : row.status === 'draft' ? '' : t(`cashSheet.status.${row.status}`)
+    const statusText = row.status === 'failed' ? row.message || t('cashSheet.status.failed')
+        : row.status === 'uncertain' ? t('common.paymentUncertain')
+        : row.status === 'alreadySaved' ? t('common.paymentAlreadySaved')
+        : row.status === 'draft' ? ''
+        : t(`cashSheet.status.${row.status}`)
 
     const tint = editing ? 'bg-yellow-500/10' : latest ? 'bg-blue-500/10' : ''
 

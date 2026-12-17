@@ -31,8 +31,6 @@ export default {
     status: {
         saving: 'جاري الحفظ...',
         saved: '✓ تم الحفظ',
-        alreadySaved: '✓ اتحفظت قبل كده',
-        uncertain: '⚠ مش متأكدين إنها اتحفظت — اضغط حفظ تاني، مش هتتدفع مرتين',
         failed: 'لم تُحفظ',
     },
 }
