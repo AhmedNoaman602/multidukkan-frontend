@@ -34,7 +34,7 @@ export default {
         paidAmount: 'Paid',
         settledAmount: 'Settled',
         unpaidAmount: 'Unpaid',
-        unit: 'units',
+        customerBalance: 'Customer balance',
         pay: 'Pay',
         refund: 'Refund',
         refundNotEligible: 'This amount is store credit, not a payment. Cancel the order instead of refunding it.',
