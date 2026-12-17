@@ -87,10 +87,10 @@ export default function CustomerBalance() {
                 paymentAttempt.forget()
                 setPaymentModal(false)
                 setAutoForm({ amount: '', method: 'cash', order_id: '' })
-                showToast(t('customers.balance.paymentAlreadySaved'), 'error')
+                showToast(t('common.paymentAlreadySaved'), 'error')
                 invalidateSummary()
             } else if (isUncertainFailure(err)) {
-                showToast(t('customers.balance.paymentUncertain'), 'error')
+                showToast(t('common.paymentUncertain'), 'error')
                 invalidateSummary()
             } else {
                 showToast(err.response?.data?.message || t('customers.balance.paymentFailed'), 'error')
