@@ -13,6 +13,7 @@ import { isShelf, sortShelfFirst } from '../lib/locations'
 import { canTransferStock } from '../lib/permissions'
 import StockTransferModal from '../components/StockTransferModal'
 import NumberInput from '../components/NumberInput'
+import FilterTabs from '../components/FilterTabs'
 
 export default function Inventory() {
     const [selectedStore, setSelectedStore] = useState('')
@@ -41,9 +42,9 @@ export default function Inventory() {
     )
 
     const { data: inventoryData, isLoading: inventoryLoading, isError } = useQuery({
-        queryKey: ['inventory', { page, search, selectedWarehouse, lowStockOnly }],
+        queryKey: ['inventory', { page, search, selectedStore, selectedWarehouse, lowStockOnly }],
         queryFn: () => api.get('/inventory', {
-            params: { page, search, warehouse_id: selectedWarehouse, low_stock: lowStockOnly ? 1 : undefined },
+            params: { page, search, store_id: selectedStore, warehouse_id: selectedWarehouse, low_stock: lowStockOnly ? 1 : undefined },
         }).then(res => res.data),
         placeholderData: keepPreviousData,
     })
@@ -65,6 +66,7 @@ export default function Inventory() {
     const inventory = inventoryData?.data || []
     const lastPage = inventoryData?.meta?.last_page || 1
     const stores = storesData || []
+    const showStores = isAdmin && stores.length > 1
     const warehousesList = warehousesData || []
     const loading = inventoryLoading || storesLoading || warehousesLoading
 
@@ -133,7 +135,15 @@ export default function Inventory() {
         : adjustingItem.quantity - baseQty
 }
 
-    const filteredInventory = inventory.filter(item => !selectedStore || String(item.store_id) === String(selectedStore))
+    const storeWarehouses = selectedStore
+        ? warehousesList.filter(w => String(w.store_id) === String(selectedStore))
+        : warehousesList
+
+    const selectStore = (storeId) => {
+        setSelectedStore(storeId)
+        setSelectedWarehouse('')
+        setPage(1)
+    }
 
  const handleSearch = (value) => {
     setSearch(value)
@@ -168,18 +178,6 @@ export default function Inventory() {
 >
     {t('inventory.lowStockOnly')}
 </button>
-                    {isAdmin && stores.length > 0 && (
-                        <select
-                        value={selectedStore}
-                        onChange={(e) => setSelectedStore(e.target.value)}
-                        className="px-3 py-1.5 bg-gray-800 border border-gray-700 text-white rounded-lg text-sm focus:outline-none focus:border-blue-500"
-                    >
-                        <option value="">{t('common.allStores')}</option>
-                        {stores.map(s => (
-                            <option key={s.id} value={s.id}>{s.name}</option>
-                        ))}
-                    </select>
-                )}
                 </div>
             </div>
 {/* Low stock toggle */}
@@ -195,38 +193,35 @@ export default function Inventory() {
         </div>
     )}
 
-            <div className="flex gap-2 mb-4 border-b border-gray-800 pb-3 overflow-x-auto">
-    {[
-        { key: '', label: t('inventory.allWarehouses') },
-        ...sortShelfFirst(warehousesList).map(w => ({
-            key: w.id,
-            label: isAdmin && stores.length > 1
-                ? `${w.name} · ${stores.find(s => s.id === w.store_id)?.name ?? ''}`
-                : w.name,
-            shelf: isShelf(w),
-        })),
-    ].map(tab => (
-        <button
-            key={tab.key}
-            onClick={() => { setSelectedWarehouse(tab.key) ; setPage(1) }}
-            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
-                String(selectedWarehouse) === String(tab.key)
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-800 text-gray-400 hover:text-white hover:bg-gray-700'
-            }`}
-        >
-            {tab.label}
-            {tab.shelf && <span className="ms-1.5 text-xs opacity-75">({t('common.shelf')})</span>}
-        </button>
-    ))}
-</div>
+            <div className="mb-4 border-b border-gray-800 pb-3 space-y-2">
+                {showStores && (
+                    <FilterTabs
+                        tabs={[
+                            { key: '', label: t('common.allStores') },
+                            ...stores.map(s => ({ key: s.id, label: s.name })),
+                        ]}
+                        selected={selectedStore}
+                        onSelect={selectStore}
+                    />
+                )}
+                {(!showStores || selectedStore) && (
+                    <FilterTabs
+                        tabs={[
+                            { key: '', label: t('inventory.allWarehouses') },
+                            ...sortShelfFirst(storeWarehouses).map(w => ({ key: w.id, label: w.name, shelf: isShelf(w) })),
+                        ]}
+                        selected={selectedWarehouse}
+                        onSelect={(key) => { setSelectedWarehouse(key); setPage(1) }}
+                    />
+                )}
+            </div>
             <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-x-auto">
                 <table className="w-full">
                     <thead className="bg-gray-800">
                         <tr>
                             {[
                                 'common.product',
-                                ...(isAdmin ? ['common.store'] : []),
+                                ...(showStores ? ['common.store'] : []),
                                 'common.warehouse',
                                 'common.quantity',
                                 'products.form.threshold',
@@ -240,14 +235,13 @@ export default function Inventory() {
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-800">
-                        {filteredInventory.map(item => (
+                        {inventory.map(item => (
                             <tr key={item.id} className={`transition-colors hover:bg-gray-800/50 ${item.low_stock ? 'bg-red-500/5' : ''}`}>
                                 <td className="px-4 py-3 text-white text-sm font-medium">
                                     {item.product_name}
                                 </td>
 
-                                {/* Store column — admin only */}
-                                {isAdmin && (
+                                {showStores && (
                                     <td className="px-4 py-3 text-blue-400 text-sm">
                                         {item.store_name || '—'}
                                     </td>
@@ -315,7 +309,7 @@ export default function Inventory() {
                     </tbody>
                 </table>
 
-                {filteredInventory.length === 0 && (
+                {inventory.length === 0 && (
                     <div className="text-center py-16 text-gray-500">
                         {selectedStore ? t('inventory.emptyStore') : t('inventory.empty')}
                     </div>
