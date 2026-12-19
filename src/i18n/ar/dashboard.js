@@ -62,7 +62,7 @@ export default {
         addCustomer: 'إضافة عميل',
         addProduct: 'إضافة منتج',
         viewReports: 'عرض التقارير',
-        shortcutsHint: 'اختصارات: Ctrl + K للبحث في كل شيء · N لطلب جديد',
+        shortcutsHint: 'اختصارات: F2 فاتورة جديدة · F4 كشف التحصيل · Ctrl + K للبحث في كل شيء',
     },
 
     ai: {
