@@ -1,27 +1,24 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 
+const PAGE_KEYS = {
+    F2: '/orders/create',
+    F4: '/cash-sheet',
+}
+
 export function useKeyboardShortcuts({onSearchOpen}) {
     const navigate = useNavigate()
 
     useEffect(() => {
         const handleKeyDown = (e) => {
-            // Don't fire if user is typing in an input
-            if (
-                e.target.tagName === 'INPUT' ||
-                e.target.tagName === 'TEXTAREA' ||
-                e.target.tagName === 'SELECT' ||
-                e.target.isContentEditable
-            ) return
-
-            // N → New Order
-            if (e.key === 'n' || e.key === 'N') {
+            const page = PAGE_KEYS[e.code]
+            if (page && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {
                 e.preventDefault()
-                navigate('/orders/create')
+                if (!e.repeat) navigate(page)
+                return
             }
 
-            // Ctrl+K → Focus search (we'll build this next)
-            if (e.ctrlKey && e.key === 'k') {
+            if (e.ctrlKey && e.code === 'KeyK') {
                 e.preventDefault()
                 onSearchOpen()
             }
