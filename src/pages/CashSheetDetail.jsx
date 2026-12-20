@@ -39,9 +39,17 @@ export default function CashSheetDetail() {
     return (
         <div>
             {back}
-            <h2 className="text-2xl font-bold text-white">
-                {t('cashSheet.saved.title', { date: formatPaymentDay(sheet.sheet_date, lang) })}
-            </h2>
+            <div className="flex items-start justify-between gap-3">
+                <h2 className="text-2xl font-bold text-white">
+                    {t('cashSheet.saved.title', { date: formatPaymentDay(sheet.sheet_date, lang) })}
+                </h2>
+                <button
+                    onClick={() => window.open(`/cash-sheets/${id}/print`, '_blank')}
+                    className="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white text-sm font-medium rounded-lg transition-colors whitespace-nowrap"
+                >
+                    {t('cashSheet.print.button')}
+                </button>
+            </div>
             <p className="text-gray-400 text-sm mt-1">
                 {t('cashSheet.saved.enteredBy', { name: sheet.user?.name ?? '—', time: formatDateTime(sheet.created_at, lang) })}
             </p>

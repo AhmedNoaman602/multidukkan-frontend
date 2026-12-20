@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from '../../i18n/useTranslation'
-import { formatCurrency, formatNumber } from '../../lib/format'
+import { formatCurrency, formatIdentifier, formatNumber } from '../../lib/format'
 
 const COLUMNS = 'grid-cols-[2rem_minmax(0,1fr)_auto] md:grid-cols-[2rem_minmax(0,1.4fr)_8rem_8rem_minmax(0,2.2fr)]'
 
@@ -19,10 +19,10 @@ export default function SavedSheetLine({ line }) {
                 {(line.invoices ?? []).map(invoice => (
                     <span key={invoice.payment_id} className="flex flex-wrap items-center gap-2">
                         {invoice.invoice_cancelled ? (
-                            <span className="text-gray-500 line-through">{t('cashSheet.saved.invoice', { number: invoice.invoice_number })}</span>
+                            <span className="text-gray-500 line-through">{t('cashSheet.saved.invoice', { number: formatIdentifier(invoice.invoice_number) })}</span>
                         ) : (
                             <Link to={`/orders/${invoice.order_id}`} className="text-blue-400 hover:text-blue-300">
-                                {t('cashSheet.saved.invoice', { number: invoice.invoice_number })}
+                                {t('cashSheet.saved.invoice', { number: formatIdentifier(invoice.invoice_number) })}
                             </Link>
                         )}
                         <span className="text-gray-300">{formatCurrency(invoice.amount, lang)}</span>

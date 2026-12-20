@@ -60,6 +60,11 @@ export default {
         back: 'All sheets',
         notFound: "This sheet couldn't be found.",
     },
+    print: {
+        button: '🖨️ Print',
+        title: 'Cash sheet',
+        count: 'Payments: {count}',
+    },
     problem: {
         customer: 'Pick a customer',
         amount: 'Enter an amount',

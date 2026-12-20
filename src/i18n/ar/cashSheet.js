@@ -60,6 +60,11 @@ export default {
         back: 'كل الكشوف',
         notFound: 'لم يُعثر على هذا الكشف.',
     },
+    print: {
+        button: '🖨️ طباعة',
+        title: 'كشف تحصيل',
+        count: 'عدد الدفعات: {count}',
+    },
     problem: {
         customer: 'اختر العميل',
         amount: 'اكتب المبلغ',

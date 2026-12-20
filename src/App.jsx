@@ -31,6 +31,7 @@ import Expenses from './pages/Expenses'
 import CashSheet from './pages/CashSheet'
 import CashSheets from './pages/CashSheets'
 import CashSheetDetail from './pages/CashSheetDetail'
+import CashSheetPrint from './pages/CashSheetPrint'
 import CreateSupplier from './pages/CreateSupplier'
 import SupplierBalance from './pages/SupplierBalance'
 import PurchaseOrders from './pages/PurchaseOrders'
@@ -88,13 +89,15 @@ function ChatWidgetGuard() {
     const isReportPrint = location.pathname === '/reports/print'
     const isReturnSlip = /^\/(supplier-)?returns\/[^/]+\/slip$/.test(location.pathname)
     const isStatementPrint = /^\/(customers|suppliers)\/[^/]+\/statement\/print$/.test(location.pathname)
+    const isCashSheetPrint = /^\/cash-sheets\/[^/]+\/print$/.test(location.pathname)
 
     if (
         hiddenRoutes.includes(location.pathname) ||
         isInvoicePage ||
         isReportPrint ||
         isReturnSlip ||
-        isStatementPrint
+        isStatementPrint ||
+        isCashSheetPrint
     ) {
         return null
     }
@@ -415,6 +418,11 @@ export default function App() {
                         <PrivateRoute>
                             <Sidebar />
                             <Layout><CashSheetDetail /></Layout>
+                        </PrivateRoute>
+                    } />
+                    <Route path="/cash-sheets/:id/print" element={
+                        <PrivateRoute>
+                            <CashSheetPrint />
                         </PrivateRoute>
                     } />
                     <Route path="/cash-sheet" element={<Navigate to="/cash-sheets/create" replace />} />
