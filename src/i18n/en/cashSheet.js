@@ -22,15 +22,11 @@ export default {
     saveAll: 'Save all ({count})',
     saving: 'Saving...',
     savedAll: '{count} payments saved, total {amount}',
-    savedSome: '{saved} of {total} saved; the rest are still in the list',
+    retry: 'Retry',
+    uncertain: "We couldn't confirm the sheet was saved. Press Retry; it won't be recorded twice.",
     problem: {
         customer: 'Pick a customer',
         amount: 'Enter an amount',
         method: 'Pick a method',
-    },
-    status: {
-        saving: 'Saving...',
-        saved: '✓ Saved',
-        failed: 'Not saved',
     },
 }

@@ -1,21 +1,12 @@
 // The daily cash sheet: payments are typed one at a time in an entry line, collected in a list,
-// and saved one by one through POST /payments/auto, each with its own Idempotency-Key.
+// and the whole sheet is saved in one POST /cash-sheets with one Idempotency-Key: every line or none.
 
-import { isEarlierPaymentSaved, isUncertainFailure, randomKey } from './paymentAttempt.js'
+import { isUncertainFailure, randomKey } from './paymentAttempt.js'
 import { roundTotal } from './money.js'
 
 export const PAYMENT_METHODS = ['cash', 'bank_transfer', 'instapay', 'vodafone_cash', 'orange_cash', 'check']
 
-// draft: in the list, not sent · failed: refused, nothing saved · uncertain: no clear reply, kept
-// locked so the retry sends the same body with the same key · saved / alreadySaved: done, locked.
-const EDITABLE = ['draft', 'failed']
-const SENDABLE = ['draft', 'failed', 'uncertain']
-const FINISHED = ['saved', 'alreadySaved']
-
 export const emptyEntry = (method = 'cash') => ({ customer: null, amount: '', method })
-
-export const canEdit = (row) => EDITABLE.includes(row.status)
-export const isFinished = (row) => FINISHED.includes(row.status)
 
 const amountOf = (row) => Number(row.amount)
 
@@ -26,18 +17,16 @@ export function entryProblem(entry) {
     return null
 }
 
+// A row's message is the server's reason for refusing that line.
 const fromEntry = (entry) => ({ customer: entry.customer, amount: entry.amount, method: entry.method })
 
 export const addRow = (rows, entry, newId = randomKey) =>
-    [...rows, { id: newId(), ...fromEntry(entry), status: 'draft', key: null, message: null }]
+    [...rows, { id: newId(), ...fromEntry(entry), message: null }]
 
-// Editing a refused row puts it back to draft; it gets a fresh key when it is sent again.
 export const updateRow = (rows, id, entry) =>
-    rows.map(row => (row.id === id && canEdit(row) ? { ...row, ...fromEntry(entry), status: 'draft', message: null } : row))
+    rows.map(row => (row.id === id ? { ...row, ...fromEntry(entry), message: null } : row))
 
-export const removeRow = (rows, id) => rows.filter(row => row.id !== id || !canEdit(row))
-
-export const rowsToSend = (rows) => rows.filter(row => SENDABLE.includes(row.status))
+export const removeRow = (rows, id) => rows.filter(row => row.id !== id)
 
 export const sheetTotal = (rows) => roundTotal(rows.reduce((sum, row) => sum + amountOf(row), 0))
 
@@ -48,31 +37,63 @@ export function methodTotals(rows) {
         .filter(({ total }) => total > 0)
 }
 
-export const withKey = (row, newKey = randomKey) => ({ ...row, key: row.key ?? newKey() })
+// editing: rows can change · saving: sent, waiting · uncertain: no clear reply, so the rows, the date
+// and the key stay locked and the retry sends the very same request.
+export const newSheet = (date) => ({ status: 'editing', key: null, date })
 
-export function paymentRequest(row) {
+export const isLocked = (sheet) => sheet.status !== 'editing'
+
+export const startSaving = (sheet, newKey = randomKey) => ({ ...sheet, status: 'saving', key: sheet.key ?? newKey() })
+
+// The date is always sent, even today's, so a retry after midnight keeps the sheet on its own day.
+export function sheetRequest(rows, sheet) {
     return {
-        url: '/payments/auto',
-        body: { customer_id: row.customer.id, amount: roundTotal(amountOf(row)), method: row.method },
-        key: row.key,
+        url: '/cash-sheets',
+        body: {
+            sheet_date: sheet.date,
+            lines: rows.map(row => ({ customer_id: row.customer.id, amount: roundTotal(amountOf(row)), method: row.method })),
+        },
+        key: sheet.key,
     }
 }
 
-export function afterSaved(row) {
-    return { ...row, status: 'saved', key: null, message: null }
+const LINE_ERROR = /^lines\.(\d+)\./
+
+export function afterSheetError(rows, sheet, err) {
+    const data = err?.response?.data ?? {}
+
+    if (isUncertainFailure(err) || err.response.status === 409) {
+        return { rows, sheet: { ...sheet, status: 'uncertain' }, dateError: null, message: err?.response ? data.message ?? null : null }
+    }
+
+    const unlocked = { ...sheet, status: 'editing', key: null }
+    if (err.response.status !== 422) {
+        return { rows, sheet: unlocked, dateError: null, message: data.message ?? null }
+    }
+
+    const lineMessages = {}
+    let dateError = null
+    let message = null
+    for (const [field, messages] of Object.entries(data.errors ?? {})) {
+        const line = field.match(LINE_ERROR)
+        if (line) lineMessages[line[1]] ??= messages[0]
+        else if (field === 'sheet_date') dateError = messages[0]
+        else message ??= messages[0]
+    }
+
+    return {
+        rows: rows.map((row, index) => ({ ...row, message: lineMessages[index] ?? null })),
+        sheet: unlocked,
+        dateError,
+        message,
+    }
 }
 
-export function afterError(row, err) {
-    if (isEarlierPaymentSaved(err)) return { ...row, status: 'alreadySaved', key: null, message: null }
-    if (isUncertainFailure(err)) return { ...row, status: 'uncertain', message: null }
-    return { ...row, status: 'failed', key: null, message: err?.response?.data?.message ?? null }
-}
+// Only a sheet that may already be saved keeps its date and key; any other draft starts again at today.
+export function readSheetDraft(draft, today) {
+    const rows = Array.isArray(draft?.rows) ? draft.rows : []
+    const sheet = draft?.sheet
+    const unsettled = ['saving', 'uncertain'].includes(sheet?.status) && sheet.key
 
-export function saveSummary(rows) {
-    const sent = rows.filter(row => row.status !== 'draft')
-    const finished = sent.filter(isFinished)
-    return { saved: finished.length, total: sent.length, amount: sheetTotal(finished) }
+    return { rows, sheet: unsettled ? { status: 'uncertain', key: sheet.key, date: sheet.date } : newSheet(today) }
 }
-
-// After saving, the sheet keeps only what is not finished, so an unsaved or uncertain payment is never lost.
-export const clearFinished = (rows) => rows.filter(row => !isFinished(row))

@@ -7,11 +7,15 @@ import CustomerSearchInput from '../components/CustomerSearchInput'
 import CashSheetEntry from '../components/CashSheetEntry'
 import CashSheetTotals from '../components/CashSheetTotals'
 import CashSheetRow from '../components/CashSheetRow'
+import CashSheetSaveBar from '../components/CashSheetSaveBar'
+import PaymentDateField from '../components/PaymentDateField'
+import { usePastDateConfirm } from '../hooks/usePastDateConfirm'
 import { readDraft } from '../lib/draft'
 import { formatCurrency } from '../lib/format'
+import { todayDate } from '../lib/paymentDate'
 import {
-    addRow, afterError, afterSaved, clearFinished, emptyEntry,
-    paymentRequest, removeRow, rowsToSend, saveSummary, updateRow, withKey,
+    addRow, afterSheetError, emptyEntry, isLocked, newSheet, readSheetDraft,
+    removeRow, sheetRequest, sheetTotal, startSaving, updateRow,
 } from '../lib/cashSheet'
 
 // The supplier tab joins once supplier payments take an Idempotency-Key (plan slices 2 + 3).
@@ -53,23 +57,23 @@ function SheetTab({ tab }) {
     const { t } = useTranslation()
     const { showToast } = useToast()
     const queryClient = useQueryClient()
-    const storageKey = `cashSheetDraft:${tab.id}`
+    const storageKey = `cashSheet:${tab.id}`
 
-    const [rows, setRows] = useState(() => {
-        const saved = readDraft(storageKey).rows
-        return Array.isArray(saved)
-            ? saved.map(row => (row.status === 'saving' ? { ...row, status: 'uncertain' } : row))
-            : []
-    })
-    const [entry, setEntry] = useState(() => emptyEntry(rows.at(-1)?.method))
+    const [draft] = useState(() => readSheetDraft(readDraft(storageKey), todayDate()))
+    const [rows, setRows] = useState(draft.rows)
+    const [sheet, setSheet] = useState(draft.sheet)
+    const [dateError, setDateError] = useState(null)
+    const [message, setMessage] = useState(null)
+    const [entry, setEntry] = useState(() => emptyEntry(draft.rows.at(-1)?.method))
     const [editingId, setEditingId] = useState(null)
     const [latestId, setLatestId] = useState(null)
     const [entryKey, setEntryKey] = useState(0)
-    const [saving, setSaving] = useState(false)
+    const [guardPastDate, pastDateModal] = usePastDateConfirm()
+    const locked = isLocked(sheet)
 
     useEffect(() => {
-        sessionStorage.setItem(storageKey, JSON.stringify({ rows }))
-    }, [rows, storageKey])
+        sessionStorage.setItem(storageKey, JSON.stringify({ rows, sheet }))
+    }, [rows, sheet, storageKey])
 
     const resetEntry = () => {
         setEntry(emptyEntry(entry.method))
@@ -99,54 +103,57 @@ function SheetTab({ tab }) {
         if (row.id === editingId) resetEntry()
     }
 
-    const handleSave = async () => {
-        const toSend = rowsToSend(rows)
-        if (toSend.length === 0) return
+    const send = async () => {
+        const sending = startSaving(sheet)
+        setSheet(sending)
+        setDateError(null)
+        setMessage(null)
 
-        setSaving(true)
-        let latest = rows
-        const replace = (next) => {
-            latest = latest.map(row => (row.id === next.id ? next : row))
-            setRows(latest)
+        const request = sheetRequest(rows, sending)
+        try {
+            await api.post(request.url, request.body, { headers: { 'Idempotency-Key': request.key } })
+            showToast(t('cashSheet.savedAll', { count: rows.length, amount: formatCurrency(sheetTotal(rows)) }), 'success')
+            setRows([])
+            setSheet(newSheet(todayDate()))
+            setLatestId(null)
+            queryClient.invalidateQueries()
+        } catch (err) {
+            const after = afterSheetError(rows, sending, err)
+            setRows(after.rows)
+            setSheet(after.sheet)
+            setDateError(after.dateError)
+            setMessage(after.message)
         }
-
-        for (const original of toSend) {
-            const row = withKey(original)
-            replace({ ...row, status: 'saving' })
-            const request = paymentRequest(row)
-            try {
-                await api.post(request.url, request.body, { headers: { 'Idempotency-Key': request.key } })
-                replace(afterSaved(row))
-            } catch (err) {
-                replace(afterError(row, err))
-            }
-        }
-
-        setSaving(false)
-        queryClient.invalidateQueries()
-        const { saved, total, amount } = saveSummary(latest)
-        setRows(clearFinished(latest))
-        setLatestId(null)
-        showToast(
-            saved === total
-                ? t('cashSheet.savedAll', { count: saved, amount: formatCurrency(amount) })
-                : t('cashSheet.savedSome', { saved, total }),
-            saved === total ? 'success' : 'error',
-        )
     }
 
-    const pending = rowsToSend(rows).length
+    // A retry repeats the exact request, so the date question was already answered.
+    const handleSave = () => {
+        if (rows.length === 0) return
+        if (sheet.status === 'uncertain') send()
+        else guardPastDate(sheet.date, send)
+    }
+
+    const changeDate = (date) => {
+        setSheet(current => ({ ...current, date }))
+        setDateError(null)
+    }
+
     const newestFirst = rows.map((row, index) => ({ row, number: index + 1 })).reverse()
 
     return (
         <>
             <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+                <div className="max-w-xs mb-4">
+                    <PaymentDateField value={sheet.date} onChange={changeDate} disabled={locked} />
+                    {dateError && <p className="text-red-400 text-xs mt-1">{dateError}</p>}
+                </div>
+
                 <CashSheetEntry
                     picker={tab.picker}
                     placeholder={t(`cashSheet.party.${tab.id}`)}
                     entry={entry}
                     editing={editingId !== null}
-                    disabled={saving}
+                    disabled={locked}
                     resetKey={entryKey}
                     onChange={fields => setEntry(current => ({ ...current, ...fields }))}
                     onSubmit={submitEntry}
@@ -163,7 +170,7 @@ function SheetTab({ tab }) {
                             key={row.id}
                             row={row}
                             number={number}
-                            locked={saving}
+                            locked={locked}
                             editing={row.id === editingId}
                             latest={row.id === latestId}
                             onEdit={() => startEdit(row)}
@@ -173,16 +180,14 @@ function SheetTab({ tab }) {
                 )}
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3 mt-4">
-                <button
-                    type="button"
-                    onClick={handleSave}
-                    disabled={saving || pending === 0 || editingId !== null}
-                    className="px-6 py-2.5 bg-green-600 hover:bg-green-700 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50"
-                >
-                    {saving ? t('cashSheet.saving') : t('cashSheet.saveAll', { count: pending })}
-                </button>
-            </div>
+            <CashSheetSaveBar
+                sheet={sheet}
+                count={rows.length}
+                message={message}
+                disabled={sheet.status === 'saving' || rows.length === 0 || editingId !== null}
+                onSave={handleSave}
+            />
+            {pastDateModal}
         </>
     )
 }

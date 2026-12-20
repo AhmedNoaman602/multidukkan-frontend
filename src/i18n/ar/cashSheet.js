@@ -22,15 +22,11 @@ export default {
     saveAll: 'حفظ الكل ({count})',
     saving: 'جاري الحفظ...',
     savedAll: 'تم حفظ {count} دفعة بإجمالي {amount}',
-    savedSome: 'تم حفظ {saved} من {total}، والباقي لسه في القائمة',
+    retry: 'إعادة المحاولة',
+    uncertain: 'لم نتأكد من حفظ الكشف. اضغط «إعادة المحاولة»، ولن يُسجَّل مرتين.',
     problem: {
         customer: 'اختر العميل',
         amount: 'اكتب المبلغ',
         method: 'اختر طريقة الدفع',
-    },
-    status: {
-        saving: 'جاري الحفظ...',
-        saved: '✓ تم الحفظ',
-        failed: 'لم تُحفظ',
     },
 }
