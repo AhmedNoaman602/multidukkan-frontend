@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import api from './api/axios'
+import { saveUser } from './hooks/useUser'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Products from './pages/Products'
@@ -117,7 +118,7 @@ function AuthGate({ children }) {
         api.get('/me')
             .then(res => {
                 const u = res.data
-                localStorage.setItem('user', JSON.stringify(u))
+                saveUser(u)
 
                 const onAuthPage = ['/login', '/register', '/onboarding'].includes(location.pathname)
 
