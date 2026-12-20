@@ -132,7 +132,7 @@ export default function Sidebar() {
             { to: '/returns', label: t('navigation.returns'), icon: Undo2 },
         ] },
         { title: t('navigation.groups.finance'), items: [
-            { to: '/cash-sheet', label: t('navigation.cashSheet'), icon: HandCoins },
+            { to: '/cash-sheets', label: t('navigation.cashSheet'), icon: HandCoins },
             ...(canSeeExpenses ? [{ to: '/expenses', label: t('navigation.expenses'), icon: Wallet }] : []),
             ...(canSeeCostData ? [{ to: '/purchase-orders', label: t('navigation.purchaseOrders'), icon: ShoppingBag }] : []),
             ...(canSeeReports ? [{ to: '/reports', label: t('navigation.reports'), icon: BarChart3 }] : []),

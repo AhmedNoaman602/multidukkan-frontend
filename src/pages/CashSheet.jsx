@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from 'react-router-dom'
 import api from '../api/axios'
+import BackButton from '../components/BackButton'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
 import CustomerSearchInput from '../components/CustomerSearchInput'
@@ -14,7 +16,7 @@ import { readDraft } from '../lib/draft'
 import { formatCurrency } from '../lib/format'
 import { todayDate } from '../lib/paymentDate'
 import {
-    addRow, afterSheetError, emptyEntry, isLocked, newSheet, readSheetDraft,
+    addRow, afterSheetError, draftKey, emptyEntry, isLocked, newSheet, readSheetDraft,
     removeRow, sheetRequest, sheetTotal, startSaving, updateRow,
 } from '../lib/cashSheet'
 
@@ -28,6 +30,9 @@ export default function CashSheet() {
 
     return (
         <div className="pb-24">
+            <div className="mb-4">
+                <BackButton label={t('cashSheet.saved.back')} to="/cash-sheets" />
+            </div>
             <h2 className="text-2xl font-bold text-white mb-2">{t('cashSheet.title')}</h2>
             <p className="text-gray-400 text-sm mb-6">{t('cashSheet.hint')}</p>
 
@@ -57,7 +62,8 @@ function SheetTab({ tab }) {
     const { t } = useTranslation()
     const { showToast } = useToast()
     const queryClient = useQueryClient()
-    const storageKey = `cashSheet:${tab.id}`
+    const navigate = useNavigate()
+    const storageKey = draftKey(tab.id)
 
     const [draft] = useState(() => readSheetDraft(readDraft(storageKey), todayDate()))
     const [rows, setRows] = useState(draft.rows)
@@ -111,12 +117,13 @@ function SheetTab({ tab }) {
 
         const request = sheetRequest(rows, sending)
         try {
-            await api.post(request.url, request.body, { headers: { 'Idempotency-Key': request.key } })
+            const res = await api.post(request.url, request.body, { headers: { 'Idempotency-Key': request.key } })
             showToast(t('cashSheet.savedAll', { count: rows.length, amount: formatCurrency(sheetTotal(rows)) }), 'success')
             setRows([])
             setSheet(newSheet(todayDate()))
             setLatestId(null)
             queryClient.invalidateQueries()
+            navigate(`/cash-sheets/${res.data.data.id}`)
         } catch (err) {
             const after = afterSheetError(rows, sending, err)
             setRows(after.rows)

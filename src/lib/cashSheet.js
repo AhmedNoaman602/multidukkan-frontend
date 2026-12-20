@@ -8,6 +8,9 @@ export const PAYMENT_METHODS = ['cash', 'bank_transfer', 'instapay', 'vodafone_c
 
 export const emptyEntry = (method = 'cash') => ({ customer: null, amount: '', method })
 
+// Where a tab's unsaved sheet waits in sessionStorage; the saved-sheets list reads it too.
+export const draftKey = (tabId) => `cashSheet:${tabId}`
+
 const amountOf = (row) => Number(row.amount)
 
 export function entryProblem(entry) {
