@@ -104,6 +104,16 @@ export default {
     paymentUncertain: 'Not sure it saved. Press again — it won\'t be paid twice.',
     paymentAlreadySaved: 'This payment was already saved. Check the account.',
 
+    // The day a payment is recorded on: today by default, a past day for owners and managers (components/PaymentDateField.jsx)
+    paymentDate: {
+        label: 'Payment date',
+        recordedOn: 'Will be recorded on {date}',
+        confirmTitle: 'Are you sure?',
+        confirmBody: 'The chosen date is {date}, {days} days before today.',
+        confirm: 'Yes, record on this date',
+        back: 'Change the date',
+    },
+
     // A new order or purchase opened with an unsaved draft (components/DraftBar.jsx)
     draftBar: {
         items: 'Items: {count}',

@@ -16,6 +16,9 @@ import { useTranslation } from '../i18n/useTranslation'
 import { formatCurrency, formatDate, formatIdentifier, formatNumber } from '../lib/format'
 import NumberInput from '../components/NumberInput'
 import { createPaymentAttempt, isEarlierPaymentSaved, isUncertainFailure } from '../lib/paymentAttempt'
+import PaymentDateField from '../components/PaymentDateField'
+import { usePastDateConfirm } from '../hooks/usePastDateConfirm'
+import { paidOnFor, todayDate } from '../lib/paymentDate'
 
 const PAY_METHODS = ['cash', 'bank_transfer', 'check']
 
@@ -26,6 +29,8 @@ export default function Orders() {
     const [payForm, setPayForm] = useState({ amount: '', method: 'cash' })
     const [paying, setPaying] = useState(false)
     const [paymentAttempt] = useState(() => createPaymentAttempt())
+    const [payDate, setPayDate] = useState(todayDate)
+    const [guardPastDate, pastDateModal] = usePastDateConfirm()
     const [page, setPage] = useState(1)
     const [monthFilter, setMonthFilter] = useState('')
     const [dateFrom, setDateFrom] = useState('')
@@ -91,8 +96,13 @@ const fetchQuickSaleData = async () => {
     const years = data?.years || []
     const stats = data?.stats || null
 
-    const handlePay = async (e) => {
+    const handlePay = (e) => {
         e.preventDefault()
+        guardPastDate(payDate, sendPayment)
+    }
+
+    const sendPayment = async () => {
+        const paidOn = paidOnFor(payDate)
         setPaying(true)
         try {
             await api.post('/payments', {
@@ -100,6 +110,7 @@ const fetchQuickSaleData = async () => {
                 customer_id: payTarget.customer_id,
                 amount:      parseFloat(payForm.amount),
                 method:      payForm.method,
+                ...(paidOn ? { paid_on: paidOn } : {}),
             }, {
                 headers: { 'Idempotency-Key': paymentAttempt.key() },
             })
@@ -379,6 +390,7 @@ const fetchQuickSaleData = async () => {
                                                     e.stopPropagation()
                                                     setPayTarget(order)
                                                     setPayForm({ amount: order.amount_remaining, method: 'cash' })
+                                                    setPayDate(todayDate())
                                                 }}
                                                 className="px-3 py-1 bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-medium rounded-lg hover:bg-purple-500/20 transition-colors"
                                             >
@@ -472,6 +484,7 @@ const fetchQuickSaleData = async () => {
                                 ))}
                             </select>
                         </div>
+                        <PaymentDateField value={payDate} onChange={setPayDate} disabled={paying} />
                         <div className="flex justify-end gap-2 pt-2">
                             <button
                                 type="button"
@@ -491,6 +504,7 @@ const fetchQuickSaleData = async () => {
                     </form>
                 )}
             </Modal>
+            {pastDateModal}
             <RefundModal
                 open={!!refundTarget}
                 onClose={() => setRefundTarget(null)}

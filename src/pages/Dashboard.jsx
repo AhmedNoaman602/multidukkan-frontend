@@ -293,7 +293,7 @@ export default function Dashboard() {
                         {t('dashboard.actions.addCustomer')}
                     </button>
                     <button
-                        onClick={() => navigate('/cash-sheet')}
+                        onClick={() => navigate('/cash-sheets/create')}
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-gray-900 hover:bg-gray-800 border border-gray-700 text-gray-300 hover:text-white text-sm font-medium rounded-lg transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
                     >
                         <HandCoins size={15} strokeWidth={2} />

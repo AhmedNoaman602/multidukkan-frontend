@@ -1,16 +1,17 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-    addRow, afterError, afterSaved, canEdit, clearFinished, emptyEntry, entryProblem, methodTotals,
-    paymentRequest, removeRow, rowsToSend, saveSummary, sheetTotal, updateRow, withKey,
+    addRow, afterSheetError, emptyEntry, entryProblem, isLocked, methodTotals, newSheet,
+    readSheetDraft, removeRow, sheetRequest, sheetTotal, startSaving, updateRow,
 } from './cashSheet.js'
 
 let n = 0
 const id = () => `id-${++n}`
 const hassan = { id: 7, name: 'حسن' }
+const mona = { id: 9, name: 'منى' }
 const entry = (fields = {}) => ({ ...emptyEntry(), customer: hassan, amount: '100', ...fields })
 const row = (fields = {}) => ({ ...addRow([], entry(), id)[0], ...fields })
-const err = (status, message) => (status === null ? { message: 'Network Error' } : { response: { status, data: { message } } })
+const err = (status, data = {}) => (status === null ? { message: 'Network Error' } : { response: { status, data } })
 
 test('an entry needs a customer, an amount above zero and a known method', () => {
     assert.equal(entryProblem(emptyEntry()), 'customer')
@@ -20,41 +21,32 @@ test('an entry needs a customer, an amount above zero and a known method', () =>
     assert.equal(entryProblem(entry({ method: 'vodafone_cash' })), null)
 })
 
-test('an added entry becomes a draft row at the end of the sheet', () => {
+test('an added entry becomes a row at the end of the sheet', () => {
     const rows = addRow([row()], entry({ amount: '250', method: 'instapay' }), id)
     assert.equal(rows.length, 2)
     assert.deepEqual(
-        { amount: rows[1].amount, method: rows[1].method, status: rows[1].status, key: rows[1].key },
-        { amount: '250', method: 'instapay', status: 'draft', key: null },
+        { amount: rows[1].amount, method: rows[1].method, message: rows[1].message },
+        { amount: '250', method: 'instapay', message: null },
     )
 })
 
-test('editing changes a draft or refused row, and a refused row goes back to draft', () => {
-    const draft = row()
-    const failed = row({ status: 'failed', message: 'x' })
-    const saved = row({ status: 'saved' })
-    const after = updateRow([draft, failed, saved], failed.id, entry({ amount: '300' }))
+test('editing a row changes it and clears the server message it had', () => {
+    const refused = row({ message: 'المبلغ أكبر من المسموح' })
+    const after = updateRow([row(), refused], refused.id, entry({ amount: '300' }))
     assert.equal(after[1].amount, '300')
-    assert.equal(after[1].status, 'draft')
     assert.equal(after[1].message, null)
-
-    assert.equal(updateRow([draft], draft.id, entry({ amount: '5' }))[0].amount, '5')
-    assert.deepEqual(updateRow([saved], saved.id, entry({ amount: '5' })), [saved])
 })
 
-test('only rows that are not sent yet can be removed', () => {
-    const saved = row({ status: 'saved' })
-    const uncertain = row({ status: 'uncertain', key: 'k' })
-    const draft = row()
-    assert.deepEqual(removeRow([saved, uncertain, draft], saved.id), [saved, uncertain, draft])
-    assert.deepEqual(removeRow([saved, uncertain, draft], uncertain.id), [saved, uncertain, draft])
-    assert.deepEqual(removeRow([saved, uncertain, draft], draft.id), [saved, uncertain])
+test('a row can be removed', () => {
+    const first = row()
+    const second = row()
+    assert.deepEqual(removeRow([first, second], first.id), [second])
 })
 
 test('the totals add every row, and per method in a fixed order', () => {
     const rows = [
         row({ amount: '500', method: 'instapay' }),
-        row({ amount: '250.5', method: 'cash', status: 'saved' }),
+        row({ amount: '250.5', method: 'cash' }),
         row({ amount: '100', method: 'cash' }),
     ]
     assert.equal(sheetTotal(rows), 850.5)
@@ -65,77 +57,92 @@ test('the totals add every row, and per method in a fixed order', () => {
     assert.deepEqual(methodTotals([]), [])
 })
 
-test('save sends the rows that are not done yet, in the order they were typed', () => {
-    const rows = [
-        row({ amount: '100' }),
-        row({ amount: '200', status: 'saved' }),
-        row({ amount: '300', status: 'failed' }),
-        row({ amount: '400', status: 'uncertain', key: 'k-4' }),
-        row({ amount: '500', status: 'alreadySaved' }),
-    ]
-    assert.deepEqual(rowsToSend(rows).map(r => r.amount), ['100', '300', '400'])
-})
-
-test('a row becomes one auto payment with its own key, rounded to piasters', () => {
-    const sent = withKey(row({ amount: '120.555', method: 'instapay' }), () => 'k-1')
-    assert.deepEqual(paymentRequest(sent), {
-        url: '/payments/auto',
-        body: { customer_id: 7, amount: 120.56, method: 'instapay' },
+test('the whole sheet is one request: the date always, the lines in typed order, rounded to piasters', () => {
+    const rows = [row({ amount: '120.555', method: 'instapay' }), row({ customer: mona, amount: '50' })]
+    const sheet = { status: 'saving', key: 'k-1', date: '2026-12-20' }
+    assert.deepEqual(sheetRequest(rows, sheet), {
+        url: '/cash-sheets',
+        body: {
+            sheet_date: '2026-12-20',
+            lines: [
+                { customer_id: 7, amount: 120.56, method: 'instapay' },
+                { customer_id: 9, amount: 50, method: 'cash' },
+            ],
+        },
         key: 'k-1',
     })
 })
 
-test('a row keeps its key until a reply settles it', () => {
-    const first = withKey(row(), () => 'k-1')
-    assert.equal(withKey(first, () => 'k-2').key, 'k-1')
+test('saving locks the sheet and keeps the key it already had', () => {
+    const first = startSaving(newSheet('2026-12-20'), () => 'k-1')
+    assert.deepEqual(first, { status: 'saving', key: 'k-1', date: '2026-12-20' })
+    assert.equal(isLocked(first), true)
+    assert.equal(startSaving({ ...first, status: 'uncertain' }, () => 'k-2').key, 'k-1')
+    assert.equal(isLocked(newSheet('2026-12-20')), false)
 })
 
-test('a saved row locks and drops its key', () => {
-    const saved = afterSaved(withKey(row(), () => 'k-1'))
-    assert.equal(saved.status, 'saved')
-    assert.equal(saved.key, null)
-    assert.equal(canEdit(saved), false)
-})
-
-test('no clear reply keeps the key and locks the row, so the retry cannot pay twice', () => {
-    const sent = withKey(row(), () => 'k-1')
+test('no clear reply keeps the key, the date and every row, so the retry cannot pay twice', () => {
+    const rows = [row()]
+    const sheet = { status: 'saving', key: 'k-1', date: '2026-12-18' }
     for (const failure of [err(null), err(500), err(503)]) {
-        const after = afterError(sent, failure)
-        assert.equal(after.status, 'uncertain')
-        assert.equal(after.key, 'k-1')
-        assert.equal(canEdit(after), false)
+        const after = afterSheetError(rows, sheet, failure)
+        assert.deepEqual(after.sheet, { status: 'uncertain', key: 'k-1', date: '2026-12-18' })
+        assert.equal(after.rows, rows)
+        assert.equal(after.message, null)
     }
 })
 
-test('a refusal unlocks the row with the server message and a fresh key next time', () => {
-    const after = afterError(withKey(row(), () => 'k-1'), err(422, 'المبلغ أكبر من المسموح'))
-    assert.equal(after.status, 'failed')
-    assert.equal(after.key, null)
-    assert.equal(after.message, 'المبلغ أكبر من المسموح')
-    assert.equal(canEdit(after), true)
+test('a 409 stays uncertain with the server message: the key is never swapped', () => {
+    const after = afterSheetError([row()], { status: 'saving', key: 'k-1', date: '2026-12-18' }, err(409, { message: 'x' }))
+    assert.equal(after.sheet.status, 'uncertain')
+    assert.equal(after.sheet.key, 'k-1')
+    assert.equal(after.message, 'x')
 })
 
-test('409 means the earlier attempt was saved: the row locks as already saved', () => {
-    const after = afterError(withKey(row(), () => 'k-1'), err(409, 'x'))
-    assert.equal(after.status, 'alreadySaved')
-    assert.equal(canEdit(after), false)
+test('a 422 unlocks the sheet, drops the key and puts each line error on its row', () => {
+    const rows = [row({ message: 'old' }), row(), row()]
+    const after = afterSheetError(rows, { status: 'saving', key: 'k-1', date: '2026-12-18' }, err(422, {
+        message: 'x',
+        errors: { 'lines.2.amount': ['لا يمكن أن يدفع الزبون النقدي أكثر من المطلوب'] },
+    }))
+    assert.deepEqual(after.sheet, { status: 'editing', key: null, date: '2026-12-18' })
+    assert.deepEqual(after.rows.map(r => r.message), [null, null, 'لا يمكن أن يدفع الزبون النقدي أكثر من المطلوب'])
+    assert.equal(after.dateError, null)
+    assert.equal(after.message, null)
 })
 
-test('the summary counts rows that were sent, how many are saved, and the saved amount', () => {
-    const rows = [
-        row({ amount: '100', status: 'saved' }),
-        row({ amount: '50.5', status: 'alreadySaved' }),
-        row({ amount: '999', status: 'failed' }),
-        row({ amount: '999', status: 'uncertain' }),
-        row({ amount: '999' }),
-    ]
-    assert.deepEqual(saveSummary(rows), { saved: 2, total: 4, amount: 150.5 })
+test('a 422 on the date goes under the date box, any other one is shown as a message', () => {
+    const sheet = { status: 'saving', key: 'k-1', date: '2026-09-01' }
+    const dated = afterSheetError([row()], sheet, err(422, { message: 'x', errors: { sheet_date: ['قبل بداية المحل'] } }))
+    assert.equal(dated.dateError, 'قبل بداية المحل')
+    assert.equal(dated.message, null)
+
+    const tooMany = afterSheetError([row()], sheet, err(422, { message: 'x', errors: { lines: ['الحد الأقصى 200'] } }))
+    assert.equal(tooMany.message, 'الحد الأقصى 200')
 })
 
-test('after saving, finished rows leave the sheet but anything not saved stays', () => {
-    const saved = row({ status: 'saved' })
-    const already = row({ status: 'alreadySaved' })
-    const uncertain = row({ status: 'uncertain', key: 'k-2' })
-    const failed = row({ status: 'failed' })
-    assert.deepEqual(clearFinished([saved, already, uncertain, failed]), [uncertain, failed])
+test('any other refusal saved nothing: the sheet unlocks with the server message', () => {
+    const after = afterSheetError([row()], { status: 'saving', key: 'k-1', date: '2026-12-18' }, err(403, { message: 'غير مسموح' }))
+    assert.deepEqual(after.sheet, { status: 'editing', key: null, date: '2026-12-18' })
+    assert.equal(after.message, 'غير مسموح')
+})
+
+test('a reloaded draft keeps its rows; a sheet caught mid-save comes back uncertain with its key and date', () => {
+    const rows = [row()]
+    assert.deepEqual(
+        readSheetDraft({ rows, sheet: { status: 'saving', key: 'k-1', date: '2026-12-18' } }, '2026-12-20'),
+        { rows, sheet: { status: 'uncertain', key: 'k-1', date: '2026-12-18' } },
+    )
+    assert.deepEqual(
+        readSheetDraft({ rows, sheet: { status: 'uncertain', key: 'k-1', date: '2026-12-18' } }, '2026-12-20').sheet,
+        { status: 'uncertain', key: 'k-1', date: '2026-12-18' },
+    )
+})
+
+test('otherwise the date starts again at today', () => {
+    assert.deepEqual(
+        readSheetDraft({ rows: [], sheet: { status: 'editing', key: null, date: '2026-12-18' } }, '2026-12-20').sheet,
+        newSheet('2026-12-20'),
+    )
+    assert.deepEqual(readSheetDraft({}, '2026-12-20'), { rows: [], sheet: newSheet('2026-12-20') })
 })

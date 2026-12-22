@@ -12,6 +12,9 @@ import { useTranslation } from '../i18n/useTranslation'
 import { formatCurrency, formatDate, formatIdentifier, formatNumber } from '../lib/format'
 import NumberInput from '../components/NumberInput'
 import { createPaymentAttempt, isEarlierPaymentSaved, isUncertainFailure } from '../lib/paymentAttempt'
+import PaymentDateField from '../components/PaymentDateField'
+import { usePastDateConfirm } from '../hooks/usePastDateConfirm'
+import { paidOnFor, todayDate } from '../lib/paymentDate'
 
 const typeStyles = {
         ORDER_CHARGE:    'bg-red-500/20 text-red-400',
@@ -39,6 +42,8 @@ export default function CustomerBalance() {
     const [paymentModal, setPaymentModal] = useState(false)
     const [autoForm, setAutoForm] = useState({ amount: '', method: 'cash', order_id: '', payment_reference: '' })
     const [paymentAttempt] = useState(() => createPaymentAttempt())
+    const [payDate, setPayDate] = useState(todayDate)
+    const [guardPastDate, pastDateModal] = usePastDateConfirm()
     const [refundModal, setRefundModal] = useState(false)
     const user = JSON.parse(localStorage.getItem('user') || '{}')
     const canRefund = canGiveRefund(user)
@@ -56,9 +61,15 @@ export default function CustomerBalance() {
 
     const invalidateSummary = () => queryClient.invalidateQueries({ queryKey: ['customers', id, 'summary'] })
 
-    const handleAutoPayment = async (e) => {
+    const handleAutoPayment = (e) => {
         e.preventDefault()
+        guardPastDate(payDate, sendPayment)
+    }
+
+    const sendPayment = async () => {
         setSaving(true)
+        const paidOn = paidOnFor(payDate)
+        const dated = paidOn ? { paid_on: paidOn } : {}
         const request = autoForm.order_id
             ? { url: '/payments', body: {
                 order_id:    parseInt(autoForm.order_id),
@@ -66,12 +77,14 @@ export default function CustomerBalance() {
                 amount:      parseFloat(autoForm.amount),
                 method:      autoForm.method,
                 payment_reference: autoForm.payment_reference || null,
+                ...dated,
             } }
             : { url: '/payments/auto', body: {
                 customer_id: parseInt(id),
                 amount:      parseFloat(autoForm.amount),
                 method:      autoForm.method,
                 payment_reference: autoForm.payment_reference || null,
+                ...dated,
             } }
         try {
             await api.post(request.url, request.body, {
@@ -165,7 +178,7 @@ export default function CustomerBalance() {
                                 {t('customers.balance.refundMoney')}
                             </button>
                         )}
-                        <button onClick={() => setPaymentModal(true)}
+                        <button onClick={() => { setPayDate(todayDate()); setPaymentModal(true) }}
                             className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium rounded-lg transition-colors">
                             {t('customers.balance.receivePayment')}
                         </button>
@@ -395,6 +408,7 @@ export default function CustomerBalance() {
     </div>
 )}
                         </div>
+                        <PaymentDateField value={payDate} onChange={setPayDate} disabled={saving} />
                         <div className="flex justify-end gap-2 pt-2">
                             <button type="button" onClick={() => setPaymentModal(false)}
                                 className="px-4 py-2 text-sm text-gray-400 hover:text-white transition-colors">
@@ -408,6 +422,7 @@ export default function CustomerBalance() {
                     </form>
                 </div>
             </Modal>
+            {pastDateModal}
 
             <Modal open={!!editPayment} onClose={()=> setEditPayment(false)} title={t('customers.balance.editPayment')}>
                 <form onSubmit={handleEditPayment} className='space-y-4'>

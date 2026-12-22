@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 
 const PAGE_KEYS = {
     F2: '/orders/create',
-    F4: '/cash-sheet',
+    F4: '/cash-sheets/create',
 }
 
 export function useKeyboardShortcuts({onSearchOpen}) {

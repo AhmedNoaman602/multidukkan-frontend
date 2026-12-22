@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import api from './api/axios'
+import { saveUser } from './hooks/useUser'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Products from './pages/Products'
@@ -28,6 +29,9 @@ import AuditLog from './pages/AuditLog'
 import Suppliers from './pages/Suppliers'
 import Expenses from './pages/Expenses'
 import CashSheet from './pages/CashSheet'
+import CashSheets from './pages/CashSheets'
+import CashSheetDetail from './pages/CashSheetDetail'
+import CashSheetPrint from './pages/CashSheetPrint'
 import CreateSupplier from './pages/CreateSupplier'
 import SupplierBalance from './pages/SupplierBalance'
 import PurchaseOrders from './pages/PurchaseOrders'
@@ -85,13 +89,15 @@ function ChatWidgetGuard() {
     const isReportPrint = location.pathname === '/reports/print'
     const isReturnSlip = /^\/(supplier-)?returns\/[^/]+\/slip$/.test(location.pathname)
     const isStatementPrint = /^\/(customers|suppliers)\/[^/]+\/statement\/print$/.test(location.pathname)
+    const isCashSheetPrint = /^\/cash-sheets\/[^/]+\/print$/.test(location.pathname)
 
     if (
         hiddenRoutes.includes(location.pathname) ||
         isInvoicePage ||
         isReportPrint ||
         isReturnSlip ||
-        isStatementPrint
+        isStatementPrint ||
+        isCashSheetPrint
     ) {
         return null
     }
@@ -117,7 +123,7 @@ function AuthGate({ children }) {
         api.get('/me')
             .then(res => {
                 const u = res.data
-                localStorage.setItem('user', JSON.stringify(u))
+                saveUser(u)
 
                 const onAuthPage = ['/login', '/register', '/onboarding'].includes(location.pathname)
 
@@ -396,12 +402,30 @@ export default function App() {
                             <Layout><Expenses /></Layout>
                         </PrivateRoute>
                     } />
-                    <Route path="/cash-sheet" element={
+                    <Route path="/cash-sheets" element={
+                        <PrivateRoute>
+                            <Sidebar />
+                            <Layout><CashSheets /></Layout>
+                        </PrivateRoute>
+                    } />
+                    <Route path="/cash-sheets/create" element={
                         <PrivateRoute>
                             <Sidebar />
                             <Layout><CashSheet /></Layout>
                         </PrivateRoute>
                     } />
+                    <Route path="/cash-sheets/:id" element={
+                        <PrivateRoute>
+                            <Sidebar />
+                            <Layout><CashSheetDetail /></Layout>
+                        </PrivateRoute>
+                    } />
+                    <Route path="/cash-sheets/:id/print" element={
+                        <PrivateRoute>
+                            <CashSheetPrint />
+                        </PrivateRoute>
+                    } />
+                    <Route path="/cash-sheet" element={<Navigate to="/cash-sheets/create" replace />} />
                     <Route path="/returns" element={
                         <PrivateRoute>
                             <Sidebar />

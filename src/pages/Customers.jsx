@@ -75,7 +75,7 @@ export default function Customers() {
             placeholder={t('search.customer.placeholder')}
         />
         <button
-            onClick={() => navigate('/cash-sheet')}
+            onClick={() => navigate('/cash-sheets/create')}
             className="px-3 py-1.5 sm:px-4 sm:py-2 bg-gray-700 hover:bg-gray-600 text-white text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap"
         >
             {t('navigation.cashSheet')}

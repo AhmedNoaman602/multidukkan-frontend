@@ -104,6 +104,16 @@ export default {
     paymentUncertain: 'لم نتأكد من حفظ الدفعة. اضغط مرة أخرى، ولن تُسجَّل مرتين.',
     paymentAlreadySaved: 'هذه الدفعة سُجّلت بالفعل. راجع الحساب.',
 
+    // اليوم الذي تُسجَّل فيه الدفعة: اليوم افتراضيًا، ويوم سابق للمدير فقط (components/PaymentDateField.jsx)
+    paymentDate: {
+        label: 'تاريخ الدفعة',
+        recordedOn: 'ستُسجَّل بتاريخ {date}',
+        confirmTitle: 'هل أنت متأكد؟',
+        confirmBody: 'التاريخ المختار هو {date}، أي قبل {days} يومًا من اليوم.',
+        confirm: 'نعم، سجّل بهذا التاريخ',
+        back: 'تعديل التاريخ',
+    },
+
     // فاتورة جديدة أو أمر شراء جديد فتح ومعاه مسودة مش محفوظة (components/DraftBar.jsx)
     draftBar: {
         items: 'الأصناف: {count}',
