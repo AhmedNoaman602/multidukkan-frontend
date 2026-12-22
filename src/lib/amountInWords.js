@@ -1,5 +1,5 @@
 // The invoice total written out in words, as Egyptian invoices print it under the total:
-// "Only one thousand four hundred fifty Egyptian pounds." / "فقط ألف وأربعمائة وخمسون جنيهًا مصريًا لا غير".
+// "Only one thousand four hundred fifty Egyptian pounds." / "فقط ألف وأربعمائة وخمسون جنيهًا لا غير".
 // Money is counted in whole piasters first, so 0.1 + 0.2 never shows up as a stray piaster.
 
 const toPiasters = (amount) => Math.round(Number(amount || 0) * 100)
@@ -62,7 +62,7 @@ const AR_SCALES = [
     [1e6, { one: 'مليون', two: 'مليونان', few: 'ملايين', many: 'مليونًا', base: 'مليون' }],
     [1e3, { one: 'ألف', two: 'ألفان', few: 'آلاف', many: 'ألفًا', base: 'ألف' }],
 ]
-const POUNDS = { one: 'جنيه مصري واحد', two: 'جنيهان مصريان', few: 'جنيهات مصرية', many: 'جنيهًا مصريًا', base: 'جنيه مصري' }
+const POUNDS = { one: 'جنيه واحد', two: 'جنيهان', few: 'جنيهات', many: 'جنيهًا', base: 'جنيه' }
 const PIASTERS = { one: 'قرش واحد', two: 'قرشان', few: 'قروش', many: 'قرشًا', base: 'قرش' }
 
 function arBelowHundred(n) {

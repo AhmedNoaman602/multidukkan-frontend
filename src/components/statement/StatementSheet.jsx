@@ -2,6 +2,7 @@ import { useTranslation } from '../../i18n/useTranslation'
 import { formatCode, formatDate, formatIdentifier, formatNumber } from '../../lib/format'
 import { TOTAL_FORMAT, roundTotal } from '../../lib/money'
 import { balanceSide, sideLabel } from '../../lib/statement'
+import AmountInWords from '../invoice/AmountInWords'
 
 const SIDE_TONE = {
     debit: 'text-red-700',
@@ -133,6 +134,8 @@ export default function StatementSheet({ party, data, print = false, businessNam
                     <span>{s('due')}</span>
                     <span>{money(due.amount)}{due.side && ` ${t(`${party.ns}.statement.side.${sideLabel(party, due.side)}`)}`}</span>
                 </div>
+
+                {print && due.side && <AmountInWords amount={due.amount} />}
             </div>
         </div>
     )

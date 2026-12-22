@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router-dom'
 import api from '../api/axios'
 import LoadingSpinner from '../components/LoadingSpinner'
+import AmountInWords from '../components/invoice/AmountInWords'
 import InvoiceTotals from '../components/invoice/InvoiceTotals'
 import PrintedSheetTable from '../components/cash-sheets/PrintedSheetTable'
 import { useUser } from '../hooks/useUser'
@@ -93,6 +94,7 @@ export default function CashSheetPrint() {
                 <PrintedSheetTable lines={sheet.lines} />
 
                 <InvoiceTotals rows={totals} />
+                <AmountInWords amount={sheetTotal(sheet.lines)} />
 
                 <div className="border-t border-gray-200 mt-8 pt-4 text-center">
                     <p className="text-gray-400 text-xs">{user.business_name}</p>
