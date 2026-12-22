@@ -92,6 +92,7 @@ export default {
         Supplier: 'مورد',
         Store: 'متجر',
         Order: 'طلب',
+        Payment: 'دفعة',
         PurchaseOrder: 'أمر شراء',
         Expense: 'مصروف',
         StockTransfer: 'تحويل مخزون',
