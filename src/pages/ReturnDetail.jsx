@@ -6,7 +6,7 @@ import LoadingSpinner from '../components/LoadingSpinner'
 import BackButton from '../components/BackButton'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
-import { formatCode, formatCurrency, formatDate, formatIdentifier, formatNumber, formatPrice } from '../lib/format'
+import { formatCode, formatCurrency, formatDate, formatIdentifier, formatNumber, formatPriceNumber, formatTotalNumber } from '../lib/format'
 
 // One return: what came back, line by line, and how it was settled.
 export default function ReturnDetail() {
@@ -108,9 +108,9 @@ export default function ReturnDetail() {
                                         {item.unit_name && <span className="ms-1 text-xs text-gray-500">{item.unit_name}</span>}
                                     </td>
                                     <td className="py-3 pe-4 text-gray-300 text-sm whitespace-nowrap">
-                                        {formatPrice(Number(item.line_value) / item.quantity, lang)}
+                                        {formatPriceNumber(Number(item.line_value) / item.quantity, lang)}
                                     </td>
-                                    <td className="py-3 text-white text-sm font-medium whitespace-nowrap">{formatCurrency(item.line_value, lang)}</td>
+                                    <td className="py-3 text-white text-sm font-medium whitespace-nowrap">{formatTotalNumber(item.line_value, lang)}</td>
                                 </tr>
                             ))}
                         </tbody>
