@@ -60,6 +60,7 @@ export default {
     type: 'Type',
     payments: 'Payments',
     transactionHistory: 'Transaction History',
+    historyLoadFailed: 'Could not load the transaction history.',
     refunded: 'Refunded',
     net: 'Net',
     reference: 'Reference',

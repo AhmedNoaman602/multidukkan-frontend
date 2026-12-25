@@ -60,6 +60,7 @@ export default {
     type: 'النوع',
     payments: 'الدفعات',
     transactionHistory: 'سجل المعاملات',
+    historyLoadFailed: 'تعذّر تحميل سجل المعاملات.',
     refunded: 'المسترد',
     net: 'الصافي',
     reference: 'المرجع',

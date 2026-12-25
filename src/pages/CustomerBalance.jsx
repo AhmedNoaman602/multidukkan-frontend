@@ -7,6 +7,7 @@ import BackButton from '../components/BackButton'
 import Modal from '../components/Modal'
 import { useToast } from '../hooks/useToast'
 import RefundModal from '../components/RefundModal'
+import HistoryTable from '../components/balance/HistoryTable'
 import ReceiptsTable from '../components/receipts/ReceiptsTable'
 import { canGiveRefund, canViewStatement } from '../lib/permissions'
 import { useTranslation } from '../i18n/useTranslation'
@@ -16,16 +17,6 @@ import { createPaymentAttempt, isEarlierPaymentSaved, isUncertainFailure } from 
 import PaymentDateField from '../components/PaymentDateField'
 import { usePastDateConfirm } from '../hooks/usePastDateConfirm'
 import { paidOnFor, todayDate } from '../lib/paymentDate'
-
-const typeStyles = {
-        ORDER_CHARGE:    'bg-red-500/20 text-red-400',
-        PAYMENT:         'bg-green-500/20 text-green-400',
-        REVERSAL:        'bg-yellow-500/20 text-yellow-400',
-        CREDIT_APPLY:    'bg-blue-500/20 text-blue-400',
-        CREDIT_CONSUMED: 'bg-purple-500/20 text-purple-400',
-        REFUND:          'bg-orange-500/20 text-orange-400',
-        CREDIT_PAYOUT:   'bg-orange-500/20 text-orange-400',
-    }
 
 const PAYMENT_METHODS = ['cash', 'bank_transfer', 'instapay', 'vodafone_cash', 'orange_cash', 'check']
 export default function CustomerBalance() {
@@ -120,7 +111,7 @@ export default function CustomerBalance() {
 
 
     return (
-        <div className="max-w-4xl">
+        <div className="max-w-4xl pb-24">
             <div className="flex justify-between items-center mb-6">
                 <BackButton label={t('customers.balance.backToCustomers')} to="/customers" />
                 <h2 className="text-2xl font-bold text-white">{data.customer_name}</h2>
@@ -228,36 +219,7 @@ export default function CustomerBalance() {
 
             {/* Transaction History */}
             <h3 className="text-white font-semibold mb-3">{t('common.transactionHistory')}</h3>
-            <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-x-auto mb-6">
-                <table className="w-full">
-                    <thead className="bg-gray-800">
-                        <tr>
-                            {['common.type', 'common.amount', 'common.description', 'common.date'].map(key => (
-                                <th key={key} className="px-4 py-3 text-start text-xs font-medium text-gray-400 uppercase tracking-wider">{t(key)}</th>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-800">
-                        {data.history?.map((entry, i) => (
-                            <tr key={i} className="hover:bg-gray-800/50 transition-colors">
-                                <td className="px-4 py-3">
-                                    <span className={`px-2 py-1 rounded text-xs font-medium ${typeStyles[entry.type] || 'bg-gray-700 text-gray-300'}`}>
-                                        {t(`enums.auditType.${entry.type}`)}
-                                    </span>
-                                </td>
-                                <td className="px-4 py-3 text-white text-sm">{formatCurrency(entry.amount, lang)}</td>
-                                <td className="px-4 py-3 text-gray-400 text-sm">{entry.description || '—'}</td>
-                                <td className="px-4 py-3 text-gray-400 text-sm">
-                                    {formatDate(entry.created_at, lang)}
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-                {(!data.history || data.history.length === 0) && (
-                    <div className="text-center py-16 text-gray-500">{t('customers.balance.noTransactionsYet')}</div>
-                )}
-            </div>
+            <HistoryTable key={`history-${id}`} of="customers" id={id} />
 
             {/* Payment Modal */}
             <Modal open={paymentModal} onClose={() => setPaymentModal(false)} title={t('customers.balance.receivePayment')}>
