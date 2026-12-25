@@ -61,6 +61,8 @@ export default {
     payments: 'Payments',
     transactionHistory: 'Transaction History',
     historyLoadFailed: 'Could not load the transaction history.',
+    searchInvoiceOrAmount: 'Invoice or amount',
+    noResultsFor: 'No results for "{query}"',
     refunded: 'Refunded',
     net: 'Net',
     reference: 'Reference',

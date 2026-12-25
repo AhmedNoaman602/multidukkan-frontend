@@ -61,6 +61,8 @@ export default {
     payments: 'الدفعات',
     transactionHistory: 'سجل المعاملات',
     historyLoadFailed: 'تعذّر تحميل سجل المعاملات.',
+    searchInvoiceOrAmount: 'رقم الفاتورة أو المبلغ',
+    noResultsFor: 'لا توجد نتائج لـ "{query}"',
     refunded: 'المسترد',
     net: 'الصافي',
     reference: 'المرجع',

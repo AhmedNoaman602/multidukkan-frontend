@@ -8,6 +8,8 @@ import ProductSearchInput from '../components/ProductSearchInput'
 import Modal from '../components/Modal'
 import NewProductModal from '../components/NewProductModal'
 import HistoryTable from '../components/balance/HistoryTable'
+import OrdersTable from '../components/balance/OrdersTable'
+import SupplierPaymentsTable from '../components/balance/SupplierPaymentsTable'
 import ReverseSupplierPaymentModal from '../components/ReverseSupplierPaymentModal'
 import SupplierRefundModal from '../components/SupplierRefundModal'
 import ReverseSupplierRefundModal from '../components/ReverseSupplierRefundModal'
@@ -361,86 +363,10 @@ const updateCartItem = (productId, field, value) => {
 </div>
 
             {/* Purchase Orders */}
-            <h3 className="text-white font-semibold mb-4">{t('purchaseOrders.title')}</h3>
-            <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-x-auto mb-6">
-                <table className="w-full">
-                    <thead className="bg-gray-800">
-                        <tr>
-                            {['common.invoice', 'common.total', 'orders.list.paidAmount', 'common.remaining', 'common.status', 'common.date'].map(key => (
-                                <th key={key} className="px-4 py-3 text-start text-xs font-medium text-gray-400 uppercase tracking-wider">
-                                    {t(key)}
-                                </th>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-800">
-                        {purchaseOrders.map(order => {
-                            const paid = order.total - order.amount_remaining
-                            return (
-                                <tr
-                                    key={order.id}
-                                    onClick={() => navigate(`/purchase-orders/${order.id}`)}
-                                    className="hover:bg-gray-800/50 transition-colors cursor-pointer"
-                                >
-                                    <td className="px-4 py-3 text-gray-400 text-sm font-mono">
-                                        {formatIdentifier(order.invoice_number)}
-                                    </td>
-                                    <td className="px-4 py-3 text-white text-sm">{formatCurrency(order.total, lang)}</td>
-                                    <td className="px-4 py-3 text-green-400 text-sm">{formatCurrency(paid, lang)}</td>
-                                    <td className="px-4 py-3 text-red-400 text-sm">{formatCurrency(order.amount_remaining, lang)}</td>
-                                    <td className="px-4 py-3">
-                                        <span className={`px-2 py-1 rounded text-xs font-medium ${
-                                            order.status === 'paid'
-                                                ? 'bg-green-500/20 text-green-400'
-                                                : 'bg-red-500/20 text-red-400'
-                                        }`}>
-                                            {t(`enums.orderStatus.${order.status}`)}
-                                        </span>
-                                    </td>
-                                    <td className="px-4 py-3 text-gray-400 text-sm">
-                                        {formatDate(order.order_date, lang)}
-                                    </td>
-                                </tr>
-                            )
-                        })}
-                    </tbody>
-                </table>
-                {purchaseOrders.length === 0 && (
-                    <div className="text-center py-16 text-gray-500">{t('suppliers.balance.noPurchaseOrdersYet')}</div>
-                )}
-            </div>
+            <OrdersTable key={`orders-${id}`} of="suppliers" orders={purchaseOrders} />
 
             {/* Payments */}
-            <h3 className="text-white font-semibold mb-3">{t('common.payments')}</h3>
-            <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-x-auto mb-6">
-                <table className="w-full">
-                    <thead className="bg-gray-800">
-                        <tr>
-                            {['common.invoice', 'common.amount', 'orders.payModal.method', 'common.date'].map(key => (
-                                <th key={key} className="px-4 py-3 text-start text-xs font-medium text-gray-400 uppercase tracking-wider">{t(key)}</th>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-800">
-                        {payments.map(p => (
-                            <tr key={p.id}
-                                className="hover:bg-gray-800/50 transition-colors">
-                                <td className="px-4 py-3 text-gray-400 text-sm font-mono">
-                                    {p.purchase_order_id ? formatIdentifier(p.invoice_number) : t('suppliers.balance.advancePayment')}
-                                </td>
-                                <td className="px-4 py-3 text-white text-sm">{formatCurrency(p.amount, lang)}</td>
-                                <td className="px-4 py-3 text-gray-400 text-sm">{t(`enums.paymentMethod.${p.method}`)}</td>
-                                <td className="px-4 py-3 text-gray-400 text-sm">
-                                    {formatDate(p.paid_at, lang)}
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-                {payments.length === 0 && (
-                    <div className="text-center py-16 text-gray-500">{t('customers.balance.noPaymentsYet')}</div>
-                )}
-            </div>
+            <SupplierPaymentsTable key={`payments-${id}`} payments={payments} />
 
             {/* Returns to this supplier */}
             {returns.length > 0 && (

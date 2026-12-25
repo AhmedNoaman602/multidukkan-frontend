@@ -3,7 +3,7 @@ import { useSettledText } from '../../hooks/useLookup'
 import { usePages } from '../../hooks/usePages'
 import { useTranslation } from '../../i18n/useTranslation'
 import Pager from '../balance/Pager'
-import SearchInput from '../SearchInput'
+import SearchHeading from '../balance/SearchHeading'
 import EditReceiptModal from './EditReceiptModal'
 import ReceiptRow from './ReceiptRow'
 import { EDIT_COLUMN, RECEIPT_COLUMNS } from './columns'
@@ -28,14 +28,8 @@ export default function ReceiptsTable({ customerId }) {
 
     return (
         <div className="mb-6">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
-                <h3 className="text-white font-semibold">{t('common.payments')}</h3>
-                <SearchInput
-                    value={text}
-                    onChange={e => setText(e.target.value)}
-                    placeholder={t('customers.receipts.searchPlaceholder')}
-                />
-            </div>
+            <SearchHeading title={t('common.payments')} text={text} onSearch={setText}
+                placeholder={t('customers.receipts.searchPlaceholder')} />
 
             <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
                 <div className="hidden md:flex gap-3 px-4 py-3 bg-gray-800 text-xs font-medium text-gray-400 uppercase tracking-wider">

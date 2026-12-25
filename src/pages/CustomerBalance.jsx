@@ -8,10 +8,11 @@ import Modal from '../components/Modal'
 import { useToast } from '../hooks/useToast'
 import RefundModal from '../components/RefundModal'
 import HistoryTable from '../components/balance/HistoryTable'
+import OrdersTable from '../components/balance/OrdersTable'
 import ReceiptsTable from '../components/receipts/ReceiptsTable'
 import { canGiveRefund, canViewStatement } from '../lib/permissions'
 import { useTranslation } from '../i18n/useTranslation'
-import { formatCurrency, formatDate, formatIdentifier, formatNumber } from '../lib/format'
+import { formatCurrency, formatIdentifier, formatNumber } from '../lib/format'
 import NumberInput from '../components/NumberInput'
 import { createPaymentAttempt, isEarlierPaymentSaved, isUncertainFailure } from '../lib/paymentAttempt'
 import PaymentDateField from '../components/PaymentDateField'
@@ -171,47 +172,7 @@ export default function CustomerBalance() {
             </div>
 
             {/* Orders */}
-            <h3 className="text-white font-semibold mb-3">{t('orders.title')}</h3>
-            <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-x-auto mb-6">
-                <table className="w-full">
-                    <thead className="bg-gray-800">
-                        <tr>
-                            {['common.invoice', 'common.total', 'orders.list.paidAmount', 'common.remaining', 'common.status', 'common.date'].map(key => (
-                                <th key={key} className="px-4 py-3 text-start text-xs font-medium text-gray-400 uppercase tracking-wider">{t(key)}</th>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-800">
-                        {data.orders.map(order => (
-                            <tr key={order.id}
-                                onClick={order.can_view === false ? undefined : () => navigate(`/orders/${order.id}`)}
-                                className={order.can_view === false
-                                    ? 'cursor-default'
-                                    : 'hover:bg-gray-800/50 transition-colors cursor-pointer'}>
-                                <td className="px-4 py-3 text-gray-400 text-sm font-mono">{formatIdentifier(order.invoice_number)}</td>
-                                <td className="px-4 py-3 text-white text-sm">{formatCurrency(order.total, lang)}</td>
-                                <td className="px-4 py-3 text-green-400 text-sm">{formatCurrency(order.paid, lang)}</td>
-                                <td className="px-4 py-3 text-red-400 text-sm">{formatCurrency(order.amount_remaining, lang)}</td>
-                                <td className="px-4 py-3">
-                                    <span className={`px-2 py-1 rounded text-xs font-medium ${
-                                        order.status === 'paid'
-                                            ? 'bg-green-500/20 text-green-400'
-                                            : 'bg-red-500/20 text-red-400'
-                                    }`}>{t(`enums.orderStatus.${order.status}`)}</span>
-                                </td>
-                                <td className="px-4 py-3 text-gray-400 text-sm">
-                                    {order.order_date
-                                        ? formatDate(order.order_date, lang)
-                                        : '—'}
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-                {data.orders.length === 0 && (
-                    <div className="text-center py-16 text-gray-500">{t('customers.balance.noOrdersYet')}</div>
-                )}
-            </div>
+            <OrdersTable key={`orders-${id}`} of="customers" orders={data.orders} />
 
             {/* Payments */}
             <ReceiptsTable key={id} customerId={id} />
