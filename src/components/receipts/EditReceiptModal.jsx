@@ -55,6 +55,7 @@ export default function EditReceiptModal({ receipt, onClose }) {
                 setError(t('common.paymentUncertain'))
             } else {
                 setError(err.response?.data?.message || t('customers.balance.paymentUpdateFailed'))
+                reload()
             }
         } finally {
             setSaving(false)
