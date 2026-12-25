@@ -76,6 +76,28 @@ export default {
         noRefundablePayments: 'No payments.',
     },
 
+    // The payments on the balance page: one row per time the customer paid.
+    receipts: {
+        paidTo: 'Paid to',
+        // Keys are the plural forms of the language (Intl.PluralRules).
+        invoices: {
+            one: '1 invoice',
+            other: '{count} invoices',
+        },
+        credit: '{amount} credit',
+        edited: 'Edited',
+        keptAsCredit: 'Kept as credit',
+        fromSheet: 'From the cash sheet of {date}',
+        change: 'Was {from}, changed to {to} by {name}, {date}',
+        noReference: 'no number',
+        blocked: {
+            refunded: 'Part of it was refunded',
+            cancelled: 'Its invoice was cancelled',
+        },
+        editHint: 'The full amount received. The invoices are paid again from it.',
+        loadFailed: 'Something went wrong loading the payments.',
+    },
+
     statement: {
         open: 'Account statement',
         title: 'Account statement',

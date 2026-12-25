@@ -76,6 +76,31 @@ export default {
         noRefundablePayments: 'لا توجد دفعات.',
     },
 
+    // The payments on the balance page: one row per time the customer paid.
+    receipts: {
+        paidTo: 'الفواتير المسددة',
+        // Keys are the plural forms of the language (Intl.PluralRules).
+        invoices: {
+            one: 'فاتورة واحدة',
+            two: 'فاتورتان',
+            few: '{count} فواتير',
+            many: '{count} فاتورة',
+            other: '{count} فاتورة',
+        },
+        credit: 'رصيد {amount}',
+        edited: 'معدّلة',
+        keptAsCredit: 'رصيد للعميل',
+        fromSheet: 'من كشف تحصيل {date}',
+        change: 'كانت {from}، وعدّلها {name} إلى {to} في {date}',
+        noReference: 'بدون رقم',
+        blocked: {
+            refunded: 'استُرد جزء منها',
+            cancelled: 'فاتورتها ملغاة',
+        },
+        editHint: 'اكتب المبلغ المستلم كاملًا، وسيُعاد توزيعه على الفواتير.',
+        loadFailed: 'تعذّر تحميل الدفعات.',
+    },
+
     statement: {
         open: '📄 كشف حساب',
         title: 'كشف حساب عميل',

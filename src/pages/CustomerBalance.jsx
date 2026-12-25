@@ -7,6 +7,7 @@ import BackButton from '../components/BackButton'
 import Modal from '../components/Modal'
 import { useToast } from '../hooks/useToast'
 import RefundModal from '../components/RefundModal'
+import ReceiptsTable from '../components/receipts/ReceiptsTable'
 import { canGiveRefund, canViewStatement } from '../lib/permissions'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCurrency, formatDate, formatIdentifier, formatNumber } from '../lib/format'
@@ -27,17 +28,12 @@ const typeStyles = {
     }
 
 const PAYMENT_METHODS = ['cash', 'bank_transfer', 'instapay', 'vodafone_cash', 'orange_cash', 'check']
-const EDIT_PAYMENT_METHODS = ['cash', 'bank_transfer', 'check']
-
 export default function CustomerBalance() {
     const { id } = useParams()
     const navigate = useNavigate()
     const { showToast } = useToast()
     const { t, lang } = useTranslation()
     const [saving, setSaving] = useState(false)
-
-    const [editPayment , setEditPayment] = useState(null)
-    const [editForm, setEditForm] = useState({amount:'' , method:'cash'})
 
     const [paymentModal, setPaymentModal] = useState(false)
     const [autoForm, setAutoForm] = useState({ amount: '', method: 'cash', order_id: '', payment_reference: '' })
@@ -59,7 +55,7 @@ export default function CustomerBalance() {
         if (isError) showToast(t('customers.balance.loadFailed'), 'error')
     }, [isError, showToast, t])
 
-    const invalidateSummary = () => queryClient.invalidateQueries({ queryKey: ['customers', id, 'summary'] })
+    const reloadCustomer = () => queryClient.invalidateQueries({ queryKey: ['customers', id] })
 
     const handleAutoPayment = (e) => {
         e.preventDefault()
@@ -94,17 +90,17 @@ export default function CustomerBalance() {
             showToast(t('customers.balance.paymentReceived'), 'success')
             setPaymentModal(false)
             setAutoForm({ amount: '', method: 'cash', order_id: '' })
-            invalidateSummary()
+            reloadCustomer()
         } catch (err) {
             if (isEarlierPaymentSaved(err)) {
                 paymentAttempt.forget()
                 setPaymentModal(false)
                 setAutoForm({ amount: '', method: 'cash', order_id: '' })
                 showToast(t('common.paymentAlreadySaved'), 'error')
-                invalidateSummary()
+                reloadCustomer()
             } else if (isUncertainFailure(err)) {
                 showToast(t('common.paymentUncertain'), 'error')
-                invalidateSummary()
+                reloadCustomer()
             } else {
                 showToast(err.response?.data?.message || t('customers.balance.paymentFailed'), 'error')
             }
@@ -113,29 +109,8 @@ export default function CustomerBalance() {
         }
     }
 
-    const handleEditPayment = async (e) =>{
-        e.preventDefault()
-        setSaving(true)
-        try{
-            await api.patch(`/payments/${editForm.id}`, {
-                amount: parseFloat(editForm.amount),
-                method: editForm.method,
-            })
-            showToast(t('customers.balance.paymentUpdated'), 'success')
-            setEditPayment(false)
-            setEditForm({amount: '', method: 'cash'})
-            invalidateSummary()
-        }catch(err){
-            showToast(err.response?.data?.message || t('customers.balance.paymentUpdateFailed'), 'error')
-        }finally{
-            setSaving(false)
-        }
-    }
-
     if (isLoading) return <LoadingSpinner />
     if (!data) return null
-
-        const visiblePayments = data.payments.filter(p => !p.is_auto_reversible && p.method !== 'return_offset')
 
     const isOwed  = data.balance > 0
     const isCredit = data.balance < 0
@@ -249,59 +224,7 @@ export default function CustomerBalance() {
 
             {/* Payments */}
             <h3 className="text-white font-semibold mb-3">{t('common.payments')}</h3>
-            <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-x-auto mb-6">
-                <table className="w-full">
-                    <thead className="bg-gray-800">
-                        <tr>
-                            {['common.invoice', 'common.amount', 'common.refunded', 'common.net', 'orders.payModal.method', 'common.reference', 'common.date', 'common.actions'].map(key => (
-                                <th key={key} className="px-4 py-3 text-start text-xs font-medium text-gray-400 uppercase tracking-wider">{t(key)}</th>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-800">
-                        {visiblePayments.map(p => (
-                            <tr key={p.id}
-                                className="hover:bg-gray-800/50 transition-colors">
-                                <td className="px-4 py-3 text-gray-400 text-sm font-mono">{formatIdentifier(p.invoice_number)}</td>
-                                <td className="px-4 py-3 text-white text-sm">{formatCurrency(p.amount, lang)}</td>
-                                <td className="px-4 py-3 text-orange-400 text-sm">
-                                    {p.refunded_amount > 0 ? formatCurrency(p.refunded_amount, lang) : '—'}
-                                </td>
-                                <td className="px-4 py-3 text-green-400 text-sm">{formatCurrency(p.net_amount, lang)}</td>
-                                <td className="px-4 py-3 text-gray-400 text-sm">{t(`enums.paymentMethod.${p.method}`)}</td>
-                                    <td className="px-4 py-3 text-gray-400 text-sm">
-    {p.payment_reference ? formatIdentifier(p.payment_reference) : '—'}
-</td>
-
-                                <td className="px-4 py-3 text-gray-400 text-sm">
-                                    {formatDate(p.paid_at, lang)}
-                                </td>
-                                <td className='px-4 py-3 text-gray-400 text-sm'>
-                                 {p.counts_as_cash ? (
-                                 <button
-    onClick={() => {
-        setEditPayment(true)
-        setEditForm({ id: p.id, amount: p.amount, method: p.method })
-    }}
-    disabled={p.refunded_amount > 0}
-    className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
-        p.refunded_amount > 0
-            ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
-            : 'bg-purple-600 hover:bg-purple-700 text-white'
-    }`}
->
-    {t('common.edit')}
-</button>
-                                 ) : '—'}
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-                {visiblePayments.length === 0 && (
-                    <div className="text-center py-16 text-gray-500">{t('customers.balance.noPaymentsYet')}</div>
-                )}
-            </div>
+            <ReceiptsTable key={id} customerId={id} />
 
             {/* Transaction History */}
             <h3 className="text-white font-semibold mb-3">{t('common.transactionHistory')}</h3>
@@ -424,48 +347,13 @@ export default function CustomerBalance() {
             </Modal>
             {pastDateModal}
 
-            <Modal open={!!editPayment} onClose={()=> setEditPayment(false)} title={t('customers.balance.editPayment')}>
-                <form onSubmit={handleEditPayment} className='space-y-4'>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label className="block text-sm text-gray-400 mb-1">{t('common.amount')}</label>
-                                <NumberInput value={editForm.amount}
-                                    onChange={e => setEditForm({ ...editForm, amount: e.target.value })}
-                                    required min="0.01"
-                                    className="w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-purple-500 text-sm"
-                                    placeholder="e.g. 500" />
-                            </div>
-                            <div>
-                                <label className="block text-sm text-gray-400 mb-1">{t('orders.payModal.method')}</label>
-                                <select value={editForm.method}
-                                    onChange={e => setEditForm({ ...editForm, method: e.target.value })}
-                                    className="w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-purple-500 text-sm">
-                                    {EDIT_PAYMENT_METHODS.map(method => (
-                                        <option key={method} value={method}>{t(`enums.paymentMethod.${method}`)}</option>
-                                    ))}
-                                </select>
-                            </div>
-                        </div>
-                          <div className="flex justify-end gap-2 pt-2">
-                            <button type="button" onClick={() => setEditPayment(false)}
-                                className="px-4 py-2 text-sm text-gray-400 hover:text-white transition-colors">
-                                {t('common.cancel')}
-                            </button>
-                            <button type="submit" disabled={saving || !editForm.amount}
-                                className="px-6 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors">
-                                {saving ? t('orders.payModal.processing') : t('customers.balance.editPayment')}
-                            </button>
-                        </div>
-                        </form>
-            </Modal>
-
             <RefundModal
                 open={refundModal}
                 onClose={() => setRefundModal(false)}
                 orders={paidOrders}
                 payments={data.payments}
                 customerId={id}
-                onSuccess={invalidateSummary}
+                onSuccess={reloadCustomer}
             />
 
         </div>

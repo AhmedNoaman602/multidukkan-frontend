@@ -93,6 +93,7 @@ export default {
         Store: 'Store',
         Order: 'Order',
         Payment: 'Payment',
+        CustomerReceipt: 'Payment',
         PurchaseOrder: 'Purchase Order',
         Expense: 'Expense',
         StockTransfer: 'Stock Transfer',
