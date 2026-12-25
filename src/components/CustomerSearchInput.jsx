@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { Plus } from 'lucide-react'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCode } from '../lib/format'
+import { keepInView } from '../lib/keepInView'
 import { useLookupPages, useLookupSearch } from '../hooks/useLookup'
 import NewCustomerModal from './NewCustomerModal'
 
@@ -143,6 +144,7 @@ export default function CustomerSearchInput({ selected, onSelect, placeholder, a
                             {filtered.map((customer, i) => (
                                 <div
                                     key={customer.id}
+                                    ref={i === highlighted ? keepInView : null}
                                     onMouseDown={() => handleSelect(customer)}
                                     className={`px-3 py-2.5 cursor-pointer text-sm transition-colors ${
                                         i === highlighted ? 'bg-blue-600 text-white' : 'text-white hover:bg-gray-700'

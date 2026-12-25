@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCurrency, formatIdentifier } from '../lib/format'
+import { keepInView } from '../lib/keepInView'
 import { matchesSearch } from '../lib/search'
 
 export default function OrderSearchInput({
@@ -118,6 +119,7 @@ export default function OrderSearchInput({
                             {filtered.map((order, i) => (
                                 <div
                                     key={order.id}
+                                    ref={i === highlighted ? keepInView : null}
                                     onMouseDown={() => handleSelect(order)}
                                     className={`px-3 py-2.5 cursor-pointer text-sm transition-colors ${
                                         i === highlighted ? 'bg-blue-600 text-white' : 'text-white hover:bg-gray-700'

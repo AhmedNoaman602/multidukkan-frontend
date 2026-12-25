@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { Plus } from 'lucide-react'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCode, formatNumber } from '../lib/format'
+import { keepInView } from '../lib/keepInView'
 import { PRICE_FORMAT, roundPrice } from '../lib/money'
 import { matchesSearch, sortBySearchMatch } from '../lib/search'
 
@@ -107,6 +108,7 @@ export default function ProductSearchInput({ products, onSelect, showCostPrice =
                             {filtered.map((product, i) => (
                                 <div
                                     key={product.id}
+                                    ref={i === highlighted ? keepInView : null}
                                     onMouseDown={() => handleSelect(product)}
                                     className={`px-3 py-2.5 cursor-pointer text-sm transition-colors ${
                                         i === highlighted ? 'bg-blue-600 text-white' : 'text-white hover:bg-gray-700'
