@@ -96,6 +96,8 @@ export default {
         },
         editHint: 'The full amount received. The invoices are paid again from it.',
         loadFailed: 'Something went wrong loading the payments.',
+        searchPlaceholder: 'Invoice, reference or amount',
+        noResultsFor: 'No payments matching "{query}"',
     },
 
     statement: {

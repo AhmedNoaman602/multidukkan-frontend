@@ -4,7 +4,7 @@ import api from '../api/axios'
 import { LOOKUP_DELAY_MS, isCurrentSearch, nextLookupPage, searchQueryOptions } from '../lib/lookup'
 
 // The box text once typing pauses, so a request isn't sent for every key.
-function useSettledText(text, delay) {
+export function useSettledText(text, delay = LOOKUP_DELAY_MS) {
     const [settled, setSettled] = useState(text)
     useEffect(() => {
         const timer = setTimeout(() => setSettled(text), delay)

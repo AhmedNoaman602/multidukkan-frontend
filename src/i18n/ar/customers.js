@@ -99,6 +99,8 @@ export default {
         },
         editHint: 'اكتب المبلغ المستلم كاملًا، وسيُعاد توزيعه على الفواتير.',
         loadFailed: 'تعذّر تحميل الدفعات.',
+        searchPlaceholder: 'رقم الفاتورة أو المرجع أو المبلغ',
+        noResultsFor: 'لا توجد دفعات مطابقة لـ "{query}"',
     },
 
     statement: {

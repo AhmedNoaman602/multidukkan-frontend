@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { useSettledText } from '../../hooks/useLookup'
 import { usePages } from '../../hooks/usePages'
 import { useTranslation } from '../../i18n/useTranslation'
 import Pager from '../balance/Pager'
+import SearchInput from '../SearchInput'
 import EditReceiptModal from './EditReceiptModal'
 import ReceiptRow from './ReceiptRow'
 import { EDIT_COLUMN, RECEIPT_COLUMNS } from './columns'
@@ -10,19 +12,31 @@ import { EDIT_COLUMN, RECEIPT_COLUMNS } from './columns'
 export default function ReceiptsTable({ customerId }) {
     const { t } = useTranslation()
     const [editing, setEditing] = useState(null)
-    const { data, isLoading, isError, page, lastPage, setPage } =
-        usePages(['customers', customerId, 'receipts'], `/customers/${customerId}/receipts`)
+    const [text, setText] = useState('')
+    const search = useSettledText(text.trim())
+    const { data, isLoading, isError, isPlaceholderData, page, lastPage, setPage } =
+        usePages(['customers', customerId, 'receipts'], `/customers/${customerId}/receipts`, search)
 
     const receipts = data?.data ?? []
     const canEdit = receipts.some(receipt => receipt.can_edit)
 
-    const message = isLoading ? t('common.loadingData')
+    const message = receipts.length > 0 ? null
+        : isLoading || isPlaceholderData ? t('common.loadingData')
         : isError && !data ? t('customers.receipts.loadFailed')
-        : receipts.length === 0 ? t('customers.balance.noPaymentsYet')
-        : null
+        : search ? t('customers.receipts.noResultsFor', { query: search })
+        : t('customers.balance.noPaymentsYet')
 
     return (
         <div className="mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
+                <h3 className="text-white font-semibold">{t('common.payments')}</h3>
+                <SearchInput
+                    value={text}
+                    onChange={e => setText(e.target.value)}
+                    placeholder={t('customers.receipts.searchPlaceholder')}
+                />
+            </div>
+
             <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
                 <div className="hidden md:flex gap-3 px-4 py-3 bg-gray-800 text-xs font-medium text-gray-400 uppercase tracking-wider">
                     <div className={`grid ${RECEIPT_COLUMNS} flex-1 min-w-0 gap-x-3`}>

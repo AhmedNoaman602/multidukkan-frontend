@@ -214,7 +214,6 @@ export default function CustomerBalance() {
             </div>
 
             {/* Payments */}
-            <h3 className="text-white font-semibold mb-3">{t('common.payments')}</h3>
             <ReceiptsTable key={id} customerId={id} />
 
             {/* Transaction History */}
