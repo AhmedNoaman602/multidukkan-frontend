@@ -4,6 +4,7 @@ import { useTranslation } from '../../i18n/useTranslation'
 import { formatCurrency, formatDate, formatIdentifier } from '../../lib/format'
 import Pager from './Pager'
 import SearchHeading from './SearchHeading'
+import UnpaidNote from './UnpaidNote'
 
 const COLUMNS = ['common.invoice', 'common.total', 'orders.list.paidAmount', 'common.remaining', 'common.status', 'common.date']
 
@@ -22,6 +23,7 @@ export default function OrdersTable({ of, orders }) {
     return (
         <div className="mb-6">
             <SearchHeading title={t(title)} text={text} onSearch={search} placeholder={t('common.searchInvoiceOrAmount')} />
+            <UnpaidNote orders={orders} />
 
             <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-x-auto">
                 <table className="w-full">
@@ -44,10 +46,13 @@ export default function OrdersTable({ of, orders }) {
                                 <td className="px-4 py-3 text-green-400 text-sm">{formatCurrency(order.total - order.amount_remaining, lang)}</td>
                                 <td className="px-4 py-3 text-red-400 text-sm">{formatCurrency(order.amount_remaining, lang)}</td>
                                 <td className="px-4 py-3">
-                                    <span className={`px-2 py-1 rounded text-xs font-medium ${
+                                    <span title={order.unpaid_after_correction ? t('customers.balance.paidBeforeCorrection') : undefined}
+                                        className={`px-2 py-1 rounded text-xs font-medium ${
                                         order.status === 'paid'
                                             ? 'bg-green-500/20 text-green-400'
-                                            : 'bg-red-500/20 text-red-400'
+                                            : order.unpaid_after_correction
+                                                ? 'bg-yellow-500/20 text-yellow-400'
+                                                : 'bg-red-500/20 text-red-400'
                                     }`}>{t(`enums.orderStatus.${order.status}`)}</span>
                                 </td>
                                 <td className="px-4 py-3 text-gray-400 text-sm">

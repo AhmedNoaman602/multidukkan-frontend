@@ -50,6 +50,12 @@ export default {
         unpaidOrdersCount: 'Unpaid orders',
         totalOrdered: 'Total ordered',
         noOrdersYet: 'No orders yet.',
+        // Keys are the plural forms of the language (Intl.PluralRules).
+        unpaidAfterCorrection: {
+            one: '1 unpaid invoice after a payment correction',
+            other: '{count} unpaid invoices after a payment correction',
+        },
+        paidBeforeCorrection: 'It was fully paid before the payment was corrected',
         noPaymentsYet: 'No payments yet.',
         noTransactionsYet: 'No transactions yet.',
         noUnpaidOrdersInfo: 'No unpaid orders. The amount will be recorded as credit.',

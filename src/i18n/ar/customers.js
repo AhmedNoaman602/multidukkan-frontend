@@ -50,6 +50,15 @@ export default {
         unpaidOrdersCount: 'الطلبات غير المدفوعة',
         totalOrdered: 'إجمالي المطلوب',
         noOrdersYet: 'مفيش طلبات لسه.',
+        // Keys are the plural forms of the language (Intl.PluralRules).
+        unpaidAfterCorrection: {
+            one: 'فاتورة واحدة غير مدفوعة بعد تعديل دفعة',
+            two: 'فاتورتان غير مدفوعتين بعد تعديل دفعة',
+            few: '{count} فواتير غير مدفوعة بعد تعديل دفعة',
+            many: '{count} فاتورة غير مدفوعة بعد تعديل دفعة',
+            other: '{count} فاتورة غير مدفوعة بعد تعديل دفعة',
+        },
+        paidBeforeCorrection: 'كانت مدفوعة بالكامل قبل تعديل الدفعة',
         noPaymentsYet: 'مفيش دفعات لسه.',
         noTransactionsYet: 'مفيش معاملات لسه.',
         noUnpaidOrdersInfo: 'مفيش طلبات غير مدفوعة. المبلغ هيتسجل كرصيد.',
