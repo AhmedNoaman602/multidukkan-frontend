@@ -1,0 +1,35 @@
+// A receipt is the money a customer handed over once, whatever invoices it paid.
+
+export const RECEIPT_METHODS = ['cash', 'bank_transfer', 'instapay', 'vodafone_cash', 'orange_cash', 'check']
+
+// The reference belongs to the method, and cash has none.
+export const editBody = ({ amount, method, reference }) => ({
+    amount: Number(amount),
+    method,
+    payment_reference: method === 'cash' ? null : reference.trim() || null,
+})
+
+export const isUnchanged = (receipt, body) =>
+    Number(receipt.amount) === body.amount
+    && receipt.method === body.method
+    && (receipt.payment_reference ?? null) === body.payment_reference
+
+// What the last correction changed. A new method makes the old reference meaningless, so it is left out.
+export function lastChanges(receipt) {
+    const old = receipt.edited
+    if (!old) return []
+
+    const changes = []
+    if (Number(old.amount) !== Number(receipt.amount)) {
+        changes.push({ field: 'amount', from: old.amount, to: receipt.amount })
+    }
+    if (old.method !== receipt.method) {
+        changes.push({ field: 'method', from: old.method, to: receipt.method })
+    } else if ((old.payment_reference ?? null) !== (receipt.payment_reference ?? null)) {
+        changes.push({ field: 'reference', from: old.payment_reference, to: receipt.payment_reference })
+    }
+    return changes
+}
+
+// "2 invoices" needs the language's own plural form: فاتورتان, ٣ فواتير, ١١ فاتورة.
+export const pluralForm = (count, lang) => new Intl.PluralRules(lang).select(count)

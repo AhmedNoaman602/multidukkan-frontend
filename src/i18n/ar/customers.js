@@ -50,6 +50,15 @@ export default {
         unpaidOrdersCount: 'الطلبات غير المدفوعة',
         totalOrdered: 'إجمالي المطلوب',
         noOrdersYet: 'مفيش طلبات لسه.',
+        // Keys are the plural forms of the language (Intl.PluralRules).
+        unpaidAfterCorrection: {
+            one: 'فاتورة واحدة غير مدفوعة بعد تعديل دفعة',
+            two: 'فاتورتان غير مدفوعتين بعد تعديل دفعة',
+            few: '{count} فواتير غير مدفوعة بعد تعديل دفعة',
+            many: '{count} فاتورة غير مدفوعة بعد تعديل دفعة',
+            other: '{count} فاتورة غير مدفوعة بعد تعديل دفعة',
+        },
+        paidBeforeCorrection: 'كانت مدفوعة بالكامل قبل تعديل الدفعة',
         noPaymentsYet: 'مفيش دفعات لسه.',
         noTransactionsYet: 'مفيش معاملات لسه.',
         noUnpaidOrdersInfo: 'مفيش طلبات غير مدفوعة. المبلغ هيتسجل كرصيد.',
@@ -74,6 +83,33 @@ export default {
         refundSuccess: 'تم الاسترداد بنجاح.',
         refundFailed: 'حصلت مشكلة في الاسترداد',
         noRefundablePayments: 'لا توجد دفعات.',
+    },
+
+    // The payments on the balance page: one row per time the customer paid.
+    receipts: {
+        paidTo: 'الفواتير المسددة',
+        // Keys are the plural forms of the language (Intl.PluralRules).
+        invoices: {
+            one: 'فاتورة واحدة',
+            two: 'فاتورتان',
+            few: '{count} فواتير',
+            many: '{count} فاتورة',
+            other: '{count} فاتورة',
+        },
+        credit: 'رصيد {amount}',
+        edited: 'معدّلة',
+        keptAsCredit: 'رصيد للعميل',
+        fromSheet: 'من كشف تحصيل {date}',
+        change: 'كانت {from}، وعدّلها {name} إلى {to} في {date}',
+        noReference: 'بدون رقم',
+        blocked: {
+            refunded: 'استُرد جزء منها',
+            cancelled: 'فاتورتها ملغاة',
+        },
+        editHint: 'اكتب المبلغ المستلم كاملًا، وسيُعاد توزيعه على الفواتير.',
+        loadFailed: 'تعذّر تحميل الدفعات.',
+        searchPlaceholder: 'رقم الفاتورة أو المرجع أو المبلغ',
+        noResultsFor: 'لا توجد دفعات مطابقة لـ "{query}"',
     },
 
     statement: {

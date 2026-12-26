@@ -50,6 +50,12 @@ export default {
         unpaidOrdersCount: 'Unpaid orders',
         totalOrdered: 'Total ordered',
         noOrdersYet: 'No orders yet.',
+        // Keys are the plural forms of the language (Intl.PluralRules).
+        unpaidAfterCorrection: {
+            one: '1 unpaid invoice after a payment correction',
+            other: '{count} unpaid invoices after a payment correction',
+        },
+        paidBeforeCorrection: 'It was fully paid before the payment was corrected',
         noPaymentsYet: 'No payments yet.',
         noTransactionsYet: 'No transactions yet.',
         noUnpaidOrdersInfo: 'No unpaid orders. The amount will be recorded as credit.',
@@ -74,6 +80,30 @@ export default {
         refundSuccess: 'Refund processed successfully.',
         refundFailed: 'Something went wrong processing the refund.',
         noRefundablePayments: 'No payments.',
+    },
+
+    // The payments on the balance page: one row per time the customer paid.
+    receipts: {
+        paidTo: 'Paid to',
+        // Keys are the plural forms of the language (Intl.PluralRules).
+        invoices: {
+            one: '1 invoice',
+            other: '{count} invoices',
+        },
+        credit: '{amount} credit',
+        edited: 'Edited',
+        keptAsCredit: 'Kept as credit',
+        fromSheet: 'From the cash sheet of {date}',
+        change: 'Was {from}, changed to {to} by {name}, {date}',
+        noReference: 'no number',
+        blocked: {
+            refunded: 'Part of it was refunded',
+            cancelled: 'Its invoice was cancelled',
+        },
+        editHint: 'The full amount received. The invoices are paid again from it.',
+        loadFailed: 'Something went wrong loading the payments.',
+        searchPlaceholder: 'Invoice, reference or amount',
+        noResultsFor: 'No payments matching "{query}"',
     },
 
     statement: {
