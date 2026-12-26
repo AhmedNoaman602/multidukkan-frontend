@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
 import { useTranslation } from '../../i18n/useTranslation'
 import { formatCurrency, formatDate, formatIdentifier } from '../../lib/format'
-import { lastChanges, pluralForm } from '../../lib/receipts'
+import { pluralForm } from '../../lib/receipts'
+import EditReceiptButton from './EditReceiptButton'
+import LastChange from './LastChange'
 import { EDIT_COLUMN, RECEIPT_COLUMNS } from './columns'
 
 // One payment. Closed: what the owner looks for. Open: where the money went and its last change.
-export default function ReceiptRow({ receipt, onEdit }) {
+export default function ReceiptRow({ receipt, editColumn, onEdit }) {
     const { t, lang } = useTranslation()
     const [open, setOpen] = useState(false)
     const detailsId = useId()
@@ -35,16 +37,9 @@ export default function ReceiptRow({ receipt, onEdit }) {
                         )}
                     </span>
                 </button>
-                {receipt.can_edit && (
+                {editColumn && (
                     <div className={`${EDIT_COLUMN} text-end`}>
-                        {receipt.edit_blocked ? (
-                            <span className="text-xs text-gray-500">{t(`customers.receipts.blocked.${receipt.edit_blocked}`)}</span>
-                        ) : (
-                            <button type="button" onClick={() => onEdit(receipt)}
-                                className="px-4 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium rounded-lg transition-colors">
-                                {t('common.edit')}
-                            </button>
-                        )}
+                        <EditReceiptButton receipt={receipt} onEdit={onEdit} />
                     </div>
                 )}
             </div>
@@ -55,12 +50,6 @@ export default function ReceiptRow({ receipt, onEdit }) {
 
 function ReceiptDetails({ id, receipt }) {
     const { t, lang } = useTranslation()
-
-    const show = {
-        amount: value => formatCurrency(value, lang),
-        method: value => t(`enums.paymentMethod.${value}`),
-        reference: value => (value ? formatIdentifier(value) : t('customers.receipts.noReference')),
-    }
 
     return (
         <div id={id} className="px-4 py-3 md:ps-12 bg-gray-800/40 text-sm space-y-2">
@@ -97,16 +86,7 @@ function ReceiptDetails({ id, receipt }) {
                     </p>
                 )}
                 {receipt.sheet && <SheetName sheet={receipt.sheet} />}
-                {lastChanges(receipt).map(({ field, from, to }) => (
-                    <p key={field}>
-                        {t('customers.receipts.change', {
-                            from: show[field](from),
-                            to: show[field](to),
-                            name: receipt.edited.by,
-                            date: formatDate(receipt.edited.at, lang),
-                        })}
-                    </p>
-                ))}
+                <LastChange receipt={receipt} />
             </div>
         </div>
     )

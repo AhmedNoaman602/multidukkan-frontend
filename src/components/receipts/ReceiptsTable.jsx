@@ -41,7 +41,7 @@ export default function ReceiptsTable({ customerId }) {
                     </div>
                     {canEdit && <span className={EDIT_COLUMN} />}
                 </div>
-                {receipts.map(receipt => <ReceiptRow key={receipt.id} receipt={receipt} onEdit={setEditing} />)}
+                {receipts.map(receipt => <ReceiptRow key={receipt.id} receipt={receipt} editColumn={canEdit} onEdit={setEditing} />)}
                 {message && <p className="text-center py-16 text-gray-500">{message}</p>}
             </div>
 

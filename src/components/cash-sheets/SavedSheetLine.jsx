@@ -1,19 +1,26 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from '../../i18n/useTranslation'
 import { formatCurrency, formatIdentifier, formatNumber } from '../../lib/format'
-
-const COLUMNS = 'grid-cols-[2rem_minmax(0,1fr)_auto] md:grid-cols-[2rem_minmax(0,1.4fr)_8rem_8rem_minmax(0,2.2fr)]'
+import EditReceiptButton from '../receipts/EditReceiptButton'
+import LastChange from '../receipts/LastChange'
 
 // One saved line and where its money went: the invoices it paid (as they are now) and the credit left over.
-export default function SavedSheetLine({ line }) {
+// A line saved before receipts existed has no receipt, so it can't be corrected.
+export default function SavedSheetLine({ line, columns, onEdit }) {
     const { t, lang } = useTranslation()
     const credit = Number(line.credit_amount)
+    const receipt = line.receipt
 
     return (
-        <div className={`grid ${COLUMNS} gap-x-3 gap-y-1 items-start px-2 py-3 border-b border-gray-800 text-sm`}>
+        <div className={`grid ${columns} gap-x-3 gap-y-1 items-start px-2 py-3 border-b border-gray-800 text-sm`}>
             <span className="text-gray-500">{formatNumber(line.position)}</span>
             <span className="text-white truncate">{line.customer.name}</span>
-            <span className="text-white font-medium">{formatCurrency(line.amount, lang)}</span>
+            <span className="flex flex-col items-start gap-1 text-white font-medium">
+                {formatCurrency(line.amount, lang)}
+                {receipt?.edited && (
+                    <span className="text-xs px-2 py-0.5 rounded bg-yellow-500/20 text-yellow-400">{t('customers.receipts.edited')}</span>
+                )}
+            </span>
             <span className="text-gray-400 col-start-2 md:col-start-auto">{t(`enums.paymentMethod.${line.method}`)}</span>
             <div className="flex flex-col gap-1 col-start-2 col-span-2 md:col-start-auto md:col-span-1">
                 {(line.invoices ?? []).map(invoice => (
@@ -39,7 +46,13 @@ export default function SavedSheetLine({ line }) {
                         {t('cashSheet.saved.credit', { amount: formatCurrency(credit, lang) })}
                     </span>
                 )}
+                {receipt && <LastChange receipt={receipt} />}
             </div>
+            {receipt?.can_edit && (
+                <div className="col-start-2 col-span-2 md:col-start-auto md:col-span-1 md:text-end">
+                    <EditReceiptButton receipt={receipt} onEdit={onEdit} />
+                </div>
+            )}
         </div>
     )
 }

@@ -24,7 +24,10 @@ export default function PrintedSheetTable({ lines }) {
                         <td className={`${cell} text-center`}>{formatNumber(line.position)}</td>
                         <td className={cell}>{line.customer.name}</td>
                         <td className={cell}>{t(`enums.paymentMethod.${line.method}`)}</td>
-                        <td className={`${cell} text-end whitespace-nowrap font-medium`}>{formatCurrency(line.amount, lang)}</td>
+                        <td className={`${cell} text-end whitespace-nowrap font-medium`}>
+                            {formatCurrency(line.amount, lang)}
+                            {line.receipt?.edited && <div className="text-xs font-normal">({t('customers.receipts.edited')})</div>}
+                        </td>
                         <td className={cell}>
                             {(line.invoices ?? []).map(invoice => (
                                 <div key={invoice.payment_id}>
