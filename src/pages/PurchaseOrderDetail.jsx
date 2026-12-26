@@ -7,7 +7,7 @@ import BackButton from '../components/BackButton'
 import SupplierReturnModal from '../components/SupplierReturnModal'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
-import { formatCode, formatCurrency, formatDate, formatIdentifier, formatNumber, formatPrice } from '../lib/format'
+import { formatCode, formatCurrency, formatDate, formatIdentifier, formatNumber, formatPriceNumber, formatTotalNumber } from '../lib/format'
 
 export default function PurchaseOrderDetail() {
     const { id } = useParams()
@@ -156,8 +156,8 @@ export default function PurchaseOrderDetail() {
                                     )}
                                 </td>
                                 <td className="py-3 text-gray-400 text-sm">{item.warehouse_name ?? '—'}</td>
-                                <td className="py-3 text-gray-400 text-sm">{formatPrice(item.unit_price, lang)}</td>
-                                <td className="py-3 text-white text-sm font-medium">{formatCurrency(item.total, lang)}</td>
+                                <td className="py-3 text-gray-400 text-sm">{formatPriceNumber(item.unit_price, lang)}</td>
+                                <td className="py-3 text-white text-sm font-medium">{formatTotalNumber(item.total, lang)}</td>
                             </tr>
                         ))}
                     </tbody>

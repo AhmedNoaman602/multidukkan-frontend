@@ -1,5 +1,5 @@
 import { useTranslation } from '../../i18n/useTranslation'
-import { formatCurrency, formatNumber, formatPrice } from '../../lib/format'
+import { formatNumber, formatPriceNumber, formatTotalNumber } from '../../lib/format'
 
 const cell = 'border border-gray-700 px-2 py-1.5'
 
@@ -27,8 +27,8 @@ export default function InvoiceItemsTable({ items }) {
                         <td className={cell}>{item.product_name}</td>
                         <td className={`${cell} text-center`}>{formatNumber(item.quantity)}</td>
                         <td className={`${cell} text-center`}>{item.unit_label || '—'}</td>
-                        <td className={`${cell} text-end whitespace-nowrap`}>{formatPrice(item.unit_price, lang)}</td>
-                        <td className={`${cell} text-end whitespace-nowrap font-medium`}>{formatCurrency(item.total, lang)}</td>
+                        <td className={`${cell} text-end whitespace-nowrap`}>{formatPriceNumber(item.unit_price, lang)}</td>
+                        <td className={`${cell} text-end whitespace-nowrap font-medium`}>{formatTotalNumber(item.total, lang)}</td>
                     </tr>
                 ))}
             </tbody>

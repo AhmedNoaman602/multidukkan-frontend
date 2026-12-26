@@ -9,7 +9,7 @@ import CancelOrderModal from '../components/CancelOrderModal'
 import ReturnModal from '../components/ReturnModal'
 import { returnableLines } from '../lib/returns'
 import { useTranslation } from '../i18n/useTranslation'
-import { formatCode, formatCurrency, formatDate, formatIdentifier, formatNumber, formatPercent, formatPrice } from '../lib/format'
+import { formatCode, formatCurrency, formatDate, formatIdentifier, formatNumber, formatPercent, formatPriceNumber, formatTotalNumber } from '../lib/format'
 import { canViewCostData } from '../lib/permissions'
 
 export default function OrderDetail() {
@@ -227,7 +227,7 @@ export default function OrderDetail() {
         </td>
 
         <td className="py-3 text-gray-400 text-sm">
-            {formatPrice(item.unit_price, lang)}
+            {formatPriceNumber(item.unit_price, lang)}
             {item.unit_label && (
                 <span className={`ms-1 text-xs ${item.unit_type !== 'base' ? 'text-blue-400' : 'text-gray-500'}`}>/ {item.unit_label}</span>
             )}
@@ -236,7 +236,7 @@ export default function OrderDetail() {
     {item.warehouse_name ?? '—'}
 </td>
 
-        <td className="py-3 text-white text-sm font-medium">{formatCurrency(item.total, lang)}</td>
+        <td className="py-3 text-white text-sm font-medium">{formatTotalNumber(item.total, lang)}</td>
     </tr>
 ))}
                     </tbody>
