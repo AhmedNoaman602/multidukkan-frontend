@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { Plus } from 'lucide-react'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCode } from '../lib/format'
+import { keepInView } from '../lib/keepInView'
 import { useLookupPages, useLookupSearch } from '../hooks/useLookup'
 import { canCreateSupplier } from '../lib/permissions'
 import NewSupplierModal from './NewSupplierModal'
@@ -147,6 +148,7 @@ export default function SupplierSearchInput({ selected, onSelect, excludeIds = [
                             {filtered.map((supplier, i) => (
                                 <div
                                     key={supplier.id}
+                                    ref={i === highlighted ? keepInView : null}
                                     onMouseDown={() => handleSelect(supplier)}
                                     className={`px-3 py-2.5 cursor-pointer text-sm transition-colors ${
                                         i === highlighted ? 'bg-blue-600 text-white' : 'text-white hover:bg-gray-700'

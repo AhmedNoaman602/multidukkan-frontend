@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import api from '../api/axios'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCode, formatCurrency, formatIdentifier, formatPrice } from '../lib/format'
+import { keepInView } from '../lib/keepInView'
 import { useServerSearch } from '../hooks/useLookup'
 
 const fetchSearch = (text, signal) => api.get('/search', { params: { q: text }, signal }).then(res => res.data)
@@ -150,6 +151,7 @@ export default function GlobalSearch({ open, onClose }) {
                             {items.map((r) => (
                                 <div
                                     key={`${r.type}-${r.item.id}`}
+                                    ref={r.flatIndex === highlighted ? keepInView : null}
                                     onClick={() => handleSelect(r.path)}
                                     className={`flex items-center justify-between px-4 py-3 cursor-pointer transition-colors border-b border-gray-800/50 ${
                                         r.flatIndex === highlighted
