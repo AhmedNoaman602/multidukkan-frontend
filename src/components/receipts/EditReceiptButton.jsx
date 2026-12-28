@@ -1,13 +1,14 @@
 import { useTranslation } from '../../i18n/useTranslation'
+import { KINDS } from './kinds'
 
 // Edit, or why this payment can't be corrected. Nothing for someone who isn't allowed to.
-export default function EditReceiptButton({ receipt, onEdit }) {
+export default function EditReceiptButton({ of, receipt, onEdit }) {
     const { t } = useTranslation()
 
     if (!receipt?.can_edit) return null
 
     if (receipt.edit_blocked) {
-        return <span className="text-xs text-gray-500">{t(`customers.receipts.blocked.${receipt.edit_blocked}`)}</span>
+        return <span className="text-xs text-gray-500">{t(KINDS[of].blocked(receipt))}</span>
     }
 
     return (

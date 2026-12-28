@@ -96,6 +96,18 @@ export default {
         reversePaymentFailed: 'حصلت مشكلة في عكس الدفعة',
     },
 
+    // Only what differs from customers.receipts: the table and its edit window are shared.
+    receipts: {
+        keptAsCredit: 'رصيد لنا عند المورد',
+        pieceCancelled: 'دفعة ملغاة',
+        fromSheet: 'من كشف دفعات {date}',
+        blocked: {
+            cancelled: 'ملغاة',
+            partlyCancelled: 'أُلغي جزء منها',
+        },
+        editHint: 'اكتب المبلغ المدفوع كاملًا، وسيُعاد توزيعه على الفواتير.',
+    },
+
     // صفحة المورد: البضاعة اللي رجعت (بتتعمل من components/SupplierReturnModal.jsx)
     returns: {
         title: 'المرتجعات للمورد ده',

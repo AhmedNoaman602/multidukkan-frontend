@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import arCustomers from '../i18n/ar/customers.js'
 import enCustomers from '../i18n/en/customers.js'
-import { editBody, isUnchanged, lastChanges, pluralForm } from './receipts.js'
+import { editBody, isCancelled, isUnchanged, lastChanges, pluralForm } from './receipts.js'
 
 const receipt = (over = {}) => ({ amount: '300.00', method: 'instapay', payment_reference: '8841', edited: null, ...over })
 
@@ -25,6 +25,22 @@ test('saving without a change is noticed, and each field counts as a change', ()
     assert.equal(isUnchanged(receipt(), editBody({ ...same, method: 'check' })), false)
     assert.equal(isUnchanged(receipt(), editBody({ ...same, reference: '' })), false)
     assert.equal(isUnchanged(receipt({ method: 'cash', payment_reference: null }), editBody({ ...same, method: 'cash' })), true)
+})
+
+test('a supplier payment has no reference: none is sent, and that alone is not a change', () => {
+    const supplierReceipt = { amount: '300.00', method: 'instapay' }
+    const body = editBody({ amount: '300', method: 'instapay', reference: '' }, false)
+
+    assert.deepEqual(body, { amount: 300, method: 'instapay' })
+    assert.equal(isUnchanged(supplierReceipt, body), true)
+    assert.equal(isUnchanged(supplierReceipt, { ...body, method: 'cash' }), false)
+})
+
+test('only a payment cancelled in full counts as cancelled', () => {
+    assert.equal(isCancelled({ amount: '150.00', reversed_amount: '150.00' }), true)
+    assert.equal(isCancelled({ amount: '150.00', reversed_amount: '100.00' }), false)
+    assert.equal(isCancelled({ amount: '150.00', reversed_amount: '0.00' }), false)
+    assert.equal(isCancelled(receipt()), false, 'a customer payment has no reversed amount')
 })
 
 test('a payment never corrected has no last change', () => {

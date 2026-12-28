@@ -50,7 +50,7 @@ export default function SavedSheetLine({ line, columns, onEdit }) {
             </div>
             {receipt?.can_edit && (
                 <div className="col-start-2 col-span-2 md:col-start-auto md:col-span-1 md:text-end">
-                    <EditReceiptButton receipt={receipt} onEdit={onEdit} />
+                    <EditReceiptButton of="customers" receipt={receipt} onEdit={onEdit} />
                 </div>
             )}
         </div>

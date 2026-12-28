@@ -1,18 +1,21 @@
-// A receipt is the money a customer handed over once, whatever invoices it paid.
+// A receipt is money handed over once, by a customer or to a supplier, whatever invoices it paid.
 
 export const RECEIPT_METHODS = ['cash', 'bank_transfer', 'instapay', 'vodafone_cash', 'orange_cash', 'check']
 
-// The reference belongs to the method, and cash has none.
-export const editBody = ({ amount, method, reference }) => ({
+// The reference belongs to the method, and cash has none. Supplier payments don't keep one at all.
+export const editBody = ({ amount, method, reference }, hasReference = true) => ({
     amount: Number(amount),
     method,
-    payment_reference: method === 'cash' ? null : reference.trim() || null,
+    ...(hasReference && { payment_reference: method === 'cash' ? null : reference.trim() || null }),
 })
 
 export const isUnchanged = (receipt, body) =>
     Number(receipt.amount) === body.amount
     && receipt.method === body.method
-    && (receipt.payment_reference ?? null) === body.payment_reference
+    && (receipt.payment_reference ?? null) === (body.payment_reference ?? null)
+
+// A supplier payment is cancelled one purchase at a time, so it can be cancelled in part.
+export const isCancelled = receipt => Number(receipt.reversed_amount) >= Number(receipt.amount)
 
 // What the last correction changed. A new method makes the old reference meaningless, so it is left out.
 export function lastChanges(receipt) {

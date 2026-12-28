@@ -72,7 +72,7 @@ export default function CashSheetDetail() {
                 {sheet.lines.map(line => <SavedSheetLine key={line.id} line={line} columns={columns} onEdit={setEditing} />)}
             </div>
 
-            {editing && <EditReceiptModal receipt={editing} onClose={() => setEditing(null)} />}
+            {editing && <EditReceiptModal of="customers" receipt={editing} onClose={() => setEditing(null)} />}
         </div>
     )
 }

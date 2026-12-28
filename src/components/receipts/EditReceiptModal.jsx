@@ -7,15 +7,14 @@ import { useToast } from '../../hooks/useToast'
 import { useTranslation } from '../../i18n/useTranslation'
 import { isUncertainFailure } from '../../lib/paymentAttempt'
 import { RECEIPT_METHODS, editBody, isUnchanged } from '../../lib/receipts'
+import { KINDS } from './kinds'
 
 const FIELD = 'w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-purple-500 text-sm'
 
-// Every page that shows this money.
-const SHOWS_THE_MONEY = ['customers', 'orders', 'cash-sheets', 'dashboard', 'reports', 'audit-log']
-
-// Corrects the whole amount a customer paid; the server splits it over the invoices again.
+// Corrects the whole amount paid; the server splits it over the invoices again.
 // Mount it with the receipt to edit: the form starts from that receipt.
-export default function EditReceiptModal({ receipt, onClose }) {
+export default function EditReceiptModal({ of, receipt, onClose }) {
+    const { editUrl, hasReference, editHint, refresh } = KINDS[of]
     const { t } = useTranslation()
     const { showToast } = useToast()
     const queryClient = useQueryClient()
@@ -32,17 +31,17 @@ export default function EditReceiptModal({ receipt, onClose }) {
         setError(null)
     }
 
-    const reload = () => SHOWS_THE_MONEY.forEach(key => queryClient.invalidateQueries({ queryKey: [key] }))
+    const reload = () => refresh.forEach(key => queryClient.invalidateQueries({ queryKey: [key] }))
 
     const save = async (e) => {
         e.preventDefault()
-        const body = editBody(form)
+        const body = editBody(form, hasReference)
         if (isUnchanged(receipt, body)) return onClose()
 
         setSaving(true)
         setError(null)
         try {
-            await api.patch(`/receipts/${receipt.id}`, body)
+            await api.patch(`${editUrl}/${receipt.id}`, body)
             showToast(t('customers.balance.paymentUpdated'), 'success')
             reload()
             onClose()
@@ -79,7 +78,7 @@ export default function EditReceiptModal({ receipt, onClose }) {
                             ))}
                         </select>
                     </div>
-                    {form.method !== 'cash' && (
+                    {hasReference && form.method !== 'cash' && (
                         <div>
                             <label htmlFor="receipt-reference" className="block text-sm text-gray-400 mb-1">
                                 {t(`enums.paymentReference.${form.method}`)}
@@ -89,7 +88,7 @@ export default function EditReceiptModal({ receipt, onClose }) {
                         </div>
                     )}
                 </div>
-                <p className="text-sm text-gray-400">{t('customers.receipts.editHint')}</p>
+                <p className="text-sm text-gray-400">{t(editHint)}</p>
                 <div className="flex justify-end gap-2 pt-2">
                     <button type="button" onClick={onClose} className="px-4 py-2 text-sm text-gray-400 hover:text-white transition-colors">
                         {t('common.cancel')}

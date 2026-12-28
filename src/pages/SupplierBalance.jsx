@@ -6,10 +6,10 @@ import LoadingSpinner from '../components/LoadingSpinner'
 import BackButton from '../components/BackButton'
 import HistoryTable from '../components/balance/HistoryTable'
 import OrdersTable from '../components/balance/OrdersTable'
-import SupplierPaymentsTable from '../components/balance/SupplierPaymentsTable'
 import SupplierProductsTable from '../components/balance/SupplierProductsTable'
 import SupplierRefundsTable from '../components/balance/SupplierRefundsTable'
 import SupplierReturnsTable from '../components/balance/SupplierReturnsTable'
+import ReceiptsTable from '../components/receipts/ReceiptsTable'
 import PaySupplierModal from '../components/PaySupplierModal'
 import ReverseSupplierPaymentModal from '../components/ReverseSupplierPaymentModal'
 import SupplierRefundModal from '../components/SupplierRefundModal'
@@ -146,7 +146,7 @@ export default function SupplierBalance() {
 
             <OrdersTable key={`orders-${id}`} of="suppliers" orders={purchaseOrders} />
 
-            <SupplierPaymentsTable key={`payments-${id}`} payments={payments} />
+            <ReceiptsTable key={`payments-${id}`} of="suppliers" id={id} />
 
             <SupplierReturnsTable returns={returns} />
 

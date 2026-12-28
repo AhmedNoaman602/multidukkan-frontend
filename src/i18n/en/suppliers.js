@@ -96,6 +96,18 @@ export default {
         reversePaymentFailed: 'Something went wrong reversing the payment.',
     },
 
+    // Only what differs from customers.receipts: the table and its edit window are shared.
+    receipts: {
+        keptAsCredit: 'Our credit with the supplier',
+        pieceCancelled: 'Cancelled',
+        fromSheet: 'From the payment sheet of {date}',
+        blocked: {
+            cancelled: 'Cancelled',
+            partlyCancelled: 'Part of it was cancelled',
+        },
+        editHint: 'The full amount paid. The invoices are paid again from it.',
+    },
+
     // Supplier page: goods sent back (components/SupplierReturnModal.jsx makes them)
     returns: {
         title: 'Returns to this supplier',
