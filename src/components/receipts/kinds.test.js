@@ -14,30 +14,19 @@ const LANGUAGES = {
 }
 const text = (lang, key) => key.split('.').reduce((node, part) => node?.[part], LANGUAGES[lang])
 
-// Paid 150: 100 on a purchase and 50 kept as credit, then the credit was cancelled.
-const creditCancelled = {
-    amount: '150.00',
-    reversed_amount: '50.00',
-    credit_amount: '0.00',
-    credit: { payment_id: 2, amount: '50.00', cancelled: true },
-}
-
 test('cancelled supplier credit stays on the row', () => {
-    assert.equal(KINDS.suppliers.credit(creditCancelled), 50)
-    assert.equal(KINDS.suppliers.credit({ credit: null }), 0)
-})
+    // Paid 150, 50 of it kept as credit, then cancelled: credit_amount no longer counts it.
+    const cancelled = { credit_amount: '0.00', credit: { payment_id: 2, amount: '50.00', cancelled: true } }
 
-test('a supplier payment says whether all of it or part of it was cancelled', () => {
-    assert.equal(KINDS.suppliers.blocked(creditCancelled), 'suppliers.receipts.blocked.partlyCancelled')
-    assert.equal(KINDS.suppliers.blocked({ ...creditCancelled, reversed_amount: '150.00' }), 'suppliers.receipts.blocked.cancelled')
+    assert.equal(KINDS.suppliers.credit(cancelled), 50)
+    assert.equal(KINDS.suppliers.credit({ credit: null }), 0)
 })
 
 test('every text of both sides exists in both languages', () => {
     const keys = [
         ...Object.values(KINDS).flatMap(kind => [kind.searchPlaceholder, kind.editHint, kind.fromSheet]),
         ...['refunded', 'cancelled'].map(edit_blocked => KINDS.customers.blocked({ edit_blocked })),
-        'suppliers.receipts.blocked.cancelled',
-        'suppliers.receipts.blocked.partlyCancelled',
+        KINDS.suppliers.blocked(),
         'suppliers.receipts.keptAsCredit',
         'suppliers.receipts.pieceCancelled',
     ]

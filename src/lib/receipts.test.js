@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import arCustomers from '../i18n/ar/customers.js'
 import enCustomers from '../i18n/en/customers.js'
-import { editBody, isCancelled, isUnchanged, lastChanges, notCancelled, pluralForm } from './receipts.js'
+import { editBody, isCancelled, isUnchanged, lastChanges, pluralForm } from './receipts.js'
 
 const receipt = (over = {}) => ({ amount: '300.00', method: 'instapay', payment_reference: '8841', edited: null, ...over })
 
@@ -36,16 +36,10 @@ test('a supplier payment has no reference: none is sent, and that alone is not a
     assert.equal(isUnchanged(supplierReceipt, { ...body, method: 'cash' }), false)
 })
 
-test('only a payment cancelled in full counts as cancelled', () => {
+test('a payment whose amount was reversed is cancelled', () => {
     assert.equal(isCancelled({ amount: '150.00', reversed_amount: '150.00' }), true)
-    assert.equal(isCancelled({ amount: '150.00', reversed_amount: '100.00' }), false)
     assert.equal(isCancelled({ amount: '150.00', reversed_amount: '0.00' }), false)
     assert.equal(isCancelled(receipt()), false, 'a customer payment has no reversed amount')
-})
-
-test('the cancel window names what is still there to cancel', () => {
-    assert.equal(notCancelled({ amount: '150.00', reversed_amount: '0.00' }), 150)
-    assert.equal(notCancelled({ amount: '150.00', reversed_amount: '100.00' }), 50)
 })
 
 test('a payment never corrected has no last change', () => {

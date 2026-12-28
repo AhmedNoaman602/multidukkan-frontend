@@ -1,5 +1,3 @@
-import { isCancelled } from '../../lib/receipts.js'
-
 // Where a customer's payments and a supplier's differ. `of` is 'customers' or 'suppliers'.
 export const KINDS = {
     customers: {
@@ -24,6 +22,6 @@ export const KINDS = {
         paid: receipt => receipt.purchases,
         // credit_amount leaves cancelled credit out, and the row must still show it.
         credit: receipt => Number(receipt.credit?.amount ?? 0),
-        blocked: receipt => `suppliers.receipts.blocked.${isCancelled(receipt) ? 'cancelled' : 'partlyCancelled'}`,
+        blocked: () => 'suppliers.receipts.blocked.cancelled',
     },
 }

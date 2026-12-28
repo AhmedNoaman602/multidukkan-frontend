@@ -91,7 +91,6 @@ export default {
         fromSheet: 'من كشف دفعات {date}',
         blocked: {
             cancelled: 'ملغاة',
-            partlyCancelled: 'أُلغي جزء منها',
         },
         editHint: 'اكتب المبلغ المدفوع كاملًا، وسيُعاد توزيعه على الفواتير.',
         cancel: {

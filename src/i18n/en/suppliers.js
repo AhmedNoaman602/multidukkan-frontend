@@ -91,7 +91,6 @@ export default {
         fromSheet: 'From the payment sheet of {date}',
         blocked: {
             cancelled: 'Cancelled',
-            partlyCancelled: 'Part of it was cancelled',
         },
         editHint: 'The full amount paid. The invoices are paid again from it.',
         cancel: {

@@ -7,7 +7,6 @@ import { useToast } from '../../hooks/useToast'
 import { useTranslation } from '../../i18n/useTranslation'
 import { formatCurrency } from '../../lib/format'
 import { isUncertainFailure } from '../../lib/paymentAttempt'
-import { notCancelled } from '../../lib/receipts'
 import { KINDS } from './kinds'
 
 // For a payment that never happened: all of it is taken back, never one purchase or only the credit.
@@ -48,7 +47,7 @@ export default function CancelSupplierPaymentModal({ receipt, onClose }) {
         <Modal open onClose={onClose} title={t('suppliers.receipts.cancel.title')} error={error}>
             <div className="space-y-4 text-sm">
                 <p className="text-white">
-                    {t('suppliers.receipts.cancel.explain', { amount: formatCurrency(notCancelled(receipt), lang) })}
+                    {t('suppliers.receipts.cancel.explain', { amount: formatCurrency(receipt.amount, lang) })}
                 </p>
                 <div className="space-y-2 p-3 bg-gray-800/40 border border-gray-800 rounded-lg">
                     <p className="text-gray-400">{t('suppliers.receipts.cancel.takenFrom')}</p>
