@@ -14,6 +14,7 @@ export const typeStyles = {
   SUPPLIER_PAYMENT: 'bg-green-500/20 text-green-400',
   SUPPLIER_CREDIT_CONSUMED: 'bg-purple-500/20 text-purple-400',
   SUPPLIER_CREDIT_RESTORED: 'bg-blue-500/20 text-blue-400',
+  SUPPLIER_OPENING_CREDIT: 'bg-blue-500/20 text-blue-400',
   // inventory
   SALE: 'bg-blue-500/20 text-blue-400',
   RETURN: 'bg-teal-500/20 text-teal-400',

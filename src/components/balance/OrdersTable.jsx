@@ -23,7 +23,7 @@ export default function OrdersTable({ of, orders }) {
     return (
         <div className="mb-6">
             <SearchHeading title={t(title)} text={text} onSearch={search} placeholder={t('common.searchInvoiceOrAmount')} />
-            <UnpaidNote orders={orders} />
+            <UnpaidNote of={of} orders={orders} />
 
             <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-x-auto">
                 <table className="w-full">

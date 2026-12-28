@@ -19,6 +19,7 @@ const TYPE_STYLES = {
     SUPPLIER_PAYMENT_REVERSAL: 'bg-orange-500/20 text-orange-400',
     SUPPLIER_CREDIT_CONSUMED:  'bg-purple-500/20 text-purple-400',
     SUPPLIER_CREDIT_RESTORED:  'bg-blue-500/20 text-blue-400',
+    SUPPLIER_OPENING_CREDIT:   'bg-blue-500/20 text-blue-400',
     SUPPLIER_RETURN:           'bg-teal-500/20 text-teal-400',
     SUPPLIER_REFUND:           'bg-cyan-500/20 text-cyan-400',
     SUPPLIER_REFUND_REVERSAL:  'bg-orange-500/20 text-orange-400',

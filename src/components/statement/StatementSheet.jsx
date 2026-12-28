@@ -74,6 +74,7 @@ export default function StatementSheet({ party, data, print = false, businessNam
                             <td className={cell}>
                                 {s(`kinds.${row.kind}`)}
                                 {note && ` (${money(row.amount)})`}
+                                {row.edited && <span className="text-amber-700"> ({t('customers.receipts.edited')})</span>}
                             </td>
                             <td className={`${cell} font-mono ${row.document ? 'text-blue-700' : 'text-gray-500'}`}>
                                 {row.document ? formatIdentifier(row.document) : '—'}
