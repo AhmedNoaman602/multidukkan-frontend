@@ -14,8 +14,10 @@ export const isUnchanged = (receipt, body) =>
     && receipt.method === body.method
     && (receipt.payment_reference ?? null) === (body.payment_reference ?? null)
 
-// A supplier payment is cancelled one purchase at a time, so it can be cancelled in part.
+// Supplier payments used to be cancelled one purchase at a time, so one can be cancelled in part.
 export const isCancelled = receipt => Number(receipt.reversed_amount) >= Number(receipt.amount)
+
+export const notCancelled = receipt => Number(receipt.amount) - Number(receipt.reversed_amount)
 
 // What the last correction changed. A new method makes the old reference meaningless, so it is left out.
 export function lastChanges(receipt) {

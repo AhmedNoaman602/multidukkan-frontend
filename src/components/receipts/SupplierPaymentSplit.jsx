@@ -2,7 +2,7 @@ import { useTranslation } from '../../i18n/useTranslation'
 import { formatCurrency, formatIdentifier } from '../../lib/format'
 
 // Where a payment to a supplier went: the purchases it paid and the credit left over.
-// Each of them can be cancelled alone, and a cancelled one stays on the list.
+// They stay on the list after the payment is cancelled.
 export default function SupplierPaymentSplit({ receipt }) {
     const { t } = useTranslation()
 

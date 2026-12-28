@@ -11,7 +11,6 @@ import SupplierRefundsTable from '../components/balance/SupplierRefundsTable'
 import SupplierReturnsTable from '../components/balance/SupplierReturnsTable'
 import ReceiptsTable from '../components/receipts/ReceiptsTable'
 import PaySupplierModal from '../components/PaySupplierModal'
-import ReverseSupplierPaymentModal from '../components/ReverseSupplierPaymentModal'
 import SupplierRefundModal from '../components/SupplierRefundModal'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
@@ -22,7 +21,6 @@ export default function SupplierBalance() {
     const navigate = useNavigate()
     const { showToast } = useToast()
     const { t, lang } = useTranslation()
-    const [reverseModal, setReverseModal] = useState(false)
     const [paymentModal, setPaymentModal] = useState(false)
     const [refundModal, setRefundModal] = useState(false)
     const queryClient = useQueryClient()
@@ -44,7 +42,6 @@ export default function SupplierBalance() {
                 refunds: d.refunds || [],
                 purchaseOrders: d.purchase_orders,
                 attachedProducts: d.products,
-                payments: d.payments || [],
                 allProducts: productRes.data.data || [],
             }
         }),
@@ -58,7 +55,7 @@ export default function SupplierBalance() {
 
     if (isLoading) return <LoadingSpinner />
     if (isError || !bundle) return null
-    const { balance, purchaseOrders, attachedProducts, payments, allProducts, returns, refunds } = bundle
+    const { balance, purchaseOrders, attachedProducts, allProducts, returns, refunds } = bundle
     const availableCredit = Number(balance.available_credit)
     const isOwed = balance.balance > 0
     const isOverpaid = balance.balance < 0
@@ -66,22 +63,6 @@ export default function SupplierBalance() {
     const unpaidOrders = purchaseOrders
         .filter(o => o.status === 'unpaid')
         .sort((a, b) => a.id - b.id)
-
-    // Credit-paid rows are undone by cancelling their purchase order, and return offsets belong
-    // to their return: neither is reversed by hand.
-    const reversiblePayments = payments.filter(p => p.method !== 'credit' && p.method !== 'return_offset')
-
-    const ordersWithPayments = purchaseOrders.filter(o =>
-        reversiblePayments.some(p => p.purchase_order_id === o.id)
-    )
-
-    if (reversiblePayments.some(p => p.purchase_order_id === null)) {
-        ordersWithPayments.push({
-            id: 0,
-            invoice_number: t('suppliers.balance.advancePayment'),
-            total: reversiblePayments.filter(p => p.purchase_order_id === null).reduce((sum, p) => sum + Number(p.amount), 0),
-        })
-    }
 
     return (
         <div className="max-w-4xl pb-24">
@@ -109,13 +90,6 @@ export default function SupplierBalance() {
                                 className="px-4 py-2 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white text-sm font-medium rounded-lg transition-colors"
                             >
                                 {t('suppliers.statement.open')}
-                            </button>
-                            <button
-                                onClick={() => setReverseModal(true)}
-                                disabled={reversiblePayments.length === 0}
-                                className="px-4 py-2 bg-orange-600 hover:bg-orange-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg transition-colors"
-                            >
-                                {t('suppliers.balance.reversePayment')}
                             </button>
                             <button
                                 onClick={() => setRefundModal(true)}
@@ -163,14 +137,6 @@ export default function SupplierBalance() {
                     onSuccess={() => { setRefundModal(false); invalidateBalance() }}
                 />
             )}
-
-            <ReverseSupplierPaymentModal
-                open={reverseModal}
-                onClose={() => setReverseModal(false)}
-                orders={ordersWithPayments}
-                payments={reversiblePayments}
-                onSuccess={invalidateBalance}
-            />
 
             <PaySupplierModal
                 open={paymentModal}

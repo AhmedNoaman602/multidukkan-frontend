@@ -4,6 +4,7 @@ import { usePages } from '../../hooks/usePages'
 import { useTranslation } from '../../i18n/useTranslation'
 import Pager from '../balance/Pager'
 import SearchHeading from '../balance/SearchHeading'
+import CancelSupplierPaymentModal from './CancelSupplierPaymentModal'
 import EditReceiptModal from './EditReceiptModal'
 import ReceiptRow from './ReceiptRow'
 import { EDIT_COLUMN, RECEIPT_COLUMNS } from './columns'
@@ -13,6 +14,7 @@ import { KINDS } from './kinds'
 export default function ReceiptsTable({ of, id }) {
     const { t } = useTranslation()
     const [editing, setEditing] = useState(null)
+    const [cancelling, setCancelling] = useState(null)
     const [text, setText] = useState('')
     const search = useSettledText(text.trim())
     const { data, isLoading, isError, isPlaceholderData, page, lastPage, setPage } =
@@ -42,13 +44,17 @@ export default function ReceiptsTable({ of, id }) {
                     </div>
                     {canEdit && <span className={EDIT_COLUMN} />}
                 </div>
-                {receipts.map(receipt => <ReceiptRow key={receipt.id} of={of} receipt={receipt} editColumn={canEdit} onEdit={setEditing} />)}
+                {receipts.map(receipt => (
+                    <ReceiptRow key={receipt.id} of={of} receipt={receipt} editColumn={canEdit}
+                        onEdit={setEditing} onCancel={setCancelling} />
+                ))}
                 {message && <p className="text-center py-16 text-gray-500">{message}</p>}
             </div>
 
             <Pager page={page} lastPage={lastPage} onPage={setPage} />
 
             {editing && <EditReceiptModal of={of} receipt={editing} onClose={() => setEditing(null)} />}
+            {cancelling && <CancelSupplierPaymentModal receipt={cancelling} onClose={() => setCancelling(null)} />}
         </div>
     )
 }

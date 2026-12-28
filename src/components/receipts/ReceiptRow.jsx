@@ -12,7 +12,7 @@ import { EDIT_COLUMN, RECEIPT_COLUMNS } from './columns'
 import { KINDS } from './kinds'
 
 // One payment. Closed: what the owner looks for. Open: where the money went and its last change.
-export default function ReceiptRow({ of, receipt, editColumn, onEdit }) {
+export default function ReceiptRow({ of, receipt, editColumn, onEdit, onCancel }) {
     const { t, lang } = useTranslation()
     const [open, setOpen] = useState(false)
     const detailsId = useId()
@@ -46,13 +46,14 @@ export default function ReceiptRow({ of, receipt, editColumn, onEdit }) {
                     </div>
                 )}
             </div>
-            {open && <ReceiptDetails of={of} id={detailsId} receipt={receipt} />}
+            {open && <ReceiptDetails of={of} id={detailsId} receipt={receipt} onCancel={onCancel} />}
         </div>
     )
 }
 
-function ReceiptDetails({ of, id, receipt }) {
+function ReceiptDetails({ of, id, receipt, onCancel }) {
     const { t } = useTranslation()
+    const canCancel = of === 'suppliers' && receipt.can_edit && !isCancelled(receipt)
 
     return (
         <div id={id} className="px-4 py-3 md:ps-12 bg-gray-800/40 text-sm space-y-2">
@@ -68,6 +69,12 @@ function ReceiptDetails({ of, id, receipt }) {
                 {receipt.sheet && <SheetName of={of} sheet={receipt.sheet} />}
                 <LastChange receipt={receipt} />
             </div>
+            {canCancel && (
+                <button type="button" onClick={() => onCancel(receipt)}
+                    className="px-3 py-1.5 border border-orange-500/40 hover:bg-orange-500/10 text-orange-400 text-sm rounded-lg transition-colors">
+                    {t('suppliers.receipts.cancel.title')}
+                </button>
+            )}
         </div>
     )
 }
