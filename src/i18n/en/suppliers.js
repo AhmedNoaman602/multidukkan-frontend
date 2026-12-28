@@ -56,7 +56,7 @@ export default {
         remove: 'Remove',
         noPurchaseOrdersYet: 'No purchase orders yet.',
         payForSpecificOrder: 'Pay a specific purchase order',
-        optionalFifoHint: '(optional — leave blank for FIFO)',
+        optionalFifoHint: '(optional — leave blank to pay the oldest first)',
         paymentAdded: 'Payment added successfully.',
         paymentFailed: 'Something went wrong adding the payment.',
         productLinked: 'Product linked to the supplier.',

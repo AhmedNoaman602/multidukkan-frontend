@@ -56,7 +56,7 @@ export default {
         remove: 'إزالة',
         noPurchaseOrdersYet: 'مفيش أوامر شراء لسه.',
         payForSpecificOrder: 'دفع لأمر شراء محدد',
-        optionalFifoHint: '(اختياري — سيبه فاضي لـ FIFO)',
+        optionalFifoHint: '(اختياري — اتركه فارغًا لسداد الأقدم أولًا)',
         paymentAdded: 'تم إضافة الدفعة بنجاح',
         paymentFailed: 'حصلت مشكلة في إضافة الدفعة',
         productLinked: 'تم ربط المنتج بالمورد',

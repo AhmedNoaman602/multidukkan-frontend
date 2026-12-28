@@ -1,46 +1,91 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import api from '../api/axios'
+import { usePastDateConfirm } from '../hooks/usePastDateConfirm'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCurrency, formatIdentifier, formatNumber } from '../lib/format'
+import { createPaymentAttempt, isEarlierPaymentSaved, isUncertainFailure } from '../lib/paymentAttempt'
+import { paidOnFor, todayDate } from '../lib/paymentDate'
+import { RECEIPT_METHODS } from '../lib/receipts'
 import Modal from './Modal'
 import NumberInput from './NumberInput'
+import PaymentDateField from './PaymentDateField'
+import { KINDS } from './receipts/kinds'
 
-const PAYMENT_METHODS = ['cash', 'bank_transfer', 'instapay', 'vodafone_cash', 'orange_cash', 'check']
 const EMPTY = { amount: '', method: 'cash', purchase_order_id: '' }
 
-// Pays a supplier: the oldest unpaid purchases first, or one chosen purchase.
-// Keep it mounted: what was typed is still there when it is opened again.
-export default function PaySupplierModal({ open, supplierId, unpaidOrders, onClose, onSuccess }) {
+// Pays a supplier: the oldest unpaid purchases first, or one chosen purchase. With `purchase`, only that one.
+// Keep it mounted: the retry key must outlive a close, or paying again after a lost answer pays twice.
+export default function PaySupplierModal({ open, supplierId, purchase = null, unpaidOrders = [], onClose }) {
     const { t, lang } = useTranslation()
     const { showToast } = useToast()
+    const queryClient = useQueryClient()
     const [form, setForm] = useState(EMPTY)
+    const [payDate, setPayDate] = useState(todayDate)
     const [saving, setSaving] = useState(false)
+    const [paymentAttempt] = useState(() => createPaymentAttempt())
+    const [guardPastDate, pastDateModal] = usePastDateConfirm()
+    const [wasOpen, setWasOpen] = useState(false)
 
-    const save = async (e) => {
-        e.preventDefault()
+    if (open !== wasOpen) {
+        setWasOpen(open)
+        if (open) {
+            setPayDate(todayDate())
+            if (purchase) setForm({ ...EMPTY, amount: purchase.amount_remaining, purchase_order_id: purchase.id })
+        }
+    }
+
+    const reload = () => KINDS.suppliers.refresh.forEach(key => queryClient.invalidateQueries({ queryKey: [key] }))
+
+    const finish = (message, type) => {
+        paymentAttempt.forget()
+        setForm(EMPTY)
+        showToast(message, type)
+        onClose()
+        reload()
+    }
+
+    const sendPayment = async () => {
+        const paidOn = paidOnFor(payDate)
         setSaving(true)
         try {
             await api.post('/supplier-payments', {
                 supplier_id: parseInt(supplierId),
                 amount: parseFloat(form.amount),
                 method: form.method,
-                ...(form.purchase_order_id && {
-                    purchase_order_id: parseInt(form.purchase_order_id)
-                }),
+                ...(form.purchase_order_id ? { purchase_order_id: parseInt(form.purchase_order_id) } : {}),
+                ...(paidOn ? { paid_on: paidOn } : {}),
+            }, {
+                headers: { 'Idempotency-Key': paymentAttempt.key() },
             })
-            showToast(t('suppliers.balance.paymentAdded'), 'success')
-            setForm(EMPTY)
-            onSuccess()
+            finish(t('suppliers.balance.paymentAdded'), 'success')
         } catch (err) {
-            showToast(err.response?.data?.message || t('suppliers.balance.paymentFailed'), 'error')
+            if (isEarlierPaymentSaved(err)) {
+                finish(t('common.paymentAlreadySaved'), 'error')
+            } else if (isUncertainFailure(err)) {
+                showToast(t('common.paymentUncertain'), 'error')
+                reload()
+            } else {
+                showToast(err.response?.data?.message || t('suppliers.balance.paymentFailed'), 'error')
+            }
         } finally {
             setSaving(false)
         }
     }
 
+    const save = (e) => {
+        e.preventDefault()
+        guardPastDate(payDate, sendPayment)
+    }
+
+    const title = purchase
+        ? t('orders.payModal.title', { invoice: formatIdentifier(purchase.invoice_number) })
+        : t('suppliers.balance.payToSupplier')
+
     return (
-        <Modal open={open} onClose={onClose} title={t('suppliers.balance.payToSupplier')}>
+        <>
+        <Modal open={open} onClose={onClose} title={title}>
             <div className="space-y-4">
                 {unpaidOrders.length > 0 && (
                     <div className="space-y-1">
@@ -94,12 +139,13 @@ export default function PaySupplierModal({ open, supplierId, unpaidOrders, onClo
                                 onChange={(e) => setForm({ ...form, method: e.target.value })}
                                 className="w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-purple-500 text-sm"
                             >
-                                {PAYMENT_METHODS.map(method => (
+                                {RECEIPT_METHODS.map(method => (
                                     <option key={method} value={method}>{t(`enums.paymentMethod.${method}`)}</option>
                                 ))}
                             </select>
                         </div>
                     </div>
+                    <PaymentDateField value={payDate} onChange={setPayDate} disabled={saving} />
 
                     <p className="text-xs text-gray-500">{t('suppliers.balance.creditHint')}</p>
 
@@ -122,5 +168,7 @@ export default function PaySupplierModal({ open, supplierId, unpaidOrders, onClo
                 </form>
             </div>
         </Modal>
+        {pastDateModal}
+        </>
     )
 }

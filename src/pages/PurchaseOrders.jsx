@@ -1,26 +1,21 @@
 import { useState, useEffect } from "react";
-import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import api from "../api/axios";
 import LoadingSpinner from "../components/LoadingSpinner";
 import SearchInput from "../components/SearchInput";
-import Modal from "../components/Modal";
+import PaySupplierModal from "../components/PaySupplierModal";
 import StatBoxes from "../components/StatBoxes";
 import { useToast } from "../hooks/useToast";
 import { useTranslation } from "../i18n/useTranslation";
 import { formatCurrency, formatDate, formatIdentifier, formatNumber } from "../lib/format";
-import NumberInput from '../components/NumberInput';
-
-const PAY_METHODS = ["cash", "bank_transfer", "instapay", "vodafone_cash", "orange_cash", "check"];
 
 export default function PurchaseOrders() {
   const [search, setSearch] = useState("");
   const [yearFilter, setYearFilter] = useState("");
   const [payTarget, setPayTarget] = useState(null);
-  const [payForm, setPayForm] = useState({ amount: "", method: "cash" });
-  const [paying, setPaying] = useState(false);
   const [page, setPage] = useState(1);
   const [monthFilter, setMonthFilter] = useState("");
   const [dateFrom, setDateFrom] = useState("");
@@ -46,8 +41,6 @@ export default function PurchaseOrders() {
     setSearch("");
     setPage(1);
   };
-
-  const queryClient = useQueryClient();
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["purchase-orders", { page, search, yearFilter, monthFilter, dateFrom, dateTo, dateExact, filterMode }],
@@ -76,32 +69,6 @@ export default function PurchaseOrders() {
   const lastPage = data?.meta?.last_page || 1;
   const years = data?.years || [];
   const stats = data?.stats || null;
-
-  const handlePay = async (e) => {
-    e.preventDefault();
-    setPaying(true);
-    try {
-      await api.post("/supplier-payments", {
-        supplier_id: payTarget.supplier_id,
-        purchase_order_id: payTarget.id,
-        amount: parseFloat(payForm.amount),
-        method: payForm.method,
-      });
-      showToast(t("orders.payModal.success"), "success");
-      setTimeout(() => {
-        setPayTarget(null);
-        setPayForm({ amount: "", method: "cash" });
-        queryClient.invalidateQueries({ queryKey: ["purchase-orders"] });
-      }, 1500);
-    } catch (err) {
-      showToast(
-        err.response?.data?.message || t("orders.payModal.failed"),
-        "error",
-      );
-    } finally {
-      setPaying(false);
-    }
-  };
 
   const handleSearch = (value) => {
     setSearch(value);
@@ -393,10 +360,6 @@ export default function PurchaseOrders() {
                         onClick={(e) => {
                           e.stopPropagation();
                           setPayTarget(order);
-                          setPayForm({
-                            amount: order.amount_remaining,
-                            method: "cash",
-                          });
                         }}
                         className="px-3 py-1 bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-medium rounded-lg hover:bg-purple-500/20 transition-colors"
                       >
@@ -443,61 +406,12 @@ export default function PurchaseOrders() {
         </div>
       )}
 
-      <Modal
+      <PaySupplierModal
         open={!!payTarget}
-        onClose={() => {
-          setPayTarget(null);
-          setPayForm({ amount: "", method: "cash" });
-        }}
-        title={t("orders.payModal.title", { invoice: formatIdentifier(payTarget?.invoice_number) })}
-      >
-        {payTarget && (
-          <form onSubmit={handlePay} className="space-y-4">
-            <div>
-              <label className="block text-sm text-gray-400 mb-1">{t("common.amount")}</label>
-              <NumberInput
-                min="0.01"
-                value={payForm.amount}
-                onChange={(e) =>
-                  setPayForm({ ...payForm, amount: e.target.value })
-                }
-                required
-                className="w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-purple-500 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-sm text-gray-400 mb-1">{t("orders.payModal.method")}</label>
-              <select
-                value={payForm.method}
-                onChange={(e) =>
-                  setPayForm({ ...payForm, method: e.target.value })
-                }
-                className="w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-purple-500 text-sm"
-              >
-                {PAY_METHODS.map((method) => (
-                  <option key={method} value={method}>{t(`enums.paymentMethod.${method}`)}</option>
-                ))}
-              </select>
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setPayTarget(null)}
-                className="px-4 py-2 text-sm text-gray-400 hover:text-white transition-colors"
-              >
-                {t("common.cancel")}
-              </button>
-              <button
-                type="submit"
-                disabled={paying || !payForm.amount}
-                className="px-6 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
-              >
-                {paying ? t("orders.payModal.processing") : t("orders.payModal.confirm")}
-              </button>
-            </div>
-          </form>
-        )}
-      </Modal>
+        supplierId={payTarget?.supplier_id}
+        purchase={payTarget}
+        onClose={() => setPayTarget(null)}
+      />
 
       {hoveredOrder &&
         tooltipPos &&

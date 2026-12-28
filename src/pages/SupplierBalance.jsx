@@ -54,7 +54,7 @@ export default function SupplierBalance() {
     }, [isError, showToast, t])
 
     if (isLoading) return <LoadingSpinner />
-    if (isError || !bundle) return null
+    if (!bundle) return null
     const { balance, purchaseOrders, attachedProducts, allProducts, returns, refunds } = bundle
     const availableCredit = Number(balance.available_credit)
     const isOwed = balance.balance > 0
@@ -143,7 +143,6 @@ export default function SupplierBalance() {
                 supplierId={id}
                 unpaidOrders={unpaidOrders}
                 onClose={() => setPaymentModal(false)}
-                onSuccess={() => { setPaymentModal(false); invalidateBalance() }}
             />
         </div>
     )
