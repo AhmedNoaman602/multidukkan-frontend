@@ -18,7 +18,7 @@ import { formatCurrency } from '../lib/format'
 import { todayDate } from '../lib/paymentDate'
 import { pluralForm } from '../lib/receipts'
 import {
-    addRow, afterSheetError, draftKey, emptyEntry, isLocked, newSheet, readSheetDraft,
+    addRow, afterSheetError, chooseDate, draftKey, emptyEntry, isLocked, newSheet, readSheetDraft,
     removeRow, sheetRequest, sheetTotal, startSaving, updateRow,
 } from '../lib/cashSheet'
 
@@ -36,16 +36,16 @@ export default function CashSheet({ of }) {
     const [sheet, setSheet] = useState(draft.sheet)
     const [dateError, setDateError] = useState(null)
     const [message, setMessage] = useState(null)
-    const [entry, setEntry] = useState(() => emptyEntry(draft.rows.at(-1)?.method))
-    const [editingId, setEditingId] = useState(null)
+    const [entry, setEntry] = useState(draft.entry)
+    const [editingId, setEditingId] = useState(draft.editingId)
     const [latestId, setLatestId] = useState(null)
     const [entryKey, setEntryKey] = useState(0)
     const [guardPastDate, pastDateModal] = usePastDateConfirm()
     const locked = isLocked(sheet)
 
     useEffect(() => {
-        sessionStorage.setItem(storageKey, JSON.stringify({ rows, sheet }))
-    }, [rows, sheet, storageKey])
+        sessionStorage.setItem(storageKey, JSON.stringify({ rows, sheet, entry, editingId }))
+    }, [rows, sheet, entry, editingId, storageKey])
 
     const resetEntry = () => {
         setEntry(emptyEntry(entry.method))
@@ -107,7 +107,7 @@ export default function CashSheet({ of }) {
     }
 
     const changeDate = (date) => {
-        setSheet(current => ({ ...current, date }))
+        setSheet(current => chooseDate(current, date))
         setDateError(null)
     }
 

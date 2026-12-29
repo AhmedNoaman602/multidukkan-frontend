@@ -8,7 +8,7 @@ import { PAYMENT_METHODS, entryProblem } from '../lib/cashSheet'
 
 const PICKERS = { customers: CustomerSearchInput, suppliers: SupplierSearchInput }
 
-const INPUT_CLASS = 'w-full px-3 py-2.5 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-blue-500 text-sm disabled:opacity-60'
+const FIELD_CLASS = 'w-full h-[42px] px-3 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-blue-500 text-sm disabled:opacity-60'
 
 // The line where one payment is typed. A new `resetKey` remounts the search box empty and focused
 // for the next payment.
@@ -24,6 +24,12 @@ export default function CashSheetEntry({ of, entry, editing, disabled, resetKey,
     useEffect(() => {
         if (editing) focusAmount()
     }, [editing])
+
+    // A payment brought back from the draft continues at its amount.
+    const [broughtBack] = useState(entry.party !== null)
+    useEffect(() => {
+        if (broughtBack) focusAmount()
+    }, [broughtBack])
 
     const change = (fields) => {
         setProblem(null)
@@ -62,7 +68,7 @@ export default function CashSheetEntry({ of, entry, editing, disabled, resetKey,
                         onChange={e => change({ amount: e.target.value })}
                         disabled={disabled}
                         placeholder={t('cashSheet.amount')}
-                        className={INPUT_CLASS}
+                        className={FIELD_CLASS}
                     />
                 </div>
                 <select
@@ -70,7 +76,7 @@ export default function CashSheetEntry({ of, entry, editing, disabled, resetKey,
                     onChange={e => change({ method: e.target.value })}
                     disabled={disabled}
                     aria-label={t('cashSheet.method')}
-                    className={INPUT_CLASS}
+                    className={FIELD_CLASS}
                 >
                     {PAYMENT_METHODS.map(method => (
                         <option key={method} value={method}>{t(`enums.paymentMethod.${method}`)}</option>

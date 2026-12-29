@@ -6,6 +6,7 @@ export default {
     tabs: {
         customers: 'من العملاء',
         suppliers: 'إلى الموردين',
+        switchHint: 'للتبديل بينهما',
     },
     amount: 'المبلغ',
     method: 'طريقة الدفع',

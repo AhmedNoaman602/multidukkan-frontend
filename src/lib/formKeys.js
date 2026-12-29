@@ -1,3 +1,7 @@
+// Boxes that keep the Tab key to themselves on a page that uses it as a shortcut: in a date it
+// steps through day, month and year.
+export const needsTab = (target) => target.tagName === 'TEXTAREA' || ['date', 'month'].includes(target.type)
+
 // For a <form>'s onKeyDown: Shift+Enter moves to the next box instead of submitting the form
 // (browsers submit on Shift+Enter like on Enter). On the last box it does nothing; in a
 // textarea Shift+Enter still makes a new line.

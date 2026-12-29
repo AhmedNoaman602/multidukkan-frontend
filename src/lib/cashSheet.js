@@ -45,6 +45,9 @@ export function methodTotals(rows) {
 // and the key stay locked and the retry sends the very same request.
 export const newSheet = (date) => ({ status: 'editing', key: null, date })
 
+// A date the user picked is theirs: it stays until the sheet is saved, whatever day it is.
+export const chooseDate = (sheet, date) => ({ ...sheet, date, dateChosen: true })
+
 export const isLocked = (sheet) => sheet.status !== 'editing'
 
 export const startSaving = (sheet, newKey = randomKey) => ({ ...sheet, status: 'saving', key: sheet.key ?? newKey() })
@@ -96,11 +99,20 @@ export function afterSheetError(rows, sheet, err) {
 // Older drafts kept the customer under `customer`.
 const fromDraft = ({ customer, ...row }) => ({ ...row, party: row.party ?? customer })
 
-// Only a sheet that may already be saved keeps its date and key; any other draft starts again at today.
+// A sheet that may already be saved comes back as it was sent. Otherwise only a date the user
+// picked is kept; an untouched one follows today.
 export function readSheetDraft(draft, today) {
     const rows = Array.isArray(draft?.rows) ? draft.rows.map(fromDraft) : []
     const sheet = draft?.sheet
     const unsettled = ['saving', 'uncertain'].includes(sheet?.status) && sheet.key
 
-    return { rows, sheet: unsettled ? { status: 'uncertain', key: sheet.key, date: sheet.date } : newSheet(today) }
+    const fresh = sheet?.dateChosen ? chooseDate(newSheet(today), sheet.date) : newSheet(today)
+
+    return {
+        rows,
+        sheet: unsettled ? { ...sheet, status: 'uncertain' } : fresh,
+        // The payment still being typed, and the row it corrects: without that row it would be added twice.
+        entry: draft?.entry ? fromEntry(draft.entry) : emptyEntry(rows.at(-1)?.method),
+        editingId: rows.some(row => row.id === draft?.editingId) ? draft.editingId : null,
+    }
 }

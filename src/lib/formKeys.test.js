@@ -1,6 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { nextFieldOnShiftEnter } from './formKeys.js'
+import { needsTab, nextFieldOnShiftEnter } from './formKeys.js'
+
+test('only dates and long texts keep the Tab key to themselves', () => {
+    for (const type of ['date', 'month']) assert.equal(needsTab({ tagName: 'INPUT', type }), true, type)
+    assert.equal(needsTab({ tagName: 'TEXTAREA', type: 'textarea' }), true)
+
+    assert.equal(needsTab({ tagName: 'INPUT', type: 'text', value: '500' }), false)
+    assert.equal(needsTab({ tagName: 'SELECT', type: 'select-one' }), false)
+    assert.equal(needsTab({ tagName: 'BODY' }), false)
+})
 
 const field = (tagName = 'INPUT', extra = {}) => {
     const f = { tagName, type: 'text', disabled: false, offsetParent: {}, focused: false, ...extra }

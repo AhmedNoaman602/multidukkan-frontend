@@ -6,6 +6,7 @@ export default {
     tabs: {
         customers: 'From customers',
         suppliers: 'To suppliers',
+        switchHint: 'to switch',
     },
     amount: 'Amount',
     method: 'Method',

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-    addRow, afterSheetError, emptyEntry, entryProblem, isLocked, methodTotals, newSheet,
+    addRow, afterSheetError, chooseDate, emptyEntry, entryProblem, isLocked, methodTotals, newSheet,
     readSheetDraft, removeRow, sheetRequest, sheetTotal, startSaving, updateRow,
 } from './cashSheet.js'
 import { SHEET_KINDS } from '../components/cash-sheets/kinds.js'
@@ -14,6 +14,27 @@ const { customers, suppliers } = SHEET_KINDS
 const entry = (fields = {}) => ({ ...emptyEntry(), party: hassan, amount: '100', ...fields })
 const row = (fields = {}) => ({ ...addRow([], entry(), id)[0], ...fields })
 const err = (status, data = {}) => (status === null ? { message: 'Network Error' } : { response: { status, data } })
+
+test('a half typed payment comes back from the draft', () => {
+    const typed = { party: mona, amount: '500', method: 'instapay' }
+    const back = readSheetDraft({ rows: [], sheet: newSheet('2026-12-29'), entry: typed, editingId: null }, '2026-12-29')
+    assert.deepEqual(back.entry, typed)
+    assert.equal(back.editingId, null)
+})
+
+test('a payment that was being edited comes back as an edit, not as a new payment', () => {
+    const rows = [row(), row()]
+    const typed = { party: mona, amount: '90', method: 'cash' }
+    const draft = { rows, sheet: newSheet('2026-12-29'), entry: typed, editingId: rows[0].id }
+    assert.equal(readSheetDraft(draft, '2026-12-29').editingId, rows[0].id)
+    assert.equal(readSheetDraft({ ...draft, editingId: 'gone' }, '2026-12-29').editingId, null)
+})
+
+test('a draft without a typed payment starts empty, with the last method used', () => {
+    const rows = [row({ method: 'instapay' })]
+    assert.deepEqual(readSheetDraft({ rows }, '2026-12-29').entry, emptyEntry('instapay'))
+    assert.deepEqual(readSheetDraft(null, '2026-12-29').entry, emptyEntry())
+})
 
 test('an entry needs a customer or supplier, an amount above zero and a known method', () => {
     assert.equal(entryProblem(emptyEntry()), 'party')
@@ -139,7 +160,7 @@ test('a reloaded draft keeps its rows; a sheet caught mid-save comes back uncert
     const rows = [row()]
     assert.deepEqual(
         readSheetDraft({ rows, sheet: { status: 'saving', key: 'k-1', date: '2026-12-18' } }, '2026-12-20'),
-        { rows, sheet: { status: 'uncertain', key: 'k-1', date: '2026-12-18' } },
+        { rows, sheet: { status: 'uncertain', key: 'k-1', date: '2026-12-18' }, entry: emptyEntry(), editingId: null },
     )
     assert.deepEqual(
         readSheetDraft({ rows, sheet: { status: 'uncertain', key: 'k-1', date: '2026-12-18' } }, '2026-12-20').sheet,
@@ -158,10 +179,26 @@ test('a draft typed before suppliers had sheets still opens, and its retry sends
     })
 })
 
-test('otherwise the date starts again at today', () => {
+test('a date the user picked is kept, with payments or without', () => {
+    const sheet = chooseDate(newSheet('2026-12-20'), '2026-12-18')
+    assert.equal(sheet.date, '2026-12-18')
+    assert.deepEqual(readSheetDraft({ rows: [], sheet }, '2026-12-21').sheet, sheet)
+    assert.deepEqual(readSheetDraft({ rows: [row()], sheet }, '2026-12-21').sheet, sheet)
+})
+
+test('a picked date survives a lost reply and then a refusal', () => {
+    const sent = startSaving(chooseDate(newSheet('2026-12-20'), '2026-12-18'), () => 'k-1')
+    const back = readSheetDraft({ rows: [row()], sheet: sent }, '2026-12-21')
+    const refused = afterSheetError(back.rows, startSaving(back.sheet), err(422, { errors: { 'lines.0.amount': ['x'] } }))
+    const again = readSheetDraft({ rows: refused.rows, sheet: refused.sheet }, '2026-12-21').sheet
+    assert.equal(again.date, '2026-12-18')
+    assert.equal(again.status, 'editing')
+})
+
+test('a date nobody touched starts again at today', () => {
     assert.deepEqual(
         readSheetDraft({ rows: [], sheet: { status: 'editing', key: null, date: '2026-12-18' } }, '2026-12-20').sheet,
         newSheet('2026-12-20'),
     )
-    assert.deepEqual(readSheetDraft({}, '2026-12-20'), { rows: [], sheet: newSheet('2026-12-20') })
+    assert.deepEqual(readSheetDraft({}, '2026-12-20'), { rows: [], sheet: newSheet('2026-12-20'), entry: emptyEntry(), editingId: null })
 })
