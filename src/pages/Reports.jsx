@@ -97,7 +97,7 @@ function ReturnsPanel({ s, t, lang }) {
 // Recharts takes colours as props, so they can't follow the CSS theme variables.
 const CHART_COLORS = {
   dark: { grid: "#374151", tick: "#9ca3af", tipBg: "#1f2937", tipBorder: "#374151", tipText: "#fff", line: "#3b82f6", lineText: "#60a5fa", bar: "#10b981" },
-  grey: { grid: "#737c8b", tick: "#dee2e7", tipBg: "#636b79", tipBorder: "#737c8b", tipText: "#fff", line: "#93c5fd", lineText: "#bfdbfe", bar: "#34d399" },
+  grey: { grid: "#a0a7b3", tick: "#343b45", tipBg: "#dcdfe4", tipBorder: "#a0a7b3", tipText: "#171a1f", line: "#1d4ed8", lineText: "#1e3a8a", bar: "#047857" },
   light: { grid: "#ddd8cf", tick: "#5f5a52", tipBg: "#fbfaf7", tipBorder: "#ddd8cf", tipText: "#1f2329", line: "#2563eb", lineText: "#1d4ed8", bar: "#059669" },
 };
 

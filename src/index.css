@@ -20,51 +20,45 @@
     --gray-950: 3 7 18;
   }
 
-  /* Grey: dark backgrounds lifted to mid grey, muted text lifted so it stays readable on them. */
+  /* Grey and off-white are light: the gray scale turns around (950 = page, 900 = card,
+     400 = muted text), white text becomes near-black, and the tinted palettes swap to
+     their dark end (tailwind.config.js). Paper and solid buttons keep their colours. */
   :root.theme-grey {
-    --gray-50: 250 251 252;
-    --gray-100: 246 247 249;
-    --gray-200: 240 242 245;
-    --gray-300: 232 235 239;
-    --gray-400: 222 226 231;
-    --gray-500: 204 209 217;
-    --gray-600: 150 158 172;
-    --gray-700: 115 124 139;
-    --gray-800: 99 107 121;
-    --gray-900: 86 93 106;
-    --gray-950: 74 80 92;
+    --gray-50: 21 24 29;
+    --gray-100: 27 31 37;
+    --gray-200: 36 41 48;
+    --gray-300: 43 49 57;
+    --gray-400: 52 59 69;
+    --gray-500: 62 69 80;
+    --gray-600: 74 82 94;
+    --gray-700: 160 167 179;
+    --gray-800: 201 205 213;
+    --gray-900: 220 223 228;
+    --gray-950: 183 189 198;
+    --text-white: 23 26 31;
+    /* Tailwind's darkest red looks brown on grey. */
+    --red-300: 138 18 18;
+    --red-400: 138 18 18;
 
-    --background: 220 10.8% 32.5%;
-    --card: 219 10.4% 37.6%;
-    --popover: 219 10.4% 37.6%;
-    --secondary: 218 10% 43.1%;
-    --muted: 218 10% 43.1%;
-    --muted-foreground: 216 13.9% 85.9%;
-    --accent: 218 10% 43.1%;
-    --border: 217.5 9.5% 49.8%;
-    --input: 217.5 9.5% 49.8%;
-
-    /* The -300/-400 coloured text that reads well on near-black is too faint on grey
-       (red-400 measured 2.4:1 on the grey card), so grey uses lighter shades. */
-    --red-300: 254 202 202;
-    --red-400: 254 202 202;
-    --green-400: 134 239 172;
-    --blue-300: 191 219 254;
-    --blue-400: 191 219 254;
-    --purple-300: 233 213 255;
-    --purple-400: 233 213 255;
-    --orange-400: 254 215 170;
-    --yellow-400: 253 224 71;
-    --amber-400: 253 224 71;
-    --teal-400: 153 246 228;
-    --cyan-400: 165 243 252;
-    --sky-400: 186 230 253;
-    --violet-400: 221 214 254;
+    --background: 216 12% 75%;
+    --foreground: 218 15% 11%;
+    --card: 218 13% 88%;
+    --card-foreground: 218 15% 11%;
+    --popover: 218 13% 88%;
+    --popover-foreground: 218 15% 11%;
+    --primary: 218 15% 11%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 12% 81%;
+    --secondary-foreground: 218 15% 11%;
+    --muted: 220 12% 81%;
+    --muted-foreground: 215 14% 24%;
+    --accent: 220 12% 81%;
+    --accent-foreground: 218 15% 11%;
+    --border: 218 11% 66%;
+    --input: 218 11% 66%;
+    --ring: 218 14% 35%;
   }
 
-  /* Off-white: the gray scale turns around (950 = page, 900 = card, 400 = muted text),
-     white text becomes near-black, and the tinted palettes swap to their dark end
-     (tailwind.config.js). Paper and solid buttons keep their colours there too. */
   :root.theme-light {
     --gray-50: 31 35 41;
     --gray-100: 44 41 37;
@@ -99,11 +93,19 @@
   }
 }
 
-:root.theme-grey .text-red-500:not(:is(.bg-white, .keep-dark) *) { color: #fecaca; }
+:root.theme-grey .text-red-500:not(:is(.bg-white, .keep-dark) *) { color: rgb(var(--red-400)); }
+:root.theme-grey .text-blue-600:not(:is(.bg-white, .keep-dark) *) { color: rgb(var(--blue-400)); }
+:root.theme-grey .text-slate-500:not(.keep-dark *) { color: #334155; }
+/* Date boxes that ask for a dark calendar icon need the dark-on-light one here. */
+:root.theme-grey .\[color-scheme\:dark\] { color-scheme: light; }
+/* gray-600 is a text colour in grey, but as a hover background it has to stay light. */
+:root.theme-grey .hover\:bg-gray-600:hover { --gray-600: 142 150 163; }
 
-/* The logo keeps its own blue (blue-400) in dark and grey; on paper-white it needs blue-600. */
+/* The logo keeps its own blue (blue-400) in dark; on the light pages it needs blue-600. */
 .brand-blue { color: #60a5fa; }
-:root.theme-light .brand-blue { color: #2563eb; }
+:root:is(.theme-grey, .theme-light) .brand-blue { color: #2563eb; }
+:root.theme-grey, :root.theme-grey * { scrollbar-color: #8e96a3 transparent; }
+:root.theme-grey::-webkit-scrollbar-thumb, :root.theme-grey *::-webkit-scrollbar-thumb { background-color: #8e96a3; }
 :root.theme-light * { scrollbar-color: #ddd8cf transparent; }
 :root.theme-light *::-webkit-scrollbar-thumb { background-color: #ddd8cf; }
 

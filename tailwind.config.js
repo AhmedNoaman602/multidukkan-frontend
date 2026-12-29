@@ -3,10 +3,15 @@ import defaultColors from 'tailwindcss/colors'
 const rgb = (hex) => hex.slice(1).match(/../g).map(h => parseInt(h, 16)).join(' ')
 const GRAY_SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
 
-// Off-white theme: dark pages use the light end (50–400) of each palette for coloured
-// text. On paper-white those shades read from variables that point at the dark end.
+// Grey and off-white themes: dark pages use the light end (50–400) of each palette for
+// coloured text. On light pages those shades read from variables that point at the dark end.
 const TINTED = ['slate', 'red', 'orange', 'amber', 'yellow', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple']
 const LIGHT_SWAP = { 50: 900, 100: 800, 200: 800, 300: 700, 400: 700 }
+// Grey pages are darker than off-white ones, so coloured text goes deeper to reach 4.5:1.
+const GREY_SWAP = { 50: 900, 100: 900, 200: 900, 300: 900, 400: 900 }
+
+const swapTints = (swap) => Object.fromEntries(TINTED.flatMap(name =>
+  Object.entries(swap).map(([from, to]) => [`--${name}-${from}`, rgb(defaultColors[name][to])])))
 
 const tinted = Object.fromEntries(TINTED.map(name => [name, {
   ...defaultColors[name],
@@ -15,7 +20,7 @@ const tinted = Object.fromEntries(TINTED.map(name => [name, {
 }]))
 
 // Surfaces that keep their original colours whatever the theme: paper (print pages,
-// statement sheet), the dark login screens (.keep-dark) and, in off-white, solid
+// statement sheet), the dark login screens (.keep-dark) and solid
 // coloured buttons, whose white text and light sub-text must stay as they are.
 const PAPER = ['.keep-dark', '.bg-white']
 const SOLID = ['blue-500', 'blue-600', 'blue-700', 'red-500', 'red-600', 'red-700', 'green-500', 'green-600', 'green-700',
@@ -30,9 +35,9 @@ function themeIslands({ addBase }) {
     '--text-white': 'initial',
   }
   addBase({
-    ':root.theme-light': Object.fromEntries(TINTED.flatMap(name =>
-      Object.entries(LIGHT_SWAP).map(([from, to]) => [`--${name}-${from}`, rgb(defaultColors[name][to])]))),
-    [`:root:is(.theme-grey, .theme-light) :is(${PAPER.join(', ')}), :root.theme-light :is(${SOLID.join(', ')})`]: originalColours,
+    ':root.theme-light': swapTints(LIGHT_SWAP),
+    ':root.theme-grey': swapTints(GREY_SWAP),
+    [`:root:is(.theme-grey, .theme-light) :is(${[...PAPER, ...SOLID].join(', ')})`]: originalColours,
   })
 }
 
@@ -89,7 +94,7 @@ export default {
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
       },
-      // Only text: bg-white stays white (paper), text-white turns near-black in off-white.
+      // Only text: bg-white stays white (paper), text-white turns near-black in grey and off-white.
       textColor: {
         white: 'rgb(var(--text-white, 255 255 255) / <alpha-value>)',
       },
