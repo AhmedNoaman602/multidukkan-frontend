@@ -18,6 +18,7 @@ export default {
     stockTransfers: 'Transfers',
     returns: 'Returns',
     supplierReturns: 'Returns to suppliers',
+    paymentSheets: 'Payment sheets',
     cashSheet: 'Cash sheet',
     auditLog: 'Activity',
     settings: 'Settings',

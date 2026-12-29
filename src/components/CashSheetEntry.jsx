@@ -1,15 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from '../i18n/useTranslation'
+import CustomerSearchInput from './CustomerSearchInput'
 import NumberInput from './NumberInput'
+import SupplierSearchInput from './SupplierSearchInput'
+import { SHEET_KINDS } from './cash-sheets/kinds'
 import { PAYMENT_METHODS, entryProblem } from '../lib/cashSheet'
 
-const INPUT_CLASS = 'w-full px-3 py-2.5 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-blue-500 text-sm disabled:opacity-60'
+const PICKERS = { customers: CustomerSearchInput, suppliers: SupplierSearchInput }
 
-// The line where one payment is typed. `picker` is the party search box (customers today,
-// suppliers later); a new `resetKey` remounts it empty and focused for the next payment.
-export default function CashSheetEntry({ picker, placeholder, entry, editing, disabled, resetKey, onChange, onSubmit, onCancel }) {
+const FIELD_CLASS = 'w-full h-[42px] px-3 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-blue-500 text-sm disabled:opacity-60'
+
+// The line where one payment is typed. A new `resetKey` remounts the search box empty and focused
+// for the next payment.
+export default function CashSheetEntry({ of, entry, editing, disabled, resetKey, onChange, onSubmit, onCancel }) {
     const { t } = useTranslation()
-    const Picker = picker
+    const { party: partyLabel, noParty } = SHEET_KINDS[of]
+    const Picker = PICKERS[of]
     const amountRef = useRef(null)
     const [problem, setProblem] = useState(null)
 
@@ -18,6 +24,12 @@ export default function CashSheetEntry({ picker, placeholder, entry, editing, di
     useEffect(() => {
         if (editing) focusAmount()
     }, [editing])
+
+    // A payment brought back from the draft continues at its amount.
+    const [broughtBack] = useState(entry.party !== null)
+    useEffect(() => {
+        if (broughtBack) focusAmount()
+    }, [broughtBack])
 
     const change = (fields) => {
         setProblem(null)
@@ -41,12 +53,12 @@ export default function CashSheetEntry({ picker, placeholder, entry, editing, di
                 <div className={disabled ? 'pointer-events-none opacity-60' : ''}>
                     <Picker
                         key={resetKey}
-                        selected={entry.customer}
+                        selected={entry.party}
                         onSelect={(party) => {
-                            change({ customer: party && { id: party.id, name: party.name, code: party.code, phone: party.phone } })
+                            change({ party: party && { id: party.id, name: party.name, code: party.code, phone: party.phone } })
                             if (party) focusAmount()
                         }}
-                        placeholder={placeholder}
+                        placeholder={t(partyLabel)}
                         autoFocus
                     />
                 </div>
@@ -56,7 +68,7 @@ export default function CashSheetEntry({ picker, placeholder, entry, editing, di
                         onChange={e => change({ amount: e.target.value })}
                         disabled={disabled}
                         placeholder={t('cashSheet.amount')}
-                        className={INPUT_CLASS}
+                        className={FIELD_CLASS}
                     />
                 </div>
                 <select
@@ -64,7 +76,7 @@ export default function CashSheetEntry({ picker, placeholder, entry, editing, di
                     onChange={e => change({ method: e.target.value })}
                     disabled={disabled}
                     aria-label={t('cashSheet.method')}
-                    className={INPUT_CLASS}
+                    className={FIELD_CLASS}
                 >
                     {PAYMENT_METHODS.map(method => (
                         <option key={method} value={method}>{t(`enums.paymentMethod.${method}`)}</option>
@@ -89,7 +101,7 @@ export default function CashSheetEntry({ picker, placeholder, entry, editing, di
                     )}
                 </div>
             </form>
-            <p className="text-red-400 text-xs mt-2 min-h-4">{problem && t(`cashSheet.problem.${problem}`)}</p>
+            <p className="text-red-400 text-xs mt-2 min-h-4">{problem && t(problem === 'party' ? noParty : `cashSheet.problem.${problem}`)}</p>
         </>
     )
 }

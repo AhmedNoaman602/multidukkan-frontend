@@ -1,4 +1,4 @@
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import api from '../api/axios'
@@ -29,8 +29,14 @@ const navLinkClass = ({ isActive }) =>
         isActive ? 'bg-blue-600 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-800'
     }`
 
+// `also` is a second address the item covers, so it stays highlighted there too.
 function NavGroup({ title, items, onNavigate }) {
+    const { pathname } = useLocation()
+
     if (!items.length) return null
+
+    const linkClass = (item) => ({ isActive }) =>
+        navLinkClass({ isActive: isActive || Boolean(item.also && pathname.startsWith(item.also)) })
 
     return (
         <div className="mb-6">
@@ -41,7 +47,7 @@ function NavGroup({ title, items, onNavigate }) {
             )}
             <div className="flex flex-col gap-1">
                 {items.map(item => (
-                    <NavLink key={item.to} to={item.to} onClick={onNavigate} className={navLinkClass} data-tour={item.tour}>
+                    <NavLink key={item.to} to={item.to} onClick={onNavigate} className={linkClass(item)} data-tour={item.tour}>
                         <item.icon size={18} strokeWidth={1.75} className="shrink-0" />
                         <span>{item.label}</span>
                     </NavLink>
@@ -132,7 +138,7 @@ export default function Sidebar() {
             { to: '/returns', label: t('navigation.returns'), icon: Undo2 },
         ] },
         { title: t('navigation.groups.finance'), items: [
-            { to: '/cash-sheets', label: t('navigation.cashSheet'), icon: HandCoins },
+            { to: '/cash-sheets', also: '/supplier-sheets', label: t('navigation.paymentSheets'), icon: HandCoins },
             ...(canSeeExpenses ? [{ to: '/expenses', label: t('navigation.expenses'), icon: Wallet }] : []),
             ...(canSeeCostData ? [{ to: '/purchase-orders', label: t('navigation.purchaseOrders'), icon: ShoppingBag }] : []),
             ...(canSeeReports ? [{ to: '/reports', label: t('navigation.reports'), icon: BarChart3 }] : []),

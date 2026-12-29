@@ -4,11 +4,13 @@ import { readDraft } from '../../lib/draft'
 import { draftKey, readSheetDraft } from '../../lib/cashSheet'
 import { formatNumber } from '../../lib/format'
 import { todayDate } from '../../lib/paymentDate'
+import { pluralForm } from '../../lib/receipts'
+import { SHEET_KINDS } from './kinds'
 
 // A sheet typed but not saved yet, above the saved ones, so it is never forgotten.
-export default function CashSheetDraftBanner() {
-    const { t } = useTranslation()
-    const { rows, sheet } = readSheetDraft(readDraft(draftKey('customers')), todayDate())
+export default function CashSheetDraftBanner({ of }) {
+    const { t, lang } = useTranslation()
+    const { rows, sheet } = readSheetDraft(readDraft(draftKey(of)), todayDate())
 
     if (rows.length === 0) return null
 
@@ -19,10 +21,10 @@ export default function CashSheetDraftBanner() {
             <p className="text-yellow-300 text-sm">
                 {uncertain
                     ? t('cashSheet.previous.draftUncertain')
-                    : t('cashSheet.previous.draft', { count: formatNumber(rows.length) })}
+                    : t(`cashSheet.previous.draft.${pluralForm(rows.length, lang)}`, { count: formatNumber(rows.length) })}
             </p>
             <Link
-                to="/cash-sheets/create"
+                to={`${SHEET_KINDS[of].path}/create`}
                 className="px-3 py-1.5 bg-yellow-600 hover:bg-yellow-700 text-white text-sm font-medium rounded-lg transition-colors text-center"
             >
                 {t('cashSheet.previous.continueDraft')}

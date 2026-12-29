@@ -5,21 +5,23 @@ import LoadingSpinner from '../components/LoadingSpinner'
 import AmountInWords from '../components/invoice/AmountInWords'
 import InvoiceTotals from '../components/invoice/InvoiceTotals'
 import PrintedSheetTable from '../components/cash-sheets/PrintedSheetTable'
+import { SHEET_KINDS, countedLines } from '../components/cash-sheets/kinds'
 import { useUser } from '../hooks/useUser'
 import { useTranslation } from '../i18n/useTranslation'
 import { methodTotals, sheetTotal } from '../lib/cashSheet'
 import { formatDateTime, formatNumber } from '../lib/format'
 import { formatPaymentDay } from '../lib/paymentDate'
 
-// The printed paper for one saved sheet, in the same style as the return slip.
-export default function CashSheetPrint() {
+// The printed paper for one saved sheet, in the same style as the return slip. Cancelled payments are left out.
+export default function CashSheetPrint({ of }) {
     const { id } = useParams()
     const { t, lang } = useTranslation()
     const user = useUser()
+    const { path, queryKey, printTitle, readLine } = SHEET_KINDS[of]
 
     const { data: sheet, isLoading, isError } = useQuery({
-        queryKey: ['cash-sheets', id],
-        queryFn: () => api.get(`/cash-sheets/${id}`).then(res => res.data.data),
+        queryKey: [queryKey, id],
+        queryFn: () => api.get(`${path}/${id}`).then(res => res.data.data),
     })
 
     if (isLoading) return (
@@ -34,9 +36,10 @@ export default function CashSheetPrint() {
         </div>
     )
 
+    const lines = countedLines(sheet.lines.map(readLine))
     const totals = [
-        ...methodTotals(sheet.lines).map(({ method, total }) => ({ label: t(`enums.paymentMethod.${method}`), amount: total })),
-        { label: t('cashSheet.total'), amount: sheetTotal(sheet.lines), strong: true },
+        ...methodTotals(lines).map(({ method, total }) => ({ label: t(`enums.paymentMethod.${method}`), amount: total })),
+        { label: t('cashSheet.total'), amount: sheetTotal(lines), strong: true },
     ]
 
     return (
@@ -75,7 +78,7 @@ export default function CashSheetPrint() {
                 <div className="flex items-start justify-between mb-6">
                     <h1 className="text-2xl font-bold text-gray-900">{user.business_name}</h1>
                     <div className="text-end">
-                        <p className="text-2xl font-bold text-gray-900">{t('cashSheet.print.title')}</p>
+                        <p className="text-2xl font-bold text-gray-900">{t(printTitle)}</p>
                         <p className="text-gray-700 text-sm mt-1">{formatPaymentDay(sheet.sheet_date, lang)}</p>
                     </div>
                 </div>
@@ -87,14 +90,14 @@ export default function CashSheetPrint() {
                         {t('cashSheet.saved.enteredBy', { name: sheet.user?.name ?? '—', time: formatDateTime(sheet.created_at, lang) })}
                     </p>
                     <p className="text-gray-900 font-medium">
-                        {t('cashSheet.print.count', { count: formatNumber(sheet.lines.length) })}
+                        {t('cashSheet.print.count', { count: formatNumber(lines.length) })}
                     </p>
                 </div>
 
-                <PrintedSheetTable lines={sheet.lines} />
+                <PrintedSheetTable of={of} lines={lines} />
 
                 <InvoiceTotals rows={totals} />
-                <AmountInWords amount={sheetTotal(sheet.lines)} />
+                <AmountInWords amount={sheetTotal(lines)} />
 
                 <div className="border-t border-gray-200 mt-8 pt-4 text-center">
                     <p className="text-gray-400 text-xs">{user.business_name}</p>

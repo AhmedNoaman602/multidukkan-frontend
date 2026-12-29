@@ -175,7 +175,7 @@ export default function CustomerBalance() {
             <OrdersTable key={`orders-${id}`} of="customers" orders={data.orders} />
 
             {/* Payments */}
-            <ReceiptsTable key={id} customerId={id} />
+            <ReceiptsTable key={id} of="customers" id={id} />
 
             {/* Transaction History */}
             <h3 className="text-white font-semibold mb-3">{t('common.transactionHistory')}</h3>

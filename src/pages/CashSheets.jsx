@@ -6,6 +6,8 @@ import api from '../api/axios'
 import LoadingSpinner from '../components/LoadingSpinner'
 import CashSheetFilterBar from '../components/cash-sheets/CashSheetFilterBar'
 import CashSheetDraftBanner from '../components/cash-sheets/CashSheetDraftBanner'
+import SheetTabs from '../components/cash-sheets/SheetTabs'
+import { SHEET_KINDS } from '../components/cash-sheets/kinds'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
 import { emptyFilter, filterParams, isFiltered } from '../lib/cashSheetFilters'
@@ -14,17 +16,18 @@ import { formatPaymentDay } from '../lib/paymentDate'
 
 const COLUMNS = ['date', 'lines', 'total', 'user', 'savedAt']
 
-// Saved cash sheets, newest first, like the orders list: pick a date, open the exact sheet.
-export default function CashSheets() {
+// Saved sheets of customers or suppliers, newest first, like the orders list: pick a date, open the exact sheet.
+export default function CashSheets({ of }) {
     const { t, lang, dir } = useTranslation()
+    const { path, queryKey } = SHEET_KINDS[of]
     const { showToast } = useToast()
     const navigate = useNavigate()
     const [filter, setFilter] = useState(emptyFilter)
     const [page, setPage] = useState(1)
 
     const { data, isLoading, isError } = useQuery({
-        queryKey: ['cash-sheets', { filter, page }],
-        queryFn: () => api.get('/cash-sheets', { params: filterParams(filter, page) }).then(res => res.data),
+        queryKey: [queryKey, { filter, page }],
+        queryFn: () => api.get(path, { params: filterParams(filter, page) }).then(res => res.data),
         placeholderData: keepPreviousData,
     })
 
@@ -42,59 +45,61 @@ export default function CashSheets() {
     const PrevIcon = dir === 'rtl' ? ChevronRight : ChevronLeft
     const NextIcon = dir === 'rtl' ? ChevronLeft : ChevronRight
 
-    if (isLoading) return <LoadingSpinner />
-
     return (
         <div>
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                 <h2 className="text-2xl font-bold text-white">{t('cashSheet.previous.title')}</h2>
                 <button
-                    onClick={() => navigate('/cash-sheets/create')}
+                    onClick={() => navigate(`${path}/create`)}
                     className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
                 >
                     {t('cashSheet.previous.newSheet')}
                 </button>
             </div>
 
-            <CashSheetDraftBanner />
+            <SheetTabs of={of}>
+                <CashSheetDraftBanner of={of} />
 
-            <div className="mb-4">
-                <CashSheetFilterBar filter={filter} onChange={changeFilter} />
-            </div>
+                <div className="mb-4">
+                    <CashSheetFilterBar filter={filter} onChange={changeFilter} />
+                </div>
 
-            <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-x-auto">
-                <table className="w-full">
-                    <thead className="bg-gray-800">
-                        <tr>
-                            {COLUMNS.map(column => (
-                                <th key={column} className="px-4 py-3 text-start text-xs font-medium text-gray-400 tracking-wider">
-                                    {t(`cashSheet.previous.columns.${column}`)}
-                                </th>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-800">
-                        {sheets.map(sheet => (
-                            <tr
-                                key={sheet.id}
-                                onClick={() => navigate(`/cash-sheets/${sheet.id}`)}
-                                className="hover:bg-gray-800/50 cursor-pointer transition-colors"
-                            >
-                                <td className="px-4 py-3 text-white text-sm">{formatPaymentDay(sheet.sheet_date, lang)}</td>
-                                <td className="px-4 py-3 text-gray-300 text-sm">{formatNumber(sheet.lines_count)}</td>
-                                <td className="px-4 py-3 text-white text-sm font-medium">{formatCurrency(sheet.total, lang)}</td>
-                                <td className="px-4 py-3 text-gray-400 text-sm">{sheet.user?.name}</td>
-                                <td className="px-4 py-3 text-gray-400 text-sm">{formatDateTime(sheet.created_at, lang)}</td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-                {sheets.length === 0 && (
-                    <p className="text-gray-500 text-sm py-8 text-center">
-                        {isFiltered(filter) ? t('cashSheet.previous.empty') : t('cashSheet.previous.emptyAll')}
-                    </p>
+                {isLoading ? <LoadingSpinner /> : (
+                    <div className="border border-gray-800 rounded-lg overflow-x-auto">
+                        <table className="w-full">
+                            <thead className="bg-gray-800">
+                                <tr>
+                                    {COLUMNS.map(column => (
+                                        <th key={column} className="px-4 py-3 text-start text-xs font-medium text-gray-400 tracking-wider">
+                                            {t(`cashSheet.previous.columns.${column}`)}
+                                        </th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-800">
+                                {sheets.map(sheet => (
+                                    <tr
+                                        key={sheet.id}
+                                        onClick={() => navigate(`${path}/${sheet.id}`)}
+                                        className="hover:bg-gray-800/50 cursor-pointer transition-colors"
+                                    >
+                                        <td className="px-4 py-3 text-white text-sm">{formatPaymentDay(sheet.sheet_date, lang)}</td>
+                                        <td className="px-4 py-3 text-gray-300 text-sm">{formatNumber(sheet.lines_count)}</td>
+                                        <td className="px-4 py-3 text-white text-sm font-medium">{formatCurrency(sheet.total, lang)}</td>
+                                        <td className="px-4 py-3 text-gray-400 text-sm">{sheet.user?.name}</td>
+                                        <td className="px-4 py-3 text-gray-400 text-sm">{formatDateTime(sheet.created_at, lang)}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                        {sheets.length === 0 && (
+                            <p className="text-gray-500 text-sm py-8 text-center">
+                                {isFiltered(filter) ? t('cashSheet.previous.empty') : t('cashSheet.previous.emptyAll')}
+                            </p>
+                        )}
+                    </div>
                 )}
-            </div>
+            </SheetTabs>
 
             {lastPage > 1 && (
                 <div className="flex justify-between items-center mt-4">

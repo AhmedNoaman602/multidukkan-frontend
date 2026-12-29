@@ -13,7 +13,7 @@ export default function CashSheetRow({ row, number, locked, editing, latest, onE
     return (
         <div className={`grid ${COLUMNS} gap-x-3 gap-y-1 items-center px-2 py-2 rounded-lg border-b border-gray-800 text-sm ${tint}`}>
             <span className="text-gray-500">{number}</span>
-            <span className="text-white truncate">{row.customer.name}</span>
+            <span className="text-white truncate">{row.party.name}</span>
             <span className="text-white font-medium">{formatCurrency(Number(row.amount))}</span>
             <span className="text-gray-400 col-start-2 md:col-start-auto">{t(`enums.paymentMethod.${row.method}`)}</span>
             <span className="text-xs text-red-400 col-start-2 md:col-start-auto">{row.message}</span>
