@@ -5,65 +5,31 @@ import api from '../api/axios'
 import BackButton from '../components/BackButton'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
-import CustomerSearchInput from '../components/CustomerSearchInput'
 import CashSheetEntry from '../components/CashSheetEntry'
 import CashSheetTotals from '../components/CashSheetTotals'
 import CashSheetRow from '../components/CashSheetRow'
 import CashSheetSaveBar from '../components/CashSheetSaveBar'
+import SheetTabs from '../components/cash-sheets/SheetTabs'
+import { SHEET_KINDS } from '../components/cash-sheets/kinds'
 import PaymentDateField from '../components/PaymentDateField'
 import { usePastDateConfirm } from '../hooks/usePastDateConfirm'
 import { readDraft } from '../lib/draft'
 import { formatCurrency } from '../lib/format'
 import { todayDate } from '../lib/paymentDate'
+import { pluralForm } from '../lib/receipts'
 import {
     addRow, afterSheetError, draftKey, emptyEntry, isLocked, newSheet, readSheetDraft,
     removeRow, sheetRequest, sheetTotal, startSaving, updateRow,
 } from '../lib/cashSheet'
 
-// The supplier tab joins once supplier payments take an Idempotency-Key (plan slices 2 + 3).
-const TABS = [{ id: 'customers', picker: CustomerSearchInput }]
-
-export default function CashSheet() {
-    const { t } = useTranslation()
-    const [tabId, setTabId] = useState(TABS[0].id)
-    const tab = TABS.find(item => item.id === tabId)
-
-    return (
-        <div className="pb-24">
-            <div className="mb-4">
-                <BackButton label={t('cashSheet.saved.back')} to="/cash-sheets" />
-            </div>
-            <h2 className="text-2xl font-bold text-white mb-2">{t('cashSheet.title')}</h2>
-            <p className="text-gray-400 text-sm mb-6">{t('cashSheet.hint')}</p>
-
-            {TABS.length > 1 && (
-                <div className="flex gap-2 mb-4">
-                    {TABS.map(item => (
-                        <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => setTabId(item.id)}
-                            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                                item.id === tabId ? 'bg-blue-600 text-white' : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-                            }`}
-                        >
-                            {t(`cashSheet.tabs.${item.id}`)}
-                        </button>
-                    ))}
-                </div>
-            )}
-
-            <SheetTab key={tab.id} tab={tab} />
-        </div>
-    )
-}
-
-function SheetTab({ tab }) {
-    const { t } = useTranslation()
+// Types and saves one sheet, for customers or suppliers. Each side keeps its own unsaved draft.
+export default function CashSheet({ of }) {
+    const { t, lang } = useTranslation()
     const { showToast } = useToast()
     const queryClient = useQueryClient()
     const navigate = useNavigate()
-    const storageKey = draftKey(tab.id)
+    const kind = SHEET_KINDS[of]
+    const storageKey = draftKey(of)
 
     const [draft] = useState(() => readSheetDraft(readDraft(storageKey), todayDate()))
     const [rows, setRows] = useState(draft.rows)
@@ -101,7 +67,7 @@ function SheetTab({ tab }) {
 
     const startEdit = (row) => {
         setEditingId(row.id)
-        setEntry({ customer: row.customer, amount: row.amount, method: row.method })
+        setEntry({ party: row.party, amount: row.amount, method: row.method })
     }
 
     const handleRemove = (row) => {
@@ -115,15 +81,15 @@ function SheetTab({ tab }) {
         setDateError(null)
         setMessage(null)
 
-        const request = sheetRequest(rows, sending)
+        const request = sheetRequest(rows, sending, kind)
         try {
             const res = await api.post(request.url, request.body, { headers: { 'Idempotency-Key': request.key } })
-            showToast(t('cashSheet.savedAll', { count: rows.length, amount: formatCurrency(sheetTotal(rows)) }), 'success')
+            showToast(t(`cashSheet.savedAll.${pluralForm(rows.length, lang)}`, { count: rows.length, amount: formatCurrency(sheetTotal(rows)) }), 'success')
             setRows([])
             setSheet(newSheet(todayDate()))
             setLatestId(null)
             queryClient.invalidateQueries()
-            navigate(`/cash-sheets/${res.data.data.id}`)
+            navigate(`${kind.path}/${res.data.data.id}`)
         } catch (err) {
             const after = afterSheetError(rows, sending, err)
             setRows(after.rows)
@@ -148,16 +114,21 @@ function SheetTab({ tab }) {
     const newestFirst = rows.map((row, index) => ({ row, number: index + 1 })).reverse()
 
     return (
-        <>
-            <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+        <div className="pb-24">
+            <div className="mb-4">
+                <BackButton label={t('cashSheet.saved.back')} to={kind.path} />
+            </div>
+            <h2 className="text-2xl font-bold text-white mb-2">{t(kind.newTitle)}</h2>
+            <p className="text-gray-400 text-sm mb-6">{t(kind.hint)}</p>
+
+            <SheetTabs of={of} page="/create">
                 <div className="max-w-xs mb-4">
                     <PaymentDateField value={sheet.date} onChange={changeDate} disabled={locked} />
                     {dateError && <p className="text-red-400 text-xs mt-1">{dateError}</p>}
                 </div>
 
                 <CashSheetEntry
-                    picker={tab.picker}
-                    placeholder={t(`cashSheet.party.${tab.id}`)}
+                    of={of}
                     entry={entry}
                     editing={editingId !== null}
                     disabled={locked}
@@ -185,7 +156,7 @@ function SheetTab({ tab }) {
                         />
                     ))
                 )}
-            </div>
+            </SheetTabs>
 
             <CashSheetSaveBar
                 sheet={sheet}
@@ -195,6 +166,6 @@ function SheetTab({ tab }) {
                 onSave={handleSave}
             />
             {pastDateModal}
-        </>
+        </div>
     )
 }

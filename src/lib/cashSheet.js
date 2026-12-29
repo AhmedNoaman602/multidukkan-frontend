@@ -1,12 +1,13 @@
-// The daily cash sheet: payments are typed one at a time in an entry line, collected in a list,
-// and the whole sheet is saved in one POST /cash-sheets with one Idempotency-Key: every line or none.
+// The daily payment sheet: payments are typed one at a time in an entry line, collected in a list,
+// and the whole sheet is saved in one POST with one Idempotency-Key: every line or none.
+// `party` is who the payment is with: a customer or a supplier.
 
 import { isUncertainFailure, randomKey } from './paymentAttempt.js'
 import { roundTotal } from './money.js'
 
 export const PAYMENT_METHODS = ['cash', 'bank_transfer', 'instapay', 'vodafone_cash', 'orange_cash', 'check']
 
-export const emptyEntry = (method = 'cash') => ({ customer: null, amount: '', method })
+export const emptyEntry = (method = 'cash') => ({ party: null, amount: '', method })
 
 // Where a tab's unsaved sheet waits in sessionStorage; the saved-sheets list reads it too.
 export const draftKey = (tabId) => `cashSheet:${tabId}`
@@ -14,14 +15,14 @@ export const draftKey = (tabId) => `cashSheet:${tabId}`
 const amountOf = (row) => Number(row.amount)
 
 export function entryProblem(entry) {
-    if (!entry.customer) return 'customer'
+    if (!entry.party) return 'party'
     if (!(amountOf(entry) > 0)) return 'amount'
     if (!PAYMENT_METHODS.includes(entry.method)) return 'method'
     return null
 }
 
 // A row's message is the server's reason for refusing that line.
-const fromEntry = (entry) => ({ customer: entry.customer, amount: entry.amount, method: entry.method })
+const fromEntry = (entry) => ({ party: entry.party, amount: entry.amount, method: entry.method })
 
 export const addRow = (rows, entry, newId = randomKey) =>
     [...rows, { id: newId(), ...fromEntry(entry), message: null }]
@@ -49,12 +50,12 @@ export const isLocked = (sheet) => sheet.status !== 'editing'
 export const startSaving = (sheet, newKey = randomKey) => ({ ...sheet, status: 'saving', key: sheet.key ?? newKey() })
 
 // The date is always sent, even today's, so a retry after midnight keeps the sheet on its own day.
-export function sheetRequest(rows, sheet) {
+export function sheetRequest(rows, sheet, { path, idField }) {
     return {
-        url: '/cash-sheets',
+        url: path,
         body: {
             sheet_date: sheet.date,
-            lines: rows.map(row => ({ customer_id: row.customer.id, amount: roundTotal(amountOf(row)), method: row.method })),
+            lines: rows.map(row => ({ [idField]: row.party.id, amount: roundTotal(amountOf(row)), method: row.method })),
         },
         key: sheet.key,
     }
@@ -92,9 +93,12 @@ export function afterSheetError(rows, sheet, err) {
     }
 }
 
+// Older drafts kept the customer under `customer`.
+const fromDraft = ({ customer, ...row }) => ({ ...row, party: row.party ?? customer })
+
 // Only a sheet that may already be saved keeps its date and key; any other draft starts again at today.
 export function readSheetDraft(draft, today) {
-    const rows = Array.isArray(draft?.rows) ? draft.rows : []
+    const rows = Array.isArray(draft?.rows) ? draft.rows.map(fromDraft) : []
     const sheet = draft?.sheet
     const unsettled = ['saving', 'uncertain'].includes(sheet?.status) && sheet.key
 

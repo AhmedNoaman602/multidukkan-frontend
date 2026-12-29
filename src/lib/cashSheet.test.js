@@ -4,17 +4,19 @@ import {
     addRow, afterSheetError, emptyEntry, entryProblem, isLocked, methodTotals, newSheet,
     readSheetDraft, removeRow, sheetRequest, sheetTotal, startSaving, updateRow,
 } from './cashSheet.js'
+import { SHEET_KINDS } from '../components/cash-sheets/kinds.js'
 
 let n = 0
 const id = () => `id-${++n}`
 const hassan = { id: 7, name: 'حسن' }
 const mona = { id: 9, name: 'منى' }
-const entry = (fields = {}) => ({ ...emptyEntry(), customer: hassan, amount: '100', ...fields })
+const { customers, suppliers } = SHEET_KINDS
+const entry = (fields = {}) => ({ ...emptyEntry(), party: hassan, amount: '100', ...fields })
 const row = (fields = {}) => ({ ...addRow([], entry(), id)[0], ...fields })
 const err = (status, data = {}) => (status === null ? { message: 'Network Error' } : { response: { status, data } })
 
-test('an entry needs a customer, an amount above zero and a known method', () => {
-    assert.equal(entryProblem(emptyEntry()), 'customer')
+test('an entry needs a customer or supplier, an amount above zero and a known method', () => {
+    assert.equal(entryProblem(emptyEntry()), 'party')
     assert.equal(entryProblem(entry({ amount: '' })), 'amount')
     assert.equal(entryProblem(entry({ amount: '0' })), 'amount')
     assert.equal(entryProblem(entry({ method: 'credit' })), 'method')
@@ -58,9 +60,9 @@ test('the totals add every row, and per method in a fixed order', () => {
 })
 
 test('the whole sheet is one request: the date always, the lines in typed order, rounded to piasters', () => {
-    const rows = [row({ amount: '120.555', method: 'instapay' }), row({ customer: mona, amount: '50' })]
+    const rows = [row({ amount: '120.555', method: 'instapay' }), row({ party: mona, amount: '50' })]
     const sheet = { status: 'saving', key: 'k-1', date: '2026-12-20' }
-    assert.deepEqual(sheetRequest(rows, sheet), {
+    assert.deepEqual(sheetRequest(rows, sheet, customers), {
         url: '/cash-sheets',
         body: {
             sheet_date: '2026-12-20',
@@ -71,6 +73,12 @@ test('the whole sheet is one request: the date always, the lines in typed order,
         },
         key: 'k-1',
     })
+})
+
+test('a suppliers sheet goes to its own address with supplier ids', () => {
+    const request = sheetRequest([row()], { status: 'saving', key: 'k-1', date: '2026-12-20' }, suppliers)
+    assert.equal(request.url, '/supplier-sheets')
+    assert.deepEqual(request.body.lines, [{ supplier_id: 7, amount: 100, method: 'cash' }])
 })
 
 test('saving locks the sheet and keeps the key it already had', () => {
@@ -137,6 +145,17 @@ test('a reloaded draft keeps its rows; a sheet caught mid-save comes back uncert
         readSheetDraft({ rows, sheet: { status: 'uncertain', key: 'k-1', date: '2026-12-18' } }, '2026-12-20').sheet,
         { status: 'uncertain', key: 'k-1', date: '2026-12-18' },
     )
+})
+
+test('a draft typed before suppliers had sheets still opens, and its retry sends the same request', () => {
+    const old = { rows: [{ id: 'a', customer: hassan, amount: '100', method: 'cash', message: null }], sheet: { status: 'uncertain', key: 'k-1', date: '2026-12-18' } }
+    const { rows, sheet } = readSheetDraft(old, '2026-12-20')
+    assert.deepEqual(rows, [{ id: 'a', party: hassan, amount: '100', method: 'cash', message: null }])
+    assert.deepEqual(sheetRequest(rows, sheet, customers), {
+        url: '/cash-sheets',
+        body: { sheet_date: '2026-12-18', lines: [{ customer_id: 7, amount: 100, method: 'cash' }] },
+        key: 'k-1',
+    })
 })
 
 test('otherwise the date starts again at today', () => {

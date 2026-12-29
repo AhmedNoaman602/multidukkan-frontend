@@ -405,13 +405,13 @@ export default function App() {
                     <Route path="/cash-sheets" element={
                         <PrivateRoute>
                             <Sidebar />
-                            <Layout><CashSheets /></Layout>
+                            <Layout><CashSheets key="customers" of="customers" /></Layout>
                         </PrivateRoute>
                     } />
                     <Route path="/cash-sheets/create" element={
                         <PrivateRoute>
                             <Sidebar />
-                            <Layout><CashSheet /></Layout>
+                            <Layout><CashSheet key="customers" of="customers" /></Layout>
                         </PrivateRoute>
                     } />
                     <Route path="/cash-sheets/:id" element={
@@ -423,6 +423,22 @@ export default function App() {
                     <Route path="/cash-sheets/:id/print" element={
                         <PrivateRoute>
                             <CashSheetPrint of="customers" />
+                        </PrivateRoute>
+                    } />
+                    <Route path="/supplier-sheets" element={
+                        <PrivateRoute>
+                            <RoleRoute allow={canViewCostData}>
+                                <Sidebar />
+                                <Layout><CashSheets key="suppliers" of="suppliers" /></Layout>
+                            </RoleRoute>
+                        </PrivateRoute>
+                    } />
+                    <Route path="/supplier-sheets/create" element={
+                        <PrivateRoute>
+                            <RoleRoute allow={canViewCostData}>
+                                <Sidebar />
+                                <Layout><CashSheet key="suppliers" of="suppliers" /></Layout>
+                            </RoleRoute>
                         </PrivateRoute>
                     } />
                     <Route path="/supplier-sheets/:id" element={

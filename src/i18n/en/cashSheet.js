@@ -1,13 +1,11 @@
 export default {
     title: 'Cash sheet',
     hint: "Pick the customer, type the amount and press Enter: the payment drops into the list. Check the totals, then save all. The money pays the customer's oldest invoices first, and anything left becomes credit.",
+    supplierTitle: 'Supplier payments sheet',
+    supplierHint: "Pick the supplier, type the amount and press Enter: the payment drops into the list. Check the totals, then save all. The money pays the supplier's oldest purchases first, and anything left becomes our credit with them.",
     tabs: {
-        customers: 'Customers',
-        suppliers: 'Suppliers',
-    },
-    party: {
-        customers: 'Customer',
-        suppliers: 'Supplier',
+        customers: 'From customers',
+        suppliers: 'To suppliers',
     },
     amount: 'Amount',
     method: 'Method',
@@ -21,11 +19,15 @@ export default {
     total: 'Total',
     saveAll: 'Save all ({count})',
     saving: 'Saving...',
-    savedAll: '{count} payments saved, total {amount}',
+    // Keys are the plural forms of the language (Intl.PluralRules).
+    savedAll: {
+        one: '1 payment saved, total {amount}',
+        other: '{count} payments saved, total {amount}',
+    },
     retry: 'Retry',
     uncertain: "We couldn't confirm the sheet was saved. Press Retry; it won't be recorded twice.",
     previous: {
-        title: 'Cash sheets',
+        title: 'Payment sheets',
         newSheet: 'New sheet',
         filterLabel: 'Date:',
         modes: {
@@ -45,7 +47,10 @@ export default {
         empty: 'No sheets for this date.',
         emptyAll: 'No sheet has been saved yet.',
         loadFailed: "Couldn't load the sheets.",
-        draft: 'You have a sheet that is not saved yet ({count} payments).',
+        draft: {
+            one: 'You have a sheet that is not saved yet (1 payment).',
+            other: 'You have a sheet that is not saved yet ({count} payments).',
+        },
         draftUncertain: "We couldn't confirm the last sheet was saved. Open it and press Retry.",
         continueDraft: 'Continue the sheet',
     },
@@ -69,6 +74,7 @@ export default {
     },
     problem: {
         customer: 'Pick a customer',
+        supplier: 'Pick a supplier',
         amount: 'Enter an amount',
         method: 'Pick a method',
     },

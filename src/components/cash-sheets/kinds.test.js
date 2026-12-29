@@ -6,6 +6,21 @@ import enCashSheet from '../../i18n/en/cashSheet.js'
 import enCommon from '../../i18n/en/common.js'
 import { methodTotals, sheetTotal } from '../../lib/cashSheet.js'
 import { SHEET_KINDS, countedLines } from './kinds.js'
+import { pluralForm } from '../../lib/receipts.js'
+import arSheet from '../../i18n/ar/cashSheet.js'
+import enSheet from '../../i18n/en/cashSheet.js'
+
+test('the texts that count payments have a form for every number', () => {
+    for (const count of [1, 2, 3, 10, 11, 100, 102, 200]) {
+        for (const [lang, sheet] of [['ar', arSheet], ['en', enSheet]]) {
+            const form = pluralForm(count, lang)
+            assert.equal(typeof sheet.previous.draft[form], 'string', `draft ${lang} ${count}`)
+            assert.equal(typeof sheet.savedAll[form], 'string', `savedAll ${lang} ${count}`)
+        }
+    }
+    assert.match(enSheet.previous.draft[pluralForm(1, 'en')], /1 payment\b/)
+    assert.match(arSheet.previous.draft[pluralForm(3, 'ar')], /دفعات/)
+})
 
 const supplierLine = (id, amount, { cancelled = false, method = 'cash' } = {}) => ({
     id,

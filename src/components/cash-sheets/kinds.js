@@ -6,6 +6,10 @@ export const SHEET_KINDS = {
     customers: {
         path: '/cash-sheets',
         queryKey: 'cash-sheets',
+        idField: 'customer_id',
+        newTitle: 'cashSheet.title',
+        hint: 'cashSheet.hint',
+        noParty: 'cashSheet.problem.customer',
         party: 'common.customer',
         credit: 'cashSheet.saved.credit',
         printTitle: 'cashSheet.print.title',
@@ -31,6 +35,10 @@ export const SHEET_KINDS = {
     suppliers: {
         path: '/supplier-sheets',
         queryKey: 'supplier-sheets',
+        idField: 'supplier_id',
+        newTitle: 'cashSheet.supplierTitle',
+        hint: 'cashSheet.supplierHint',
+        noParty: 'cashSheet.problem.supplier',
         party: 'common.supplier',
         credit: 'cashSheet.saved.supplierCredit',
         printTitle: 'cashSheet.print.supplierTitle',
