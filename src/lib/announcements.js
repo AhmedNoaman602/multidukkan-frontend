@@ -6,12 +6,12 @@
 
 export const ANNOUNCEMENTS = [
     {
-        id: 'themes-2026-12',
+        id: 'grey-theme-2026-12',
         roles: ['tenant_admin', 'store_manager'],
         target: 'settings',
         mobileTarget: 'menu',
         to: '/settings?tab=appearance',
-        textKey: 'common.announcements.themes',
+        textKey: 'common.announcements.greyTheme',
         until: '2027-03-01',
     },
 ]

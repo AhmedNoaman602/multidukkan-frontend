@@ -126,11 +126,11 @@ export default {
 
     // "New" — shown once per device, pointing at where the feature lives (components/Spotlight.jsx)
     announcements: {
-        themes: {
+        greyTheme: {
             badge: 'New',
-            title: 'You can change the app’s colours',
-            body: 'Dark, grey or off-white, in Settings → Appearance.',
-            bodyMobile: 'Dark, grey or off-white: menu → Settings → Appearance.',
+            title: 'The grey theme has a new look',
+            body: 'Light grey with dark text: clearer and easier on the eyes. Choose it in Settings, then Appearance.',
+            bodyMobile: 'Light grey with dark text: clearer and easier on the eyes. Choose it from the menu: Settings, then Appearance.',
             show: 'Show me',
             later: 'Not now',
         },
