@@ -89,7 +89,7 @@ function ChatWidgetGuard() {
     const isReportPrint = location.pathname === '/reports/print'
     const isReturnSlip = /^\/(supplier-)?returns\/[^/]+\/slip$/.test(location.pathname)
     const isStatementPrint = /^\/(customers|suppliers)\/[^/]+\/statement\/print$/.test(location.pathname)
-    const isCashSheetPrint = /^\/cash-sheets\/[^/]+\/print$/.test(location.pathname)
+    const isCashSheetPrint = /^\/(cash|supplier)-sheets\/[^/]+\/print$/.test(location.pathname)
 
     if (
         hiddenRoutes.includes(location.pathname) ||
@@ -417,12 +417,27 @@ export default function App() {
                     <Route path="/cash-sheets/:id" element={
                         <PrivateRoute>
                             <Sidebar />
-                            <Layout><CashSheetDetail /></Layout>
+                            <Layout><CashSheetDetail of="customers" /></Layout>
                         </PrivateRoute>
                     } />
                     <Route path="/cash-sheets/:id/print" element={
                         <PrivateRoute>
-                            <CashSheetPrint />
+                            <CashSheetPrint of="customers" />
+                        </PrivateRoute>
+                    } />
+                    <Route path="/supplier-sheets/:id" element={
+                        <PrivateRoute>
+                            <RoleRoute allow={canViewCostData}>
+                                <Sidebar />
+                                <Layout><CashSheetDetail of="suppliers" /></Layout>
+                            </RoleRoute>
+                        </PrivateRoute>
+                    } />
+                    <Route path="/supplier-sheets/:id/print" element={
+                        <PrivateRoute>
+                            <RoleRoute allow={canViewCostData}>
+                                <CashSheetPrint of="suppliers" />
+                            </RoleRoute>
                         </PrivateRoute>
                     } />
                     <Route path="/cash-sheet" element={<Navigate to="/cash-sheets/create" replace />} />

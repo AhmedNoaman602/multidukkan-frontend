@@ -57,12 +57,14 @@ export default {
         cancelled: 'ملغاة',
         refunded: 'استُرد {amount}',
         credit: 'رصيد للعميل {amount}',
+        supplierCredit: 'رصيد لنا عند المورد {amount}',
         back: 'كل الكشوف',
         notFound: 'لم يُعثر على هذا الكشف.',
     },
     print: {
         button: '🖨️ طباعة',
         title: 'كشف تحصيل',
+        supplierTitle: 'كشف مدفوعات الموردين',
         count: 'عدد الدفعات: {count}',
     },
     problem: {

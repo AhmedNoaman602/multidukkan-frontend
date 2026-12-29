@@ -6,6 +6,7 @@ export const KINDS = {
         searchPlaceholder: 'customers.receipts.searchPlaceholder',
         editHint: 'customers.receipts.editHint',
         fromSheet: 'customers.receipts.fromSheet',
+        canOpenSheet: sheet => sheet.can_view,
         // Every page that shows this money.
         refresh: ['customers', 'orders', 'cash-sheets', 'dashboard', 'reports', 'audit-log'],
         paid: receipt => receipt.invoices,
@@ -18,7 +19,9 @@ export const KINDS = {
         searchPlaceholder: 'common.searchInvoiceOrAmount',
         editHint: 'suppliers.receipts.editHint',
         fromSheet: 'suppliers.receipts.fromSheet',
-        refresh: ['suppliers', 'purchase-orders', 'dashboard', 'reports', 'audit-log'],
+        // Whoever sees a supplier's payments is the owner, who sees every supplier sheet.
+        canOpenSheet: () => true,
+        refresh: ['suppliers', 'purchase-orders', 'supplier-sheets', 'dashboard', 'reports', 'audit-log'],
         paid: receipt => receipt.purchases,
         // credit_amount leaves cancelled credit out, and the row must still show it.
         credit: receipt => Number(receipt.credit?.amount ?? 0),

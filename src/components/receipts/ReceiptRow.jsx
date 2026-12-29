@@ -4,6 +4,8 @@ import { ChevronDown } from 'lucide-react'
 import { useTranslation } from '../../i18n/useTranslation'
 import { formatCurrency, formatDate, formatIdentifier } from '../../lib/format'
 import { isCancelled, pluralForm } from '../../lib/receipts'
+import { SHEET_KINDS } from '../cash-sheets/kinds'
+import CancelReceiptButton from './CancelReceiptButton'
 import CustomerPaymentSplit from './CustomerPaymentSplit'
 import EditReceiptButton from './EditReceiptButton'
 import LastChange from './LastChange'
@@ -35,7 +37,7 @@ export default function ReceiptRow({ of, receipt, editColumn, onEdit, onCancel }
                     <span className="text-gray-400 col-start-2 md:col-start-auto">{t(`enums.paymentMethod.${receipt.method}`)}</span>
                     <span className="flex flex-wrap items-center gap-2 text-gray-400 col-start-2 col-span-2 md:col-start-auto md:col-span-1">
                         {summary}
-                        {receipt.edited && (
+                        {receipt.edited && !isCancelled(receipt) && (
                             <span className="text-xs px-2 py-0.5 rounded bg-yellow-500/20 text-yellow-400">{t('customers.receipts.edited')}</span>
                         )}
                     </span>
@@ -53,7 +55,6 @@ export default function ReceiptRow({ of, receipt, editColumn, onEdit, onCancel }
 
 function ReceiptDetails({ of, id, receipt, onCancel }) {
     const { t } = useTranslation()
-    const canCancel = of === 'suppliers' && receipt.can_edit && !isCancelled(receipt)
 
     return (
         <div id={id} className="px-4 py-3 md:ps-12 bg-gray-800/40 text-sm space-y-2">
@@ -69,12 +70,7 @@ function ReceiptDetails({ of, id, receipt, onCancel }) {
                 {receipt.sheet && <SheetName of={of} sheet={receipt.sheet} />}
                 <LastChange receipt={receipt} />
             </div>
-            {canCancel && (
-                <button type="button" onClick={() => onCancel(receipt)}
-                    className="px-3 py-1.5 border border-orange-500/40 hover:bg-orange-500/10 text-orange-400 text-sm rounded-lg transition-colors">
-                    {t('suppliers.receipts.cancel.title')}
-                </button>
-            )}
+            <CancelReceiptButton of={of} receipt={receipt} onCancel={onCancel} />
         </div>
     )
 }
@@ -85,8 +81,8 @@ function SheetName({ of, sheet }) {
 
     return (
         <p>
-            {sheet.can_view
-                ? <Link to={`/cash-sheets/${sheet.id}`} className="text-blue-400 hover:text-blue-300">{name}</Link>
+            {KINDS[of].canOpenSheet(sheet)
+                ? <Link to={`${SHEET_KINDS[of].path}/${sheet.id}`}className="text-blue-400 hover:text-blue-300">{name}</Link>
                 : name}
         </p>
     )

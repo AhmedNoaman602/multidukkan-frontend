@@ -57,12 +57,14 @@ export default {
         cancelled: 'Cancelled',
         refunded: '{amount} refunded',
         credit: 'Customer credit {amount}',
+        supplierCredit: 'Our credit with the supplier {amount}',
         back: 'All sheets',
         notFound: "This sheet couldn't be found.",
     },
     print: {
         button: '🖨️ Print',
         title: 'Cash sheet',
+        supplierTitle: 'Supplier payments sheet',
         count: 'Payments: {count}',
     },
     problem: {
