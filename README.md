@@ -68,17 +68,17 @@ Three tenant roles, matching the backend:
 
 Currently reflected in the client:
 
-- **Route guards** — reports and the report print view, and all supplier and purchase-order routes, are wrapped in `RoleRoute` and redirect to the dashboard for users without the matching capability.
+- **Route guards** — reports, supplier and purchase-order pages, account statements and stock transfers are wrapped in `RoleRoute` and redirect to the dashboard for users without the matching capability.
 - **Navigation visibility** — the sidebar omits links to areas the user cannot open.
 - **Conditional UI** — cost price and profit margin columns are hidden on the product list, the product detail page, and the order profit summary for users without cost-data access.
 
-`src/lib/permissions.js` holds the two predicates the client checks, deliberately mirroring the server's `view-cost-data` and `view-reports` gates.
+`src/lib/permissions.js` holds the predicates the client checks, each deliberately mirroring a gate or policy on the server, such as `view-cost-data` and `view-reports`.
 
 ---
 
 ## Internationalization
 
-**Arabic and English**, with Arabic as the default. Translations live in `src/i18n/{ar,en}/`, split across 20 namespace files per language.
+**Arabic and English**, with Arabic as the default. Translations live in `src/i18n/{ar,en}/`, split into one namespace file per feature.
 
 A `LanguageProvider` mounted above the app owns the active language and keeps `<html lang>` and `<html dir>` in sync with it, so Arabic renders right-to-left. Components branch on direction where layout depends on it — icon direction, drawer and sheet placement. The choice persists in `localStorage`.
 
@@ -99,9 +99,10 @@ npm run dev      # development server (Vite, port 5174)
 npm run build    # production build
 npm run preview  # preview the production build locally
 npm run lint     # ESLint
+npm test         # unit tests (Node's built-in test runner)
 ```
 
-The API base URL is currently hardcoded to `http://multidukkan.test/api` in `src/api/axios.js`. Change it there if you serve the backend from a different address.
+The API base URL comes from `VITE_API_URL`: `.env.development` for the development server and `.env.production` for builds. Change it there if you serve the backend from a different address.
 
 ---
 
@@ -115,10 +116,9 @@ It holds the REST API and domain architecture, the MySQL schema and migrations, 
 
 ## Project Status
 
-MultiDukkan is an **active development project**, built for a real family retail business. It is not deployed, has no users, and has no CI pipeline.
+MultiDukkan is an **active development project**, built for a real family retail business. It is deployed, with signup limited to invited businesses during early access. It has no CI pipeline.
 
 Known gaps in this repository:
 
-- No automated frontend tests. The suite of checks is `npm run build` and `npm run lint`.
-- The API base URL is hardcoded rather than read from an environment variable.
+- No component or browser tests. The unit tests cover the logic in `src/lib/` (money rounding, payment sheets, search, permissions).
 - The production bundle is not code-split.
