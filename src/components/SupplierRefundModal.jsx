@@ -19,7 +19,7 @@ function firstError(err) {
 export default function SupplierRefundModal({ supplierId, availableCredit, onClose, onSuccess }) {
     const { t, lang } = useTranslation()
     const { showToast } = useToast()
-    const [form, setForm] = useState({ amount: '', method: 'cash', notes: '' })
+    const [form, setForm] = useState({ amount: 0, method: 'cash', notes: '' })
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState(null)
 
@@ -60,12 +60,12 @@ export default function SupplierRefundModal({ supplierId, availableCredit, onClo
                     <div>
                         <label className="block text-sm text-gray-400 mb-1">{t('common.amount')}</label>
                         <NumberInput
+                            autoFocus
                             value={form.amount}
                             onChange={e => setForm({ ...form, amount: e.target.value })}
                             required
                             min="0.01"
                             className={fieldClass}
-                            placeholder={String(availableCredit)}
                         />
                     </div>
                     <div>

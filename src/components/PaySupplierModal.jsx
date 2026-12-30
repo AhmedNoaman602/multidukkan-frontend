@@ -13,7 +13,7 @@ import NumberInput from './NumberInput'
 import PaymentDateField from './PaymentDateField'
 import { KINDS } from './receipts/kinds'
 
-const EMPTY = { amount: '', method: 'cash', purchase_order_id: '' }
+const EMPTY = { amount: 0, method: 'cash', purchase_order_id: '' }
 
 // Pays a supplier: the oldest unpaid purchases first, or one chosen purchase. With `purchase`, only that one.
 // Keep it mounted: the retry key must outlive a close, or paying again after a lost answer pays twice.
@@ -32,7 +32,7 @@ export default function PaySupplierModal({ open, supplierId, purchase = null, un
         setWasOpen(open)
         if (open) {
             setPayDate(todayDate())
-            if (purchase) setForm({ ...EMPTY, amount: purchase.amount_remaining, purchase_order_id: purchase.id })
+            if (purchase) setForm({ ...EMPTY, purchase_order_id: purchase.id })
         }
     }
 
@@ -99,6 +99,11 @@ export default function PaySupplierModal({ open, supplierId, purchase = null, un
                 )}
 
                 <form onSubmit={save} className="space-y-4">
+                    {purchase && (
+                        <p className="text-sm text-gray-400">
+                            {t('orders.payModal.remaining', { amount: formatCurrency(purchase.amount_remaining, lang) })}
+                        </p>
+                    )}
                     {unpaidOrders.length > 0 && (
                         <div>
                             <label className="block text-sm text-gray-400 mb-1">
@@ -124,6 +129,7 @@ export default function PaySupplierModal({ open, supplierId, purchase = null, un
                         <div>
                             <label className="block text-sm text-gray-400 mb-1">{t('common.amount')}</label>
                             <NumberInput
+                                autoFocus
                                 value={form.amount}
                                 onChange={(e) => setForm({ ...form, amount: e.target.value })}
                                 required

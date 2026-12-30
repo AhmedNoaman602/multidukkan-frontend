@@ -28,7 +28,7 @@ export default function CustomerBalance() {
     const [saving, setSaving] = useState(false)
 
     const [paymentModal, setPaymentModal] = useState(false)
-    const [autoForm, setAutoForm] = useState({ amount: '', method: 'cash', order_id: '', payment_reference: '' })
+    const [autoForm, setAutoForm] = useState({ amount: 0, method: 'cash', order_id: '', payment_reference: '' })
     const [paymentAttempt] = useState(() => createPaymentAttempt())
     const [payDate, setPayDate] = useState(todayDate)
     const [guardPastDate, pastDateModal] = usePastDateConfirm()
@@ -81,13 +81,13 @@ export default function CustomerBalance() {
             paymentAttempt.forget()
             showToast(t('customers.balance.paymentReceived'), 'success')
             setPaymentModal(false)
-            setAutoForm({ amount: '', method: 'cash', order_id: '' })
+            setAutoForm({ amount: 0, method: 'cash', order_id: '' })
             reloadCustomer()
         } catch (err) {
             if (isEarlierPaymentSaved(err)) {
                 paymentAttempt.forget()
                 setPaymentModal(false)
-                setAutoForm({ amount: '', method: 'cash', order_id: '' })
+                setAutoForm({ amount: 0, method: 'cash', order_id: '' })
                 showToast(t('common.paymentAlreadySaved'), 'error')
                 reloadCustomer()
             } else if (isUncertainFailure(err)) {
@@ -220,7 +220,7 @@ export default function CustomerBalance() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label className="block text-sm text-gray-400 mb-1">{t('common.amount')}</label>
-                                <NumberInput value={autoForm.amount}
+                                <NumberInput autoFocus value={autoForm.amount}
                                     onChange={e => setAutoForm({ ...autoForm, amount: e.target.value })}
                                     required min="0.01"
                                     className="w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-purple-500 text-sm"

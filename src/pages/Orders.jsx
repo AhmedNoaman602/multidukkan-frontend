@@ -389,7 +389,7 @@ const fetchQuickSaleData = async () => {
                                                 onClick={(e) => {
                                                     e.stopPropagation()
                                                     setPayTarget(order)
-                                                    setPayForm({ amount: order.amount_remaining, method: 'cash' })
+                                                    setPayForm({ amount: 0, method: 'cash' })
                                                     setPayDate(todayDate())
                                                 }}
                                                 className="px-3 py-1 bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-medium rounded-lg hover:bg-purple-500/20 transition-colors"
@@ -462,9 +462,13 @@ const fetchQuickSaleData = async () => {
             >
                 {payTarget && (
                     <form onSubmit={handlePay} className="space-y-4">
+                        <p className="text-sm text-gray-400">
+                            {t('orders.payModal.remaining', { amount: formatCurrency(payTarget.amount_remaining, lang) })}
+                        </p>
                         <div>
                             <label className="block text-sm text-gray-400 mb-1">{t('common.amount')}</label>
                             <NumberInput
+                                autoFocus
                                 min="0.01"
                                 value={payForm.amount}
                                 onChange={(e) => setPayForm({ ...payForm, amount: e.target.value })}

@@ -12,7 +12,7 @@ const ALIGNMENT = /\btext-(left|right|center|start|end)\b/
 //
 // On Arabic screens the box shows Arabic digits ("١٢٫٥") while the parent still receives the
 // plain value ("12.5"), the same display-only rule as the rest of the app.
-export default function NumberInput({ value, onChange, decimals = 2, min, max, className = '', ...rest }) {
+export default function NumberInput({ value, onChange, decimals = 2, min, max, className = '', autoFocus = false, ...rest }) {
     const { t, dir, lang } = useTranslation()
     const ref = useRef(null)
     // The unreadable text being shown, tied to the value it was typed over; a new value from
@@ -34,6 +34,11 @@ export default function NumberInput({ value, onChange, decimals = 2, min, max, c
     useEffect(() => {
         ref.current?.setCustomValidity(messageFor(shown))
     })
+
+    // autoFocus alone puts the cursor before a filled number: typing 5 on 1000 would give 51000.
+    useEffect(() => {
+        if (autoFocus) ref.current?.select()
+    }, [autoFocus])
 
     const handleChange = (e) => {
         const input = e.target
@@ -72,6 +77,7 @@ export default function NumberInput({ value, onChange, decimals = 2, min, max, c
         <input
             {...rest}
             ref={ref}
+            autoFocus={autoFocus}
             data-number-input=""
             type="text"
             inputMode={decimals > 0 ? 'decimal' : 'numeric'}
