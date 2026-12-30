@@ -13,7 +13,7 @@ import NumberInput from './NumberInput'
 import PaymentDateField from './PaymentDateField'
 import { KINDS } from './receipts/kinds'
 
-const EMPTY = { amount: 0, method: 'cash', purchase_order_id: '' }
+const EMPTY = { amount: '', method: 'cash', purchase_order_id: '' }
 
 // Pays a supplier: the oldest unpaid purchases first, or one chosen purchase. With `purchase`, only that one.
 // Keep it mounted: the retry key must outlive a close, or paying again after a lost answer pays twice.
@@ -130,12 +130,12 @@ export default function PaySupplierModal({ open, supplierId, purchase = null, un
                             <label className="block text-sm text-gray-400 mb-1">{t('common.amount')}</label>
                             <NumberInput
                                 autoFocus
+                                emptyHint={t('common.enterAmount')}
                                 value={form.amount}
                                 onChange={(e) => setForm({ ...form, amount: e.target.value })}
                                 required
                                 min="0.01"
                                 className="w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-purple-500 text-sm"
-                                placeholder="e.g. 500"
                             />
                         </div>
                         <div>
@@ -165,7 +165,7 @@ export default function PaySupplierModal({ open, supplierId, purchase = null, un
                         </button>
                         <button
                             type="submit"
-                            disabled={saving || !form.amount}
+                            disabled={saving}
                             className="px-6 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
                         >
                             {saving ? t('orders.payModal.processing') : t('suppliers.balance.submitPayment')}

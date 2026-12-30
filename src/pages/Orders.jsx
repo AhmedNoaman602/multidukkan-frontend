@@ -389,7 +389,7 @@ const fetchQuickSaleData = async () => {
                                                 onClick={(e) => {
                                                     e.stopPropagation()
                                                     setPayTarget(order)
-                                                    setPayForm({ amount: 0, method: 'cash' })
+                                                    setPayForm({ amount: '', method: 'cash' })
                                                     setPayDate(todayDate())
                                                 }}
                                                 className="px-3 py-1 bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-medium rounded-lg hover:bg-purple-500/20 transition-colors"
@@ -469,6 +469,7 @@ const fetchQuickSaleData = async () => {
                             <label className="block text-sm text-gray-400 mb-1">{t('common.amount')}</label>
                             <NumberInput
                                 autoFocus
+                                emptyHint={t('common.enterAmount')}
                                 min="0.01"
                                 value={payForm.amount}
                                 onChange={(e) => setPayForm({ ...payForm, amount: e.target.value })}
@@ -499,7 +500,7 @@ const fetchQuickSaleData = async () => {
                             </button>
                             <button
                                 type="submit"
-                                disabled={paying || !payForm.amount}
+                                disabled={paying}
                                 className="px-6 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
                             >
                                 {paying ? t('orders.payModal.processing') : t('orders.payModal.confirm')}

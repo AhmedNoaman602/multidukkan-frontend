@@ -28,7 +28,7 @@ export default function CustomerBalance() {
     const [saving, setSaving] = useState(false)
 
     const [paymentModal, setPaymentModal] = useState(false)
-    const [autoForm, setAutoForm] = useState({ amount: 0, method: 'cash', order_id: '', payment_reference: '' })
+    const [autoForm, setAutoForm] = useState({ amount: '', method: 'cash', order_id: '', payment_reference: '' })
     const [paymentAttempt] = useState(() => createPaymentAttempt())
     const [payDate, setPayDate] = useState(todayDate)
     const [guardPastDate, pastDateModal] = usePastDateConfirm()
@@ -81,13 +81,13 @@ export default function CustomerBalance() {
             paymentAttempt.forget()
             showToast(t('customers.balance.paymentReceived'), 'success')
             setPaymentModal(false)
-            setAutoForm({ amount: 0, method: 'cash', order_id: '' })
+            setAutoForm({ amount: '', method: 'cash', order_id: '' })
             reloadCustomer()
         } catch (err) {
             if (isEarlierPaymentSaved(err)) {
                 paymentAttempt.forget()
                 setPaymentModal(false)
-                setAutoForm({ amount: 0, method: 'cash', order_id: '' })
+                setAutoForm({ amount: '', method: 'cash', order_id: '' })
                 showToast(t('common.paymentAlreadySaved'), 'error')
                 reloadCustomer()
             } else if (isUncertainFailure(err)) {
@@ -220,11 +220,10 @@ export default function CustomerBalance() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label className="block text-sm text-gray-400 mb-1">{t('common.amount')}</label>
-                                <NumberInput autoFocus value={autoForm.amount}
+                                <NumberInput autoFocus emptyHint={t('common.enterAmount')} value={autoForm.amount}
                                     onChange={e => setAutoForm({ ...autoForm, amount: e.target.value })}
                                     required min="0.01"
-                                    className="w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-purple-500 text-sm"
-                                    placeholder="e.g. 500" />
+                                    className="w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-purple-500 text-sm" />
                             </div>
                             <div>
                                 <label className="block text-sm text-gray-400 mb-1">{t('orders.payModal.method')}</label>
@@ -259,7 +258,7 @@ export default function CustomerBalance() {
                                 className="px-4 py-2 text-sm text-gray-400 hover:text-white transition-colors">
                                 {t('common.cancel')}
                             </button>
-                            <button type="submit" disabled={saving || !autoForm.amount}
+                            <button type="submit" disabled={saving}
                                 className="px-6 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors">
                                 {saving ? t('orders.payModal.processing') : t('customers.balance.submitPayment')}
                             </button>

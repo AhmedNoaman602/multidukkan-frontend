@@ -8,7 +8,7 @@ import { formatCurrency, formatIdentifier } from '../lib/format'
 import NumberInput from './NumberInput'
 
 const REFUND_METHODS = ['cash', 'bank_transfer', 'check']
-const EMPTY = { amount: 0, method: 'cash', order_id: '', payment_id_target: '' }
+const EMPTY = { amount: '', method: 'cash', order_id: '', payment_id_target: '' }
 
 export default function RefundModal({
     open,
@@ -130,11 +130,11 @@ export default function RefundModal({
                                 <label className="block text-sm text-gray-400 mb-1">{t('common.amount')}</label>
                                 <NumberInput
                                     autoFocus
+                                    emptyHint={t('common.enterAmount')}
                                     value={refundForm.amount}
                                     onChange={e => setRefundForm({ ...refundForm, amount: e.target.value })}
                                     required min="0.01"
                                     className="w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-orange-500 text-sm"
-                                    placeholder="e.g. 150"
                                 />
                             </div>
                             <div>
@@ -156,7 +156,7 @@ export default function RefundModal({
                                 className="px-4 py-2 text-sm text-gray-400 hover:text-white transition-colors">
                                 {t('common.cancel')}
                             </button>
-                            <button type="submit" disabled={saving || !refundForm.amount}
+                            <button type="submit" disabled={saving}
                                 className="px-6 py-2 bg-orange-600 hover:bg-orange-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors">
                                 {saving ? t('orders.payModal.processing') : t('customers.balance.executeRefund')}
                             </button>
