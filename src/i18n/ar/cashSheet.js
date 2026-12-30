@@ -71,7 +71,7 @@ export default {
         credit: 'رصيد للعميل {amount}',
         supplierCredit: 'رصيد لنا عند المورد {amount}',
         back: 'كل الكشوف',
-        notFound: 'لم يُعثر على هذا الكشف.',
+        loadFailed: 'تعذّر تحميل هذا الكشف.',
     },
     print: {
         button: '🖨️ طباعة',

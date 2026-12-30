@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router-dom'
 import api from '../api/axios'
@@ -6,6 +7,7 @@ import AmountInWords from '../components/invoice/AmountInWords'
 import InvoiceTotals from '../components/invoice/InvoiceTotals'
 import PrintedSheetTable from '../components/cash-sheets/PrintedSheetTable'
 import { SHEET_KINDS, countedLines } from '../components/cash-sheets/kinds'
+import { useToast } from '../hooks/useToast'
 import { useUser } from '../hooks/useUser'
 import { useTranslation } from '../i18n/useTranslation'
 import { methodTotals, sheetTotal } from '../lib/cashSheet'
@@ -15,6 +17,7 @@ import { formatPaymentDay } from '../lib/paymentDate'
 // The printed paper for one saved sheet, in the same style as the return slip. Cancelled payments are left out.
 export default function CashSheetPrint({ of }) {
     const { id } = useParams()
+    const { showToast } = useToast()
     const { t, lang } = useTranslation()
     const user = useUser()
     const { path, queryKey, printTitle, readLine } = SHEET_KINDS[of]
@@ -24,15 +27,19 @@ export default function CashSheetPrint({ of }) {
         queryFn: () => api.get(`${path}/${id}`).then(res => res.data.data),
     })
 
+    useEffect(() => {
+        if (isError) showToast(t('cashSheet.saved.loadFailed'), 'error')
+    }, [isError, showToast, t])
+
     if (isLoading) return (
         <div className="flex items-center justify-center min-h-screen bg-white">
             <LoadingSpinner />
         </div>
     )
 
-    if (isError || !sheet) return (
+    if (!sheet) return (
         <div className="flex items-center justify-center min-h-screen bg-white">
-            <p className="text-red-500">{t('cashSheet.saved.notFound')}</p>
+            <p className="text-red-500">{t('cashSheet.saved.loadFailed')}</p>
         </div>
     )
 
