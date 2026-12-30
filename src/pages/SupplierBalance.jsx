@@ -141,6 +141,7 @@ export default function SupplierBalance() {
             <PaySupplierModal
                 open={paymentModal}
                 supplierId={id}
+                balance={balance.balance}
                 unpaidOrders={unpaidOrders}
                 onClose={() => setPaymentModal(false)}
             />

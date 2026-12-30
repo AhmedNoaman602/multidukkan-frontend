@@ -4,20 +4,21 @@ import api from '../api/axios'
 import { usePastDateConfirm } from '../hooks/usePastDateConfirm'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
-import { formatCurrency, formatIdentifier, formatNumber } from '../lib/format'
+import { formatCurrency, formatIdentifier } from '../lib/format'
 import { createPaymentAttempt, isEarlierPaymentSaved, isUncertainFailure } from '../lib/paymentAttempt'
 import { paidOnFor, todayDate } from '../lib/paymentDate'
 import { RECEIPT_METHODS } from '../lib/receipts'
 import Modal from './Modal'
 import NumberInput from './NumberInput'
 import PaymentDateField from './PaymentDateField'
+import UnpaidSummary from './balance/UnpaidSummary'
 import { KINDS } from './receipts/kinds'
 
 const EMPTY = { amount: '', method: 'cash', purchase_order_id: '' }
 
 // Pays a supplier: the oldest unpaid purchases first, or one chosen purchase. With `purchase`, only that one.
 // Keep it mounted: the retry key must outlive a close, or paying again after a lost answer pays twice.
-export default function PaySupplierModal({ open, supplierId, purchase = null, unpaidOrders = [], onClose }) {
+export default function PaySupplierModal({ open, supplierId, purchase = null, balance = 0, unpaidOrders = [], onClose }) {
     const { t, lang } = useTranslation()
     const { showToast } = useToast()
     const queryClient = useQueryClient()
@@ -88,14 +89,7 @@ export default function PaySupplierModal({ open, supplierId, purchase = null, un
         <Modal open={open} onClose={onClose} title={title}>
             <div className="space-y-4">
                 {unpaidOrders.length > 0 && (
-                    <div className="space-y-1">
-                        {unpaidOrders.map((o, i) => (
-                            <div key={o.id} className="flex justify-between text-xs text-gray-400 bg-gray-800 px-3 py-2 rounded-lg">
-                                <span>#{formatNumber(i + 1)} — {formatIdentifier(o.invoice_number)}</span>
-                                <span>{formatCurrency(o.amount_remaining ?? o.total, lang)}</span>
-                            </div>
-                        ))}
-                    </div>
+                    <UnpaidSummary of="suppliers" balance={balance} invoices={unpaidOrders} />
                 )}
 
                 <form onSubmit={save} className="space-y-4">

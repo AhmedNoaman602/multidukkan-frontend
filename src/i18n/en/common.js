@@ -82,6 +82,9 @@ export default {
         'July', 'August', 'September', 'October', 'November', 'December',
     ],
 
+    showList: 'Show',
+    hideList: 'Hide',
+
     // Number inputs
     enterAmount: 'Enter the amount',
     numberInput: {

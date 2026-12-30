@@ -55,6 +55,10 @@ export default {
             one: '1 unpaid invoice after a payment correction',
             other: '{count} unpaid invoices after a payment correction',
         },
+        unpaidInvoices: {
+            one: '1 unpaid invoice',
+            other: '{count} unpaid invoices',
+        },
         paidBeforeCorrection: 'It was fully paid before the payment was corrected',
         noPaymentsYet: 'No payments yet.',
         noTransactionsYet: 'No transactions yet.',

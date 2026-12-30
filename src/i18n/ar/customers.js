@@ -58,6 +58,13 @@ export default {
             many: '{count} فاتورة غير مدفوعة بعد تعديل دفعة',
             other: '{count} فاتورة غير مدفوعة بعد تعديل دفعة',
         },
+        unpaidInvoices: {
+            one: 'فاتورة واحدة غير مدفوعة',
+            two: 'فاتورتان غير مدفوعتين',
+            few: '{count} فواتير غير مدفوعة',
+            many: '{count} فاتورة غير مدفوعة',
+            other: '{count} فاتورة غير مدفوعة',
+        },
         paidBeforeCorrection: 'كانت مدفوعة بالكامل قبل تعديل الدفعة',
         noPaymentsYet: 'مفيش دفعات لسه.',
         noTransactionsYet: 'مفيش معاملات لسه.',

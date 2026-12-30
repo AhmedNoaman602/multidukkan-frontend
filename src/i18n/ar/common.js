@@ -82,6 +82,9 @@ export default {
         'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
     ],
 
+    showList: 'عرض',
+    hideList: 'إخفاء',
+
     // حقول الأرقام
     enterAmount: 'أدخل المبلغ',
     numberInput: {
