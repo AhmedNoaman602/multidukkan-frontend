@@ -250,7 +250,7 @@ const supplierChanged = items.length > 0 && supplierId !== pricedForSupplier
 
     const updateItem = (index, field, value) => {
         const updated = [...items]
-        if (field === 'quantity' && value !== '') value = String(Math.floor(Number(value)) || 1)
+        if (field === 'quantity' && value !== '') value = String(Math.floor(Number(value)) || 0)
         updated[index][field] = value
         setItems(updated)
     }
@@ -443,6 +443,7 @@ const supplierChanged = items.length > 0 && supplierId !== pricedForSupplier
                                                 </td>
                                                 <td className="px-2.5 py-1.5">
                                                     <NumberInput decimals={0}
+                                                        required
                                                         min="1"
                                                         data-qty={index}
                                                         value={item.quantity}
@@ -528,6 +529,7 @@ const supplierChanged = items.length > 0 && supplierId !== pricedForSupplier
 
                                             <div className="flex items-center gap-2">
                                                 <NumberInput decimals={0}
+                                                    required
                                                     min="1"
                                                     data-qty={index}
                                                     value={item.quantity}

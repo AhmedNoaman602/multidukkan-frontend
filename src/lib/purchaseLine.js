@@ -19,7 +19,7 @@ export function suggestedPrice(pieceCost, unitType, conversionFactor) {
 export function newLine(product, pieceCost) {
     return {
         product_id: String(product.id),
-        quantity: 1,
+        quantity: 0,
         warehouse_id: '',
         unit_type: 'base',
         unit_price: suggestedPrice(pieceCost, 'base', product.conversion_factor),

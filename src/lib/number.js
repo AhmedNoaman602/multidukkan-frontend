@@ -70,9 +70,11 @@ export function toDisplayNumberText(text, lang) {
 }
 
 // Screens without a <form> get no native submit check, so they call this before saving.
-// Only format and range errors count; an empty required field is left to the page.
+// Only format and range errors count; an empty required field is left to the page. A line drawn
+// twice (table and mobile cards) has a hidden copy, which can't show the message.
 export function reportInvalidNumberInput() {
-    const input = [...document.querySelectorAll('input[data-number-input]')].find(el => el.validity.customError)
+    const invalid = [...document.querySelectorAll('input[data-number-input]')].filter(el => el.validity.customError)
+    const input = invalid.find(el => el.offsetParent !== null) ?? invalid[0]
     if (!input) return false
     input.reportValidity()
     input.focus()

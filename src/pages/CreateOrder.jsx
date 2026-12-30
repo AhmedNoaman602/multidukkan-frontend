@@ -197,7 +197,7 @@ export default function CreateOrder() {
         setItems(prev => {
             const next = [...prev, {
                 product_id: String(product.id),
-                quantity: 1,
+                quantity: 0,
                 unit_type: 'base',
                 unit_price: priceText(getPriceForCustomer(product)),
                 price_edited: false,
@@ -213,7 +213,7 @@ export default function CreateOrder() {
 
     const updateItem = (index, field, value) => {
         const updated = [...items]
-        if (field === 'quantity' && value !== '') value = String(Math.floor(Number(value)) || 1)
+        if (field === 'quantity' && value !== '') value = String(Math.floor(Number(value)) || 0)
         updated[index][field] = value
         setItems(updated)
     }
@@ -374,6 +374,7 @@ export default function CreateOrder() {
                                                 </td>
                                                 <td className="px-2.5 py-1.5">
                                                     <NumberInput decimals={0}
+                                                        required
                                                         min="1"
                                                         data-qty={index}
                                                         value={item.quantity}
@@ -462,6 +463,7 @@ export default function CreateOrder() {
 
                                             <div className="flex items-center gap-2">
                                                 <NumberInput decimals={0}
+                                                    required
                                                     min="1"
                                                     data-qty={index}
                                                     value={item.quantity}

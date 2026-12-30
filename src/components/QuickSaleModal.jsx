@@ -6,6 +6,7 @@ import ProductSearchInput from './ProductSearchInput'
 import StockAvailability from './StockAvailability'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCurrency, formatNumber } from '../lib/format'
+import { focusVisible } from '../lib/focus'
 import { parseNumber, reportInvalidNumberInput } from '../lib/number'
 import { TOTAL_FORMAT, orderTotals, priceText, roundTotal } from '../lib/money'
 import { useStoreAvailability, baseNeedsByProduct } from '../hooks/useStoreAvailability'
@@ -45,13 +46,10 @@ export default function QuickSaleModal({
             product_id: String(product.id),
             product_name: product.name,
             unit_price: priceText(product.price),
-            quantity: 1,
+            quantity: 0,
             unit_type: 'base',
         }]
-        setTimeout(() => {
-            const el = document.querySelector(`[data-qs-qty="${next.length - 1}"]`)
-            if (el) { el.focus(); el.select() }
-        }, 50)
+        setTimeout(() => focusVisible(`[data-qs-qty="${next.length - 1}"]`, { select: true }), 50)
         return next
     })
 }, [])
@@ -89,6 +87,12 @@ export default function QuickSaleModal({
     }
         if (items.length === 0) {
             showToast(t('orders.create.itemRequired'), 'error')
+            return
+        }
+        const emptyQty = items.findIndex(item => item.quantity === '')
+        if (emptyQty !== -1) {
+            showToast(t('common.numberInput.min', { min: 1 }), 'error')
+            focusVisible(`[data-qs-qty="${emptyQty}"]`)
             return
         }
         if (!saleStoreId) {
