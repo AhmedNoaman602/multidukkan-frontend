@@ -65,7 +65,7 @@ export default {
         credit: 'Customer credit {amount}',
         supplierCredit: 'Our credit with the supplier {amount}',
         back: 'All sheets',
-        notFound: "This sheet couldn't be found.",
+        loadFailed: "Couldn't load this sheet.",
     },
     print: {
         button: '🖨️ Print',

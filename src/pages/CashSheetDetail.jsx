@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router-dom'
 import api from '../api/axios'
@@ -10,6 +10,7 @@ import { SHEET_COLUMNS, SHEET_COLUMNS_WITH_CANCEL, SHEET_COLUMNS_WITH_EDIT } fro
 import { SHEET_KINDS, countedLines } from '../components/cash-sheets/kinds'
 import CancelSupplierPaymentModal from '../components/receipts/CancelSupplierPaymentModal'
 import EditReceiptModal from '../components/receipts/EditReceiptModal'
+import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatDateTime } from '../lib/format'
 import { formatPaymentDay } from '../lib/paymentDate'
@@ -17,6 +18,7 @@ import { formatPaymentDay } from '../lib/paymentDate'
 // One saved sheet as it is now. A wrong payment is corrected here; the customer or supplier, the date and the lines stay.
 export default function CashSheetDetail({ of }) {
     const { id } = useParams()
+    const { showToast } = useToast()
     const { t, lang } = useTranslation()
     const { path, queryKey, party, readLine } = SHEET_KINDS[of]
     const [editing, setEditing] = useState(null)
@@ -27,6 +29,10 @@ export default function CashSheetDetail({ of }) {
         queryFn: () => api.get(`${path}/${id}`).then(res => res.data.data),
     })
 
+    useEffect(() => {
+        if (isError) showToast(t('cashSheet.saved.loadFailed'), 'error')
+    }, [isError, showToast, t])
+
     if (isLoading) return <LoadingSpinner />
 
     const back = (
@@ -35,11 +41,11 @@ export default function CashSheetDetail({ of }) {
         </div>
     )
 
-    if (isError || !sheet) {
+    if (!sheet) {
         return (
             <div>
                 {back}
-                <p className="text-gray-400 text-sm mt-6">{t('cashSheet.saved.notFound')}</p>
+                <p className="text-gray-400 text-sm mt-6">{t('cashSheet.saved.loadFailed')}</p>
             </div>
         )
     }
