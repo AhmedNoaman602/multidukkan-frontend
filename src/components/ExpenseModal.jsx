@@ -85,6 +85,7 @@ export default function ExpenseModal({ expense, stores, isAdmin, onClose, onSucc
                 <div>
                     <label className="text-gray-400 text-sm">{t('expenses.amountWithCurrency')}</label>
                     <NumberInput
+                        autoFocus
                         min="0"
                         value={form.amount}
                         onChange={e => setForm({ ...form, amount: e.target.value })}

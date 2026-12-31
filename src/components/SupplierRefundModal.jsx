@@ -60,12 +60,13 @@ export default function SupplierRefundModal({ supplierId, availableCredit, onClo
                     <div>
                         <label className="block text-sm text-gray-400 mb-1">{t('common.amount')}</label>
                         <NumberInput
+                            autoFocus
+                            emptyHint={t('common.enterAmount')}
                             value={form.amount}
                             onChange={e => setForm({ ...form, amount: e.target.value })}
                             required
                             min="0.01"
                             className={fieldClass}
-                            placeholder={String(availableCredit)}
                         />
                     </div>
                     <div>
@@ -105,7 +106,7 @@ export default function SupplierRefundModal({ supplierId, availableCredit, onClo
                     </button>
                     <button
                         type="submit"
-                        disabled={saving || !form.amount || tooMuch}
+                        disabled={saving || tooMuch}
                         className="px-6 py-2 bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
                     >
                         {saving ? t('common.saving') : t('suppliers.refunds.confirm')}

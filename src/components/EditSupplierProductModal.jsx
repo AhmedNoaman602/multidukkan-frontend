@@ -41,6 +41,7 @@ export default function EditSupplierProductModal({ supplierId, product, onClose,
                         <span className="text-gray-600 text-xs ms-1 block mt-0.5">{t('suppliers.balance.costPriceHint', { unit: product.unit })}</span>
                     </label>
                     <NumberInput decimals={4}
+                        autoFocus
                         value={form.cost_price}
                         onChange={e => setForm(f => ({ ...f, cost_price: e.target.value }))}
                         min="0"

@@ -47,6 +47,7 @@ export default {
 
     payModal: {
         title: 'Pay — {invoice}',
+        remaining: 'Remaining on this invoice: {amount}',
         method: 'Payment method',
         processing: 'Processing…',
         confirm: 'Confirm payment',

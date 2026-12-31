@@ -4,20 +4,21 @@ import api from '../api/axios'
 import { usePastDateConfirm } from '../hooks/usePastDateConfirm'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
-import { formatCurrency, formatIdentifier, formatNumber } from '../lib/format'
+import { formatCurrency, formatIdentifier } from '../lib/format'
 import { createPaymentAttempt, isEarlierPaymentSaved, isUncertainFailure } from '../lib/paymentAttempt'
 import { paidOnFor, todayDate } from '../lib/paymentDate'
 import { RECEIPT_METHODS } from '../lib/receipts'
 import Modal from './Modal'
 import NumberInput from './NumberInput'
 import PaymentDateField from './PaymentDateField'
+import UnpaidSummary from './balance/UnpaidSummary'
 import { KINDS } from './receipts/kinds'
 
 const EMPTY = { amount: '', method: 'cash', purchase_order_id: '' }
 
 // Pays a supplier: the oldest unpaid purchases first, or one chosen purchase. With `purchase`, only that one.
 // Keep it mounted: the retry key must outlive a close, or paying again after a lost answer pays twice.
-export default function PaySupplierModal({ open, supplierId, purchase = null, unpaidOrders = [], onClose }) {
+export default function PaySupplierModal({ open, supplierId, purchase = null, balance = 0, unpaidOrders = [], onClose }) {
     const { t, lang } = useTranslation()
     const { showToast } = useToast()
     const queryClient = useQueryClient()
@@ -32,7 +33,7 @@ export default function PaySupplierModal({ open, supplierId, purchase = null, un
         setWasOpen(open)
         if (open) {
             setPayDate(todayDate())
-            if (purchase) setForm({ ...EMPTY, amount: purchase.amount_remaining, purchase_order_id: purchase.id })
+            if (purchase) setForm({ ...EMPTY, purchase_order_id: purchase.id })
         }
     }
 
@@ -88,17 +89,15 @@ export default function PaySupplierModal({ open, supplierId, purchase = null, un
         <Modal open={open} onClose={onClose} title={title}>
             <div className="space-y-4">
                 {unpaidOrders.length > 0 && (
-                    <div className="space-y-1">
-                        {unpaidOrders.map((o, i) => (
-                            <div key={o.id} className="flex justify-between text-xs text-gray-400 bg-gray-800 px-3 py-2 rounded-lg">
-                                <span>#{formatNumber(i + 1)} — {formatIdentifier(o.invoice_number)}</span>
-                                <span>{formatCurrency(o.amount_remaining ?? o.total, lang)}</span>
-                            </div>
-                        ))}
-                    </div>
+                    <UnpaidSummary of="suppliers" balance={balance} invoices={unpaidOrders} />
                 )}
 
                 <form onSubmit={save} className="space-y-4">
+                    {purchase && (
+                        <p className="text-sm text-gray-400">
+                            {t('orders.payModal.remaining', { amount: formatCurrency(purchase.amount_remaining, lang) })}
+                        </p>
+                    )}
                     {unpaidOrders.length > 0 && (
                         <div>
                             <label className="block text-sm text-gray-400 mb-1">
@@ -124,12 +123,13 @@ export default function PaySupplierModal({ open, supplierId, purchase = null, un
                         <div>
                             <label className="block text-sm text-gray-400 mb-1">{t('common.amount')}</label>
                             <NumberInput
+                                autoFocus
+                                emptyHint={t('common.enterAmount')}
                                 value={form.amount}
                                 onChange={(e) => setForm({ ...form, amount: e.target.value })}
                                 required
                                 min="0.01"
                                 className="w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-purple-500 text-sm"
-                                placeholder="e.g. 500"
                             />
                         </div>
                         <div>
@@ -159,7 +159,7 @@ export default function PaySupplierModal({ open, supplierId, purchase = null, un
                         </button>
                         <button
                             type="submit"
-                            disabled={saving || !form.amount}
+                            disabled={saving}
                             className="px-6 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
                         >
                             {saving ? t('orders.payModal.processing') : t('suppliers.balance.submitPayment')}

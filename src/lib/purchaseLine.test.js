@@ -6,9 +6,10 @@ import { changeLinePrice, changeLineUnit, confirmLinePrice, convertLinePrice, co
 const nails = { id: 7, conversion_factor: 1000 }
 const PIECE_COST = 0.05
 
-test('a new line starts per piece at the suggested per-piece cost', () => {
+test('a new line starts at quantity 0, per piece at the suggested per-piece cost', () => {
     const line = newLine(nails, PIECE_COST)
 
+    assert.equal(line.quantity, 0)
     assert.equal(line.unit_type, 'base')
     assert.equal(line.unit_price, 0.05)
     assert.equal(line.price_source, 'suggested')

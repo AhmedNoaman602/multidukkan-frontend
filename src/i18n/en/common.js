@@ -82,7 +82,11 @@ export default {
         'July', 'August', 'September', 'October', 'November', 'December',
     ],
 
+    showList: 'Show',
+    hideList: 'Hide',
+
     // Number inputs
+    enterAmount: 'Enter the amount',
     numberInput: {
         comma: 'Use a dot (.) for decimals, and no thousands separators',
         thousands: 'Thousands separators aren’t needed — type the number without them',

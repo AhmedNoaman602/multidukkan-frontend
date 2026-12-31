@@ -9,10 +9,11 @@ const ALIGNMENT = /\btext-(left|right|center|start|end)\b/
 // stays on screen exactly as typed, marked invalid, and is never passed up — so a form can't
 // submit it and screens without a form check reportInvalidNumberInput() before saving.
 // `decimals` is the field's own limit: 2 for money, 0 for counts.
+// `emptyHint` makes the field required: shown in the empty box, and as the message on saving.
 //
 // On Arabic screens the box shows Arabic digits ("١٢٫٥") while the parent still receives the
 // plain value ("12.5"), the same display-only rule as the rest of the app.
-export default function NumberInput({ value, onChange, decimals = 2, min, max, className = '', ...rest }) {
+export default function NumberInput({ value, onChange, decimals = 2, min, max, className = '', autoFocus = false, emptyHint = '', ...rest }) {
     const { t, dir, lang } = useTranslation()
     const ref = useRef(null)
     // The unreadable text being shown, tied to the value it was typed over; a new value from
@@ -24,7 +25,7 @@ export default function NumberInput({ value, onChange, decimals = 2, min, max, c
     const messageFor = (raw) => {
         const { text, error } = normalizeNumberText(raw, { decimals, typing: true })
         if (error) return t(`common.numberInput.${error}`, { count: decimals })
-        if (text === '') return ''
+        if (text === '') return emptyHint
         const number = Number(text)
         if (min != null && min !== '' && number < Number(min)) return t('common.numberInput.min', { min: Number(min) })
         if (max != null && max !== '' && number > Number(max)) return t('common.numberInput.max', { max: Number(max) })
@@ -34,6 +35,11 @@ export default function NumberInput({ value, onChange, decimals = 2, min, max, c
     useEffect(() => {
         ref.current?.setCustomValidity(messageFor(shown))
     })
+
+    // autoFocus alone puts the cursor before a filled number: typing 5 on 1000 would give 51000.
+    useEffect(() => {
+        if (autoFocus) ref.current?.select()
+    }, [autoFocus])
 
     const handleChange = (e) => {
         const input = e.target
@@ -72,6 +78,8 @@ export default function NumberInput({ value, onChange, decimals = 2, min, max, c
         <input
             {...rest}
             ref={ref}
+            autoFocus={autoFocus}
+            placeholder={rest.placeholder ?? emptyHint}
             data-number-input=""
             type="text"
             inputMode={decimals > 0 ? 'decimal' : 'numeric'}

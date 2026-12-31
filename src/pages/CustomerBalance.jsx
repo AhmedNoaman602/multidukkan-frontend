@@ -9,6 +9,7 @@ import { useToast } from '../hooks/useToast'
 import RefundModal from '../components/RefundModal'
 import HistoryTable from '../components/balance/HistoryTable'
 import OrdersTable from '../components/balance/OrdersTable'
+import UnpaidSummary from '../components/balance/UnpaidSummary'
 import ReceiptsTable from '../components/receipts/ReceiptsTable'
 import { canGiveRefund, canViewStatement } from '../lib/permissions'
 import { useTranslation } from '../i18n/useTranslation'
@@ -106,7 +107,9 @@ export default function CustomerBalance() {
 
     const isOwed  = data.balance > 0
     const isCredit = data.balance < 0
-    const unpaidOrders = data.orders.filter(o => o.status === 'unpaid')
+    const unpaidOrders = data.orders
+        .filter(o => o.status === 'unpaid')
+        .sort((a, b) => a.id - b.id)
     const paidOrders   = data.orders.filter(o => o.paid > 0)
 
 
@@ -189,14 +192,7 @@ export default function CustomerBalance() {
                             <p className="text-blue-400 text-sm">{t('customers.balance.noUnpaidOrdersInfo')}</p>
                         </div>
                     ) : (
-                        <div className="space-y-1">
-                            {unpaidOrders.map((o, i) => (
-                                <div key={o.id} className="flex justify-between text-xs text-gray-400 bg-gray-800 px-3 py-2 rounded-lg">
-                                    <span>#{formatNumber(i + 1)} — {formatIdentifier(o.invoice_number)}</span>
-                                    <span>{formatCurrency(o.amount_remaining, lang)}</span>
-                                </div>
-                            ))}
-                        </div>
+                        <UnpaidSummary of="customers" balance={data.balance} invoices={unpaidOrders} />
                     )}
                     <form onSubmit={handleAutoPayment} className="space-y-4">
                         {unpaidOrders.length > 0 && (
@@ -220,11 +216,10 @@ export default function CustomerBalance() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label className="block text-sm text-gray-400 mb-1">{t('common.amount')}</label>
-                                <NumberInput value={autoForm.amount}
+                                <NumberInput autoFocus emptyHint={t('common.enterAmount')} value={autoForm.amount}
                                     onChange={e => setAutoForm({ ...autoForm, amount: e.target.value })}
                                     required min="0.01"
-                                    className="w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-purple-500 text-sm"
-                                    placeholder="e.g. 500" />
+                                    className="w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-purple-500 text-sm" />
                             </div>
                             <div>
                                 <label className="block text-sm text-gray-400 mb-1">{t('orders.payModal.method')}</label>
@@ -259,7 +254,7 @@ export default function CustomerBalance() {
                                 className="px-4 py-2 text-sm text-gray-400 hover:text-white transition-colors">
                                 {t('common.cancel')}
                             </button>
-                            <button type="submit" disabled={saving || !autoForm.amount}
+                            <button type="submit" disabled={saving}
                                 className="px-6 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors">
                                 {saving ? t('orders.payModal.processing') : t('customers.balance.submitPayment')}
                             </button>

@@ -8,6 +8,7 @@ import { formatCurrency, formatIdentifier } from '../lib/format'
 import NumberInput from './NumberInput'
 
 const REFUND_METHODS = ['cash', 'bank_transfer', 'check']
+const EMPTY = { amount: '', method: 'cash', order_id: '', payment_id_target: '' }
 
 export default function RefundModal({
     open,
@@ -17,14 +18,14 @@ export default function RefundModal({
     customerId,
     onSuccess
 }) {
-    const [refundForm, setRefundForm] = useState({ amount: '', method: 'cash', order_id: '', payment_id_target: '' })
+    const [refundForm, setRefundForm] = useState(EMPTY)
     const [saving, setSaving] = useState(false)
     const { showToast } = useToast()
     const { t, lang } = useTranslation()
 
     useEffect(() => {
         if (!open) {
-            setRefundForm({ amount: '', method: 'cash', order_id: '', payment_id_target: '' })
+            setRefundForm(EMPTY)
         }
         // Auto-set order_id when only one order
         if (open && orders.length === 1) {
@@ -41,6 +42,9 @@ export default function RefundModal({
         return hasBalance && matchesOrder && p.counts_as_cash
     })
 
+    const chosenOrder = orders.find(o => o.id === Number(refundForm.order_id))
+    const chosenPayment = filteredPayments.find(p => p.id === Number(refundForm.payment_id_target))
+
     const handleRefund = async (e) => {
         e.preventDefault()
         setSaving(true)
@@ -52,7 +56,7 @@ export default function RefundModal({
                 ...(refundForm.payment_id_target && { payment_id_target: parseInt(refundForm.payment_id_target) }),
             })
             showToast(t('customers.balance.refundSuccess'), 'success')
-            setRefundForm({ amount: '', method: 'cash', order_id: '', payment_id_target: '' })
+            setRefundForm(EMPTY)
             onClose()
             onSuccess()
         } catch (err) {
@@ -81,15 +85,7 @@ export default function RefundModal({
                                 <OrderSearchInput
                                     orders={orders}
                                     value={refundForm.order_id}
-                                    onSelect={(orderId) => {
-                                        const order = orders.find(o => o.id === parseInt(orderId))
-                                        setRefundForm({
-                                            ...refundForm,
-                                            order_id: orderId,
-                                            payment_id_target: '',
-                                            amount: orderId ? String(order?.paid ?? '') : '',
-                                        })
-                                    }}
+                                    onSelect={(orderId) => setRefundForm({ ...refundForm, order_id: orderId, payment_id_target: '' })}
                                     renderMeta={(o) => `${formatCurrency(o.paid, lang)} ${t('orders.list.paidAmount')} (${t('customers.balance.refundable')}: ${formatCurrency(o.refundable, lang)})`}
                                 />
                             </div>
@@ -104,16 +100,7 @@ export default function RefundModal({
                                 </label>
                                 <select
                                     value={refundForm.payment_id_target}
-                                    onChange={e => {
-                                        const payment = filteredPayments.find(p => p.id === parseInt(e.target.value))
-                                        setRefundForm({
-                                            ...refundForm,
-                                            payment_id_target: e.target.value,
-                                            amount: e.target.value
-                                                ? String(payment.amount - (payment.refunded_amount ?? 0))
-                                                : refundForm.amount
-                                        })
-                                    }}
+                                    onChange={e => setRefundForm({ ...refundForm, payment_id_target: e.target.value })}
                                     className="w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-orange-500 text-sm"
                                 >
                                     <option value="">{t('customers.balance.refundAllPayments')}</option>
@@ -126,29 +113,28 @@ export default function RefundModal({
                             </div>
                         )}
 
-                    {refundForm.order_id && (() => {
-    const selected = orders.find(o => o.id === parseInt(refundForm.order_id))
-    return selected ? (
-        <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
-            <p className="text-blue-400 text-sm">
-                {t('customers.balance.availableToRefund')} <span className="font-bold">{formatCurrency(selected.refundable ?? selected.paid, lang)}</span>
-                <span className="text-blue-600 text-xs ms-2">{t('customers.balance.cashPaymentsOnly')}</span>
-            </p>
-        </div>
-    ) : null
-})()}
+                        {chosenPayment ? (
+                            <p className="text-sm text-gray-400">
+                                {t('customers.balance.refundableOnPayment', { amount: formatCurrency(chosenPayment.amount - (chosenPayment.refunded_amount ?? 0), lang) })}
+                            </p>
+                        ) : chosenOrder && (
+                            <p className="text-sm text-gray-400">
+                                {t('customers.balance.refundableOnInvoice', { amount: formatCurrency(chosenOrder.refundable, lang) })}
+                                <span className="text-xs text-gray-500 ms-2">{t('customers.balance.cashPaymentsOnly')}</span>
+                            </p>
+                        )}
 
                         {/* Amount + Method */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label className="block text-sm text-gray-400 mb-1">{t('common.amount')}</label>
                                 <NumberInput
-
+                                    autoFocus
+                                    emptyHint={t('common.enterAmount')}
                                     value={refundForm.amount}
                                     onChange={e => setRefundForm({ ...refundForm, amount: e.target.value })}
                                     required min="0.01"
                                     className="w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-orange-500 text-sm"
-                                    placeholder="e.g. 150"
                                 />
                             </div>
                             <div>
@@ -170,7 +156,7 @@ export default function RefundModal({
                                 className="px-4 py-2 text-sm text-gray-400 hover:text-white transition-colors">
                                 {t('common.cancel')}
                             </button>
-                            <button type="submit" disabled={saving || !refundForm.amount}
+                            <button type="submit" disabled={saving}
                                 className="px-6 py-2 bg-orange-600 hover:bg-orange-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors">
                                 {saving ? t('orders.payModal.processing') : t('customers.balance.executeRefund')}
                             </button>

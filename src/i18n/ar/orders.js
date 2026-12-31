@@ -47,6 +47,7 @@ export default {
 
     payModal: {
         title: 'دفع — {invoice}',
+        remaining: 'المتبقي على هذه الفاتورة: {amount}',
         method: 'طريقة الدفع',
         processing: 'جاري التنفيذ...',
         confirm: 'تأكيد الدفع',
