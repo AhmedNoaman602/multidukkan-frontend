@@ -10,6 +10,9 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  build: {
+    target: ['chrome109', 'edge109', 'firefox115', 'safari15.4'],
+  },
   server: {
     port: 5174,
     strictPort: true,
