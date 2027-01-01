@@ -28,6 +28,7 @@ export default function ChatWidget() {
         const userMessage = message.trim()
         setMessage('')
         setError('')
+        inputRef.current?.focus()
 
         const optimisticHistory = [...history, { role: 'user', content: userMessage }]
         setHistory(optimisticHistory)
@@ -57,15 +58,24 @@ export default function ChatWidget() {
     const clearChat = () => {
         setHistory([])
         setError('')
+        inputRef.current?.focus()
+    }
+
+    // An open modal listens for Enter and Esc on the whole window, so the chat keeps its own.
+    const keepKeysInChat = (e) => {
+        if (e.key !== 'Enter' && e.key !== 'Escape') return
+        e.stopPropagation()
+        if (e.key === 'Escape') setOpen(false)
     }
 
     return (
-        <div style={{ position: 'fixed', bottom: '24px', insetInlineEnd: '24px', zIndex: 50 }}>
+        <div onKeyDown={keepKeysInChat} style={{ position: 'fixed', bottom: '24px', insetInlineEnd: '24px', zIndex: 50 }}>
 
             {/* Chat panel */}
             {open && (
                 <div
-                    className="bg-gray-900 border border-purple-500/20 rounded-2xl shadow-2xl shadow-purple-950/40 flex flex-col overflow-hidden"
+                    tabIndex={-1}
+                    className="bg-gray-900 border border-purple-500/20 rounded-2xl shadow-2xl shadow-purple-950/40 flex flex-col overflow-hidden focus:outline-none"
                     style={{ width: '340px', height: '480px', marginBottom: '12px', animation: 'chat-pop 0.18s ease-out' }}
                 >
                     {/* Header */}
@@ -170,8 +180,7 @@ export default function ChatWidget() {
                                 onKeyDown={handleKeyDown}
                                 placeholder={t('chat.inputPlaceholder')}
                                 rows={1}
-                                disabled={loading}
-                                className="flex-1 px-3.5 py-2.5 bg-gray-800 border border-gray-700 text-white rounded-xl text-sm resize-none focus:outline-none focus:border-purple-500/60 focus:ring-1 focus:ring-purple-500/30 placeholder-gray-500 disabled:opacity-50 transition-colors"
+                                className="flex-1 px-3.5 py-2.5 bg-gray-800 border border-gray-700 text-white rounded-xl text-sm resize-none focus:outline-none focus:border-purple-500/60 focus:ring-1 focus:ring-purple-500/30 placeholder-gray-500 transition-colors"
                                 style={{ maxHeight: '80px' }}
                             />
                             <button
