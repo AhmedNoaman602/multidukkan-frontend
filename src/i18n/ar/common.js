@@ -17,6 +17,7 @@ export default {
     deleteItem: 'حذف العنصر',
     confirmDelete: 'متأكد إنك عايز تحذف {name}؟ الخطوة دي مش هتقدر ترجع فيها.',
     yesDelete: 'أيوة، احذف',
+    clickToConfirm: 'للتأكيد، انقر على زر «{button}».',
 
     back: 'رجوع',
     from: 'من',

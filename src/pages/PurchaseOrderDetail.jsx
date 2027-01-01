@@ -4,6 +4,7 @@ import { Link, useParams, useNavigate } from 'react-router-dom'
 import api from '../api/axios'
 import LoadingSpinner from '../components/LoadingSpinner'
 import BackButton from '../components/BackButton'
+import Modal from '../components/Modal'
 import SupplierReturnModal from '../components/SupplierReturnModal'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
@@ -226,31 +227,35 @@ export default function PurchaseOrderDetail() {
             )}
 
             {/* Cancel confirm modal */}
-            {showConfirm && (
-                <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
-                    <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 max-w-sm w-full mx-4">
-                        <h3 className="text-white font-semibold mb-2">{t('purchaseOrders.detail.cancelConfirmTitle')}</h3>
-                        <p className="text-gray-400 text-sm mb-6">
-                            {t('purchaseOrders.detail.cancelConfirmWarning')}
-                        </p>
-                        <div className="flex justify-end gap-2">
-                            <button
-                                onClick={() => setShowConfirm(false)}
-                                className="px-4 py-2 text-sm text-gray-400 hover:text-white transition-colors"
-                            >
-                                {t('purchaseOrders.detail.keepOrder')}
-                            </button>
-                            <button
-                                onClick={handleCancel}
-                                disabled={cancelling}
-                                className="px-4 py-2 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
-                            >
-                                {cancelling ? t('purchaseOrders.detail.cancelling') : t('purchaseOrders.detail.yesCancel')}
-                            </button>
-                        </div>
-                    </div>
+            <Modal
+                open={showConfirm}
+                onClose={() => setShowConfirm(false)}
+                title={t('purchaseOrders.detail.cancelConfirmTitle')}
+                maxWidth="max-w-sm"
+                clickOnly
+            >
+                <p className="text-gray-400 text-sm mb-6">
+                    {t('purchaseOrders.detail.cancelConfirmWarning')}
+                </p>
+                <div className="flex justify-end gap-2">
+                    <button
+                        type="button"
+                        onClick={() => setShowConfirm(false)}
+                        className="px-4 py-2 text-sm text-gray-400 hover:text-white transition-colors"
+                    >
+                        {t('purchaseOrders.detail.keepOrder')}
+                    </button>
+                    <button
+                        type="button"
+                        data-modal-confirm
+                        onClick={handleCancel}
+                        disabled={cancelling}
+                        className="px-4 py-2 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
+                    >
+                        {cancelling ? t('purchaseOrders.detail.cancelling') : t('purchaseOrders.detail.yesCancel')}
+                    </button>
                 </div>
-            )}
+            </Modal>
         </div>
     )
 }

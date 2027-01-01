@@ -3,7 +3,9 @@ import { Plus } from 'lucide-react'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCode } from '../lib/format'
 import { keepInView } from '../lib/keepInView'
+import { keepEnterFromSaving } from '../lib/modalKeys'
 import { useLookupPages, useLookupSearch } from '../hooks/useLookup'
+import { useOutsideClose } from '../hooks/useOutsideClose'
 import { canCreateSupplier } from '../lib/permissions'
 import NewSupplierModal from './NewSupplierModal'
 
@@ -55,6 +57,8 @@ export default function SupplierSearchInput({ selected, onSelect, excludeIds = [
         setBrowseQuery('')
     }
 
+    const browseBackground = useOutsideClose(() => { setBrowseOpen(false); setBrowseQuery('') })
+
     const handleClear = () => {
         onSelect(null)
         setQuery('')
@@ -90,6 +94,8 @@ export default function SupplierSearchInput({ selected, onSelect, excludeIds = [
             handleSelect(filtered[Math.min(highlighted, filtered.length - 1)])
         } else if (e.key === 'Escape') {
             setOpen(false)
+        } else {
+            keepEnterFromSaving(e)
         }
     }
 
@@ -207,8 +213,9 @@ export default function SupplierSearchInput({ selected, onSelect, excludeIds = [
 
             {browseOpen && (
                 <div
+                    data-browse-list
                     className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4"
-                    onClick={() => { setBrowseOpen(false); setBrowseQuery('') }}
+                    {...browseBackground}
                 >
                     <div
                         className="bg-gray-900 border border-gray-800 rounded-xl w-full max-w-lg flex flex-col max-h-[80vh]"
@@ -230,6 +237,7 @@ export default function SupplierSearchInput({ selected, onSelect, excludeIds = [
                                 type="text"
                                 value={browseQuery}
                                 onChange={e => setBrowseQuery(e.target.value)}
+                                onKeyDown={e => e.key === 'Enter' && e.preventDefault()}
                                 placeholder={t('search.supplier.placeholder')}
                                 autoFocus
                                 className="w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-blue-500 text-sm"

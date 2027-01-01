@@ -18,7 +18,8 @@ export default function EditSupplierProductModal({ supplierId, product, onClose,
     })
     const [saving, setSaving] = useState(false)
 
-    const save = async () => {
+    const save = async (e) => {
+        e.preventDefault()
         if (reportInvalidNumberInput()) return
         setSaving(true)
         try {
@@ -34,7 +35,7 @@ export default function EditSupplierProductModal({ supplierId, product, onClose,
 
     return (
         <Modal open onClose={onClose} title={t('suppliers.balance.editProductTitle', { name: product.name })}>
-            <div className="space-y-4">
+            <form onSubmit={save} className="space-y-4">
                 <div>
                     <label className="block text-sm text-gray-400 mb-1">
                         {t('suppliers.balance.supplierCostPerUnit', { unit: product.unit })} ({t('common.currency')})
@@ -70,18 +71,18 @@ export default function EditSupplierProductModal({ supplierId, product, onClose,
                     />
                 </div>
                 <div className="flex justify-end gap-2 pt-2">
-                    <button onClick={onClose} className="px-4 py-2 text-sm text-gray-400 hover:text-white">
+                    <button type="button" onClick={onClose} className="px-4 py-2 text-sm text-gray-400 hover:text-white">
                         {t('common.cancel')}
                     </button>
                     <button
-                        onClick={save}
+                        type="submit"
                         disabled={saving}
                         className="px-6 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
                     >
                         {saving ? t('common.saving') : t('products.edit.submit')}
                     </button>
                 </div>
-            </div>
+            </form>
         </Modal>
     )
 }

@@ -17,6 +17,7 @@ export default {
     deleteItem: 'Delete item',
     confirmDelete: 'Are you sure you want to delete {name}? This action cannot be undone.',
     yesDelete: 'Yes, delete',
+    clickToConfirm: 'To confirm, click "{button}".',
 
     back: 'Back',
     from: 'From',

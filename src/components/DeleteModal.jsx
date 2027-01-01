@@ -13,7 +13,7 @@ export default function DeleteModal({
     const { t } = useTranslation()
 
     return (
-        <Modal open={open} onClose={onClose} title={title || t('common.deleteItem')}>
+        <Modal open={open} onClose={onClose} title={title || t('common.deleteItem')} clickOnly>
             <form onSubmit={(e) => { e.preventDefault(); onConfirm() }}>
                 <div className="space-y-4">
                     <p className="text-gray-300 text-sm">

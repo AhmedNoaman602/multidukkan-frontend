@@ -10,6 +10,7 @@ import { focusVisible } from '../lib/focus'
 import { parseNumber, reportInvalidNumberInput } from '../lib/number'
 import { TOTAL_FORMAT, orderTotals, priceText, roundTotal } from '../lib/money'
 import { useStoreAvailability, baseNeedsByProduct } from '../hooks/useStoreAvailability'
+import { useOutsideClose } from '../hooks/useOutsideClose'
 import NumberInput from './NumberInput'
 
 export default function QuickSaleModal({
@@ -27,6 +28,7 @@ export default function QuickSaleModal({
     const { showToast } = useToast()
     const { t, lang } = useTranslation()
     const productSearchRef = useRef(null)
+    const background = useOutsideClose(onClose)
 
     // The sale comes from a store's shelf: the user's own store, or the one an admin picks.
     const { data: stores = [] } = useQuery({
@@ -141,7 +143,7 @@ try {
     if (!open) return null
 
     return (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4" {...background}>
             <div className="bg-gray-900 border border-gray-800 rounded-xl w-full max-w-lg flex flex-col max-h-[90vh]">
 
                 {/* Header */}

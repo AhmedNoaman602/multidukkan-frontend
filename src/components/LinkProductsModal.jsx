@@ -44,7 +44,8 @@ export default function LinkProductsModal({ supplierId, linkedProducts, allProdu
         setCart(c => c.map(p => p.id === productId ? { ...p, [field]: value } : p))
     }
 
-    const save = async () => {
+    const save = async (e) => {
+        e.preventDefault()
         if (reportInvalidNumberInput()) return
         if (cart.length === 0) return
         setSaving(true)
@@ -68,7 +69,7 @@ export default function LinkProductsModal({ supplierId, linkedProducts, allProdu
 
     return (
         <Modal open onClose={onClose} title={t('suppliers.balance.attachModalTitle')}>
-            <div className="space-y-4">
+            <form onSubmit={save} className="space-y-4">
                 <div>
                     <label className="block text-sm text-gray-400 mb-1">{t('suppliers.balance.searchAndAddProducts')}</label>
                     <ProductSearchInput
@@ -101,6 +102,7 @@ export default function LinkProductsModal({ supplierId, linkedProducts, allProdu
                                     />
                                 </div>
                                 <button
+                                    type="button"
                                     onClick={() => updateCartItem(item.id, 'is_preferred', !item.is_preferred)}
                                     className={`px-2 py-1 rounded text-xs font-medium transition-colors ${
                                         item.is_preferred
@@ -111,6 +113,7 @@ export default function LinkProductsModal({ supplierId, linkedProducts, allProdu
                                     {t('suppliers.balance.preferredBadge')}
                                 </button>
                                 <button
+                                    type="button"
                                     onClick={() => removeFromCart(item.id)}
                                     className="text-gray-600 hover:text-red-400 text-xs transition-colors"
                                 >
@@ -129,20 +132,21 @@ export default function LinkProductsModal({ supplierId, linkedProducts, allProdu
 
                 <div className="flex justify-end gap-2 pt-2">
                     <button
+                        type="button"
                         onClick={onClose}
                         className="px-4 py-2 text-sm text-gray-400 hover:text-white"
                     >
                         {t('common.cancel')}
                     </button>
                     <button
-                        onClick={save}
+                        type="submit"
                         disabled={saving || cart.length === 0}
                         className="px-6 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
                     >
                         {saving ? t('common.saving') : t('suppliers.balance.linkProducts', { count: cart.length > 0 ? cart.length : '' })}
                     </button>
                 </div>
-            </div>
+            </form>
         </Modal>
     )
 }
