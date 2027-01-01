@@ -285,11 +285,11 @@ export default function CreateOrder() {
                     onContinue={() => setShowDraftBar(false)} onStartOver={startOver} />
             )}
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4 lg:block">
+            <form onSubmit={handleSubmit}>
                 {/* Store + Customer row */}
-                <div className="contents lg:grid lg:grid-cols-3 lg:gap-4 lg:mb-4">
+                <div className={`grid grid-cols-1 sm:grid-cols-2 ${user.store_id ? '2xl:grid-cols-5' : '2xl:grid-cols-6'} gap-4 mb-4`}>
                     {!user.store_id && (
-                        <div className="order-1 lg:order-none bg-gray-900 border border-gray-800 rounded-xl p-4">
+                        <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
                             <label className="block text-xs text-gray-400 mb-1.5 uppercase tracking-wider">{t('common.store')}</label>
                             <select
                                 value={storeId}
@@ -302,7 +302,19 @@ export default function CreateOrder() {
                             </select>
                         </div>
                     )}
-                    <div className={`order-3 lg:order-none bg-gray-900 border border-gray-800 rounded-xl p-4 ${user.store_id ? 'col-span-2' : ''}`}>
+                    <div id="customer-panel" className="2xl:col-span-2 bg-gray-900 border border-gray-800 rounded-xl p-4 scroll-mt-20">
+                        <label className="flex items-center gap-1.5 text-xs text-gray-400 mb-1.5 uppercase tracking-wider">
+                            <span className="flex items-center justify-center w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] normal-case">1</span>
+                            {t('common.customer')}
+                        </label>
+                        <CustomerSearchInput
+                            selected={selectedCustomer}
+                            onSelect={handleCustomerSelect}
+                            autoFocus
+                            allowCreate
+                        />
+                    </div>
+                    <div className="2xl:col-span-2 bg-gray-900 border border-gray-800 rounded-xl p-4">
                         <label className="flex items-center gap-1.5 text-xs text-gray-400 mb-1.5 uppercase tracking-wider">
                             <span className="flex items-center justify-center w-4 h-4 rounded-full bg-gray-700 text-gray-300 text-[10px] normal-case">2</span>
                             {t('orders.create.addProduct')}
@@ -315,7 +327,7 @@ export default function CreateOrder() {
                             placeholder={!customerId ? t('orders.create.selectCustomerFirst') : undefined}
                         />
                     </div>
-                    <div className="order-4 lg:order-none bg-gray-900 border border-gray-800 rounded-xl p-4">
+                    <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
     <label className="block text-xs text-gray-400 mb-1.5 uppercase tracking-wider">
         {t('orders.create.orderDate')}
     </label>
@@ -330,10 +342,10 @@ export default function CreateOrder() {
                 </div>
 
                 {/* Main: items table (left) + sticky panel (right) */}
-                <div className="contents lg:flex lg:flex-row lg:gap-4 lg:items-start">
+                <div className="flex flex-col lg:flex-row gap-4 items-start">
 
                     {/* Items table */}
-                    <div className="order-5 lg:order-none flex-1 bg-gray-900 border border-gray-800 rounded-xl overflow-x-auto min-w-0">
+                    <div className="w-full lg:w-auto flex-1 bg-gray-900 border border-gray-800 rounded-xl overflow-x-auto min-w-0">
                         <div className="px-4 py-2.5 border-b border-gray-800 flex items-center justify-between">
                             <h3 className="text-white text-sm font-semibold">
                                 {items.length > 0 ? t('orders.create.itemsCount', { count: items.length }) : t('orders.create.items')}
@@ -504,24 +516,10 @@ export default function CreateOrder() {
                     </div>
 
                     {/* Sticky right panel */}
-                    <div className="contents lg:block lg:w-[340px] lg:shrink-0 lg:sticky lg:top-4 lg:space-y-3">
-
-                        {/* Customer search */}
-                        <div id="customer-panel" className="order-2 lg:order-none bg-gray-900 border border-gray-800 rounded-xl p-4 scroll-mt-20">
-                            <p className="flex items-center gap-1.5 text-[11px] text-gray-400 mb-2 uppercase tracking-wider font-medium">
-                                <span className="flex items-center justify-center w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] normal-case">1</span>
-                                {t('common.customer')}
-                            </p>
-                            <CustomerSearchInput
-                                selected={selectedCustomer}
-                                onSelect={handleCustomerSelect}
-                                autoFocus
-                                allowCreate
-                            />
-                        </div>
+                    <div className="w-full lg:w-[340px] shrink-0 lg:sticky lg:top-4 space-y-3">
 
                         {/* Summary */}
-                        <div className="order-6 lg:order-none bg-gray-900 border border-gray-800 rounded-xl p-4 space-y-2.5">
+                        <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 space-y-2.5">
                             <p className="text-[11px] text-gray-400 uppercase tracking-wider font-medium">{t('orders.create.summary')}</p>
 
                             <div className="flex justify-between text-sm text-gray-400">
