@@ -113,12 +113,3 @@ The Laravel API lives in a separate repository: **[AhmedNoaman602/multidukkan](h
 It holds the REST API and domain architecture, the MySQL schema and migrations, multi-tenancy enforcement, the authorization policies and gates this client mirrors, the inventory and financial logic (an append-only ledger and inventory transaction log), and the automated test suite.
 
 ---
-
-## Project Status
-
-MultiDukkan is an **active development project**, built for a real family retail business. It is deployed, with signup limited to invited businesses during early access. It has no CI pipeline.
-
-Known gaps in this repository:
-
-- No component or browser tests. The unit tests cover the logic in `src/lib/` (money rounding, payment sheets, search, permissions).
-- The production bundle is not code-split.
