@@ -99,6 +99,7 @@ export default function GlobalSearch({ open, onClose }) {
 
     return (
         <div
+            data-modal-overlay
             className="fixed inset-0 bg-black/70 flex items-start justify-center z-50 pt-24 px-4"
             {...background}
         >

@@ -143,7 +143,7 @@ try {
     if (!open) return null
 
     return (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4" {...background}>
+        <div data-modal-overlay className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4" {...background}>
             <div className="bg-gray-900 border border-gray-800 rounded-xl w-full max-w-lg flex flex-col max-h-[90vh]">
 
                 {/* Header */}
