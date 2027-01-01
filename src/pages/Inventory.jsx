@@ -73,6 +73,7 @@ export default function Inventory() {
     const openAdjustModal = (item, direction) => {
         setAdjustingItem(item)
         setAdjustDirection(direction)
+        setAdjustUnitType('base')
         setAdjustQty('')
         setAdjustNotes('')
     }
@@ -342,7 +343,6 @@ export default function Inventory() {
                 open={!!adjustingItem}
                 onClose={closeAdjustModal}
                 title={adjustDirection === 'in' ? t('inventory.adjust.addTitle') : t('inventory.adjust.removeTitle')}
-                setAdjustUnitType={'base'}
             >
                 {adjustingItem && (
                     <form onSubmit={(e) => { e.preventDefault(); submitAdjust(); }}>

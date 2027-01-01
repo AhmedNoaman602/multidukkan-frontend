@@ -152,6 +152,13 @@ body:has([data-modal-overlay], [data-browse-list]) {
   overflow: hidden;
 }
 
+/* The chat covers the page on phones and tablets, so the page stays still there too. */
+@media (max-width: 1023px) {
+  body:has([data-chat-panel]) {
+    overflow: hidden;
+  }
+}
+
 /* ─── Global scrollbar styling ─── */
 * {
   scrollbar-width: thin;

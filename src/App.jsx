@@ -42,7 +42,9 @@ import OrderDetail from './pages/OrderDetail'
 import PurchaseOrderDetail from './pages/PurchaseOrderDetail'
 import ScrollToTop from './components/ScrollToTop'
 import { ToastProvider } from './hooks/useToast'
+import { ChatProvider } from './hooks/useChat'
 import Toast from './components/Toast'
+import ChatTab from './components/ChatTab'
 import ChatWidget from './components/ChatWidget'
 import ReportPrint from './pages/ReportPrint'
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
@@ -102,7 +104,12 @@ function ChatWidgetGuard() {
         return null
     }
 
-    return <ChatWidget />
+    return (
+        <>
+            <ChatTab />
+            <ChatWidget />
+        </>
+    )
 }
 
 // AuthGate runs on every route change.
@@ -150,6 +157,7 @@ export default function App() {
     return (
         <BrowserRouter>
         <ToastProvider>
+        <ChatProvider>
              <ScrollToTop />
             <AuthGate>
                 <Routes>
@@ -483,6 +491,7 @@ export default function App() {
                 <Toast/>
                 <ChatWidgetGuard />
             </AuthGate>
+            </ChatProvider>
             </ToastProvider>
         </BrowserRouter>
     )

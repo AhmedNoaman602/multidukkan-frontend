@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useOutsideClose } from '../hooks/useOutsideClose'
 import { useTranslation } from '../i18n/useTranslation'
 import { enterAction } from '../lib/modalKeys'
+import ChatButton from './ChatButton'
 
 const CONFIRM_BUTTON = 'button[type="submit"], button[data-modal-confirm]'
 
@@ -50,7 +51,10 @@ function OpenModal({ onClose, title, children, error, success, maxWidth = 'max-w
       <div className={`bg-gray-900 border border-gray-800 rounded-xl p-6 w-full ${maxWidth} mx-4 max-h-[90vh] overflow-y-auto`} onClick={e => e.stopPropagation()}>
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-lg font-semibold text-white">{title}</h3>
-          <button type="button" onClick={onClose} className="text-gray-400 hover:text-white">✕</button>
+          <div className="flex items-center gap-4">
+            <ChatButton from={title} />
+            <button type="button" onClick={onClose} className="text-gray-400 hover:text-white">✕</button>
+          </div>
         </div>
         {children}
         {buttonToClick && (
