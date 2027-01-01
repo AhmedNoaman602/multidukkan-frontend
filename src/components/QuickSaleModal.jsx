@@ -15,7 +15,7 @@ import { useModalDraft } from '../hooks/useModalDraft'
 import DraftNotice from './DraftNotice'
 import NumberInput from './NumberInput'
 
-const EMPTY_SALE = { items: [], discount: '0', discountType: 'amount', manualTotal: '' }
+const EMPTY_SALE = { items: [], discount: '', discountType: 'amount', manualTotal: '' }
 
 export default function QuickSaleModal({
     open,
@@ -310,7 +310,8 @@ try {
                             </div>
                             <NumberInput
                                 min="0"
-                                value={hasManualTotal ? 0 : discount}
+                                placeholder={formatNumber(0)}
+                                value={hasManualTotal ? '' : discount}
                                 disabled={hasManualTotal}
                                 onChange={e => setSale({ discount: e.target.value })}
                                 className="w-20 px-2 py-1 bg-gray-800 border border-gray-700 text-white rounded-lg text-xs text-end focus:outline-none focus:border-blue-500 disabled:opacity-50"

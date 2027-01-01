@@ -40,7 +40,7 @@ export default function CreateOrder() {
     const [customerId, setCustomerId] = useState(draft.customerId || '')
     const [pickedCustomer, setPickedCustomer] = useState(null)
     const [items, setItems] = useState(draft.items || [])
-    const [discountValue, setDiscountValue] = useState(draft.discountValue || 0)
+    const [discountValue, setDiscountValue] = useState(draft.discountValue || '')
     const [discountType, setDiscountType] = useState(draft.discountType || 'amount')
 
     const [orderDate, setOrderDate] = useState(() => {
@@ -172,7 +172,7 @@ export default function CreateOrder() {
         setItems([])
         setPickedCustomer(null)
         setCustomerId('')
-        setDiscountValue(0)
+        setDiscountValue('')
         setDiscountType('amount')
         setShowDraftBar(false)
     }
@@ -559,7 +559,7 @@ export default function CreateOrder() {
                                         value={discountValue}
                                         onChange={e => setDiscountValue(e.target.value)}
                                         className="w-full px-3 py-1.5 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-blue-500 text-sm pe-10"
-                                        placeholder="0"
+                                        placeholder={formatNumber(0)}
                                     />
                                     <span className="absolute end-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs pointer-events-none">
                                         {discountType === 'percent' ? '%' : t('common.currency')}
