@@ -175,6 +175,7 @@ export default function CreateOrder() {
         setDiscountValue('')
         setDiscountType('amount')
         setShowDraftBar(false)
+        setTimeout(() => focusVisible('#customer-panel input'), 0)
     }
 
     const lineSum = items.reduce((total, item) => {

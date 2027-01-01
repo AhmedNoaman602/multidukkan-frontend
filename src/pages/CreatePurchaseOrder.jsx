@@ -145,6 +145,7 @@ const supplierChanged = items.length > 0 && supplierId !== pricedForSupplier
         handleSupplierSelect(null)
         setOrderDate(new Date().toLocaleDateString('en-CA'))
         setShowDraftBar(false)
+        setTimeout(() => focusVisible('#supplier-panel input'), 0)
     }
 
     useEffect(() => {
