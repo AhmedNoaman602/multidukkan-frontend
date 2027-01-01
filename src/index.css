@@ -142,6 +142,16 @@
   }
 }
 
+/* ─── Modals: page spacing can't move the background, and the page behind doesn't scroll ─── */
+[data-modal-overlay],
+[data-browse-list] {
+  margin: 0 !important;
+}
+
+body:has([data-modal-overlay], [data-browse-list]) {
+  overflow: hidden;
+}
+
 /* ─── Global scrollbar styling ─── */
 * {
   scrollbar-width: thin;

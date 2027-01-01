@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery } from '@tanstack/react-query'
 import { useToast } from "../hooks/useToast";
 import api from '../api/axios'
@@ -10,7 +10,12 @@ import { focusVisible } from '../lib/focus'
 import { parseNumber, reportInvalidNumberInput } from '../lib/number'
 import { TOTAL_FORMAT, orderTotals, priceText, roundTotal } from '../lib/money'
 import { useStoreAvailability, baseNeedsByProduct } from '../hooks/useStoreAvailability'
+import { useOutsideClose } from '../hooks/useOutsideClose'
+import { useModalDraft } from '../hooks/useModalDraft'
+import DraftNotice from './DraftNotice'
 import NumberInput from './NumberInput'
+
+const EMPTY_SALE = { items: [], discount: '', discountType: 'amount', manualTotal: '' }
 
 export default function QuickSaleModal({
     open,
@@ -18,15 +23,25 @@ export default function QuickSaleModal({
     products,
     storeId,
 }) {
-    const [items, setItems] = useState([])
+    const [sale, setSale, draft] = useModalDraft('quickSale', EMPTY_SALE)
+    const { items, discount, discountType, manualTotal } = sale
     const [saving, setSaving] = useState(false)
-    const [manualTotal , setManualTotal] = useState(null)
-    const [discount, setDiscount] = useState(0)
-    const [discountType, setDiscountType] = useState('amount')
     const [pickedStoreId, setPickedStoreId] = useState(() => localStorage.getItem('default_store_id') || '')
     const { showToast } = useToast()
     const { t, lang } = useTranslation()
     const productSearchRef = useRef(null)
+    // Not while saving: reopening the kept sale then could record it twice.
+    const close = () => { if (!saving) onClose() }
+    const background = useOutsideClose(close)
+
+    useEffect(() => {
+        const handleKey = (e) => {
+            if (e.key !== 'Escape' || !open || saving) return
+            if (!document.querySelector('[data-browse-list]')) onClose()
+        }
+        window.addEventListener('keydown', handleKey)
+        return () => window.removeEventListener('keydown', handleKey)
+    }, [open, saving, onClose])
 
     // The sale comes from a store's shelf: the user's own store, or the one an admin picks.
     const { data: stores = [] } = useQuery({
@@ -40,27 +55,22 @@ export default function QuickSaleModal({
     const needs = baseNeedsByProduct(items, products || [])
     const productOf = (item) => (products || []).find(p => p.id === parseInt(item.product_id))
 
-    const handleProductSelect = useCallback((product) => {
-    setItems(prev => {
-        const next = [...prev, {
+    const handleProductSelect = (product) => {
+        setSale({ items: [...items, {
             product_id: String(product.id),
             product_name: product.name,
             unit_price: priceText(product.price),
             quantity: 0,
             unit_type: 'base',
-        }]
-        setTimeout(() => focusVisible(`[data-qs-qty="${next.length - 1}"]`, { select: true }), 50)
-        return next
-    })
-}, [])
-
-    const updateItem = (index, field, value) => {
-        const updated = [...items]
-        updated[index][field] = value
-        setItems(updated)
+        }] })
+        setTimeout(() => focusVisible(`[data-qs-qty="${items.length}"]`, { select: true }), 50)
     }
 
-    const removeItem = (index) => setItems(items.filter((_, i) => i !== index))
+    const updateItem = (index, field, value) => setSale({
+        items: items.map((item, i) => (i === index ? { ...item, [field]: value } : item)),
+    })
+
+    const removeItem = (index) => setSale({ items: items.filter((_, i) => i !== index) })
 
     const handleQtyKeyDown = (e) => {
         if (e.key === 'Enter') {
@@ -75,7 +85,7 @@ export default function QuickSaleModal({
 
     const { total: grandTotal } = orderTotals(lineSum, discountType, discount)
 
-    const hasManualTotal = manualTotal !== null && manualTotal !== ''
+    const hasManualTotal = manualTotal !== ''
 
     const handleSubmit = async () => {
            if (reportInvalidNumberInput()) return
@@ -123,9 +133,7 @@ export default function QuickSaleModal({
                 }))
             })
 showToast(t('quickSale.saleRecorded'), 'success')
-setItems([])
-setDiscount(0)
-setManualTotal(null)
+draft.clear()
 try {
     onClose()
 } catch(e) {
@@ -141,7 +149,7 @@ try {
     if (!open) return null
 
     return (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+        <div data-modal-overlay className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4" {...background}>
             <div className="bg-gray-900 border border-gray-800 rounded-xl w-full max-w-lg flex flex-col max-h-[90vh]">
 
                 {/* Header */}
@@ -150,11 +158,12 @@ try {
                         <h3 className="text-white font-bold">{t('quickSale.title')}</h3>
                         <p className="text-gray-500 text-xs">{t('quickSale.subtitle')}</p>
                     </div>
-                    <button onClick={onClose} className="text-gray-400 hover:text-white transition-colors">✕</button>
+                    <button onClick={close} className="text-gray-400 hover:text-white transition-colors">✕</button>
                 </div>
 
                 {/* Product Search */}
                 <div className="px-4 py-3 border-b border-gray-800">
+                    <DraftNotice draft={draft} />
                     {!storeId && stores.length > 1 && (
                         <select
                             value={saleStoreId}
@@ -290,7 +299,7 @@ try {
                                         key={mode}
                                         type="button"
                                         disabled={hasManualTotal}
-                                        onClick={() => setDiscountType(mode)}
+                                        onClick={() => setSale({ discountType: mode })}
                                         className={`px-2 py-0.5 text-xs font-medium transition-colors disabled:opacity-50 ${
                                             discountType === mode ? 'bg-blue-600 text-white' : 'bg-gray-800 text-gray-400'
                                         }`}
@@ -301,9 +310,10 @@ try {
                             </div>
                             <NumberInput
                                 min="0"
-                                value={hasManualTotal ? 0 : discount}
+                                placeholder={formatNumber(0)}
+                                value={hasManualTotal ? '' : discount}
                                 disabled={hasManualTotal}
-                                onChange={e => setDiscount(e.target.value)}
+                                onChange={e => setSale({ discount: e.target.value })}
                                 className="w-20 px-2 py-1 bg-gray-800 border border-gray-700 text-white rounded-lg text-xs text-end focus:outline-none focus:border-blue-500 disabled:opacity-50"
                             />
                         </div>
@@ -314,8 +324,8 @@ try {
     <div className="text-end">
         <NumberInput
             min="0"
-            value={manualTotal ?? ''}
-            onChange={e => setManualTotal(e.target.value)}
+            value={manualTotal}
+            onChange={e => setSale({ manualTotal: e.target.value })}
             placeholder={formatNumber(roundTotal(grandTotal), TOTAL_FORMAT)}
             className="w-24 px-2 py-1 bg-gray-800 border border-gray-700 text-white rounded-lg text-sm text-end focus:outline-none focus:border-blue-500"
         />

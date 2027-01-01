@@ -1,7 +1,9 @@
 import { useState, useRef, useEffect } from 'react'
+import { useOutsideClose } from '../hooks/useOutsideClose'
 import { useTranslation } from '../i18n/useTranslation'
 import { formatCurrency, formatIdentifier } from '../lib/format'
 import { keepInView } from '../lib/keepInView'
+import { keepEnterFromSaving } from '../lib/modalKeys'
 import { matchesSearch } from '../lib/search'
 
 export default function OrderSearchInput({
@@ -60,6 +62,8 @@ export default function OrderSearchInput({
         setBrowseQuery('')
     }
 
+    const browseBackground = useOutsideClose(() => { setBrowseOpen(false); setBrowseQuery('') })
+
     const handleClear = () => {
         onSelect('')
         setQuery('')
@@ -78,6 +82,8 @@ export default function OrderSearchInput({
             handleSelect(filtered[highlighted])
         } else if (e.key === 'Escape') {
             setOpen(false)
+        } else {
+            keepEnterFromSaving(e)
         }
     }
 
@@ -154,8 +160,9 @@ export default function OrderSearchInput({
 
             {browseOpen && (
                 <div
+                    data-browse-list
                     className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4"
-                    onClick={() => { setBrowseOpen(false); setBrowseQuery('') }}
+                    {...browseBackground}
                 >
                     <div
                         className="bg-gray-900 border border-gray-800 rounded-xl w-full max-w-lg flex flex-col max-h-[80vh]"
@@ -177,6 +184,7 @@ export default function OrderSearchInput({
                                 type="text"
                                 value={browseQuery}
                                 onChange={e => setBrowseQuery(e.target.value)}
+                                onKeyDown={e => e.key === 'Enter' && e.preventDefault()}
                                 placeholder={t('search.order.placeholder')}
                                 autoFocus
                                 className="w-full px-3 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-orange-500 text-sm"

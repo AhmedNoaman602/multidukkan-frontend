@@ -68,7 +68,7 @@ export default function CancelOrderModal({ orderId, invoice, onClose, onCancelle
     )
 
     return (
-        <Modal open onClose={onClose} title={t('orders.cancelModal.title', { invoice })} error={error}>
+        <Modal open onClose={onClose} title={t('orders.cancelModal.title', { invoice })} error={error} clickOnly>
             {isLoading && <LoadingSpinner />}
 
             {isError && <p className="text-red-400 text-sm">{t('orders.cancelModal.loadFailed')}</p>}

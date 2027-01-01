@@ -17,6 +17,7 @@ export default {
     deleteItem: 'حذف العنصر',
     confirmDelete: 'متأكد إنك عايز تحذف {name}؟ الخطوة دي مش هتقدر ترجع فيها.',
     yesDelete: 'أيوة، احذف',
+    clickToConfirm: 'للتأكيد، انقر على زر «{button}».',
 
     back: 'رجوع',
     from: 'من',
@@ -126,6 +127,7 @@ export default {
         items: 'الأصناف: {count}',
         continue: 'كمّل',
         startOver: 'ابدأ من جديد',
+        restored: 'البيانات التي أدخلتها من قبل ما زالت هنا.',
     },
 
     // "جديد" — بيظهر مرة واحدة على كل جهاز وبيشاور على مكان الميزة (components/Spotlight.jsx)

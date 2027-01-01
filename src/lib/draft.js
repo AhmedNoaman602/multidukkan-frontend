@@ -10,3 +10,8 @@ export const draftItemCount = (draft) => (Array.isArray(draft?.items) ? draft.it
 // A draft's date only comes back together with its items, which the draft bar shows,
 // so an old date is never restored on its own.
 export const draftDate = (draft, today) => (draftItemCount(draft) > 0 && draft.orderDate) || today
+
+// A modal's draft holds only the fields that differ from its starting values.
+export const changedFields = (values, start) => Object.fromEntries(
+    Object.entries(values).filter(([field, value]) => JSON.stringify(value) !== JSON.stringify(start[field])),
+)

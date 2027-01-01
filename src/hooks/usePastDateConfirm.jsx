@@ -38,6 +38,7 @@ export function usePastDateConfirm() {
                         </button>
                         <button
                             type="button"
+                            data-modal-confirm
                             onClick={confirm}
                             autoFocus
                             className="px-6 py-2 bg-yellow-600 hover:bg-yellow-700 text-white text-sm font-medium rounded-lg transition-colors"

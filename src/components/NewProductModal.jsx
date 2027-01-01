@@ -14,6 +14,7 @@ export default function NewProductModal({ initialName = '', initialSuppliers = [
                 initialName={initialName}
                 initialSuppliers={initialSuppliers}
                 focus={initialName.trim() ? 'sku' : 'name'}
+                draftKey={`newProduct:${initialSuppliers.map(s => s.id).join()}:${initialName.trim()}`}
                 onSaved={onCreated}
                 onCancel={onClose}
             />

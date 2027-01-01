@@ -5,6 +5,7 @@ import { useTranslation } from '../i18n/useTranslation'
 import { formatCode, formatCurrency, formatIdentifier, formatPrice } from '../lib/format'
 import { keepInView } from '../lib/keepInView'
 import { useServerSearch } from '../hooks/useLookup'
+import { useOutsideClose } from '../hooks/useOutsideClose'
 
 const fetchSearch = (text, signal) => api.get('/search', { params: { q: text }, signal }).then(res => res.data)
 
@@ -14,6 +15,7 @@ export default function GlobalSearch({ open, onClose }) {
     const inputRef = useRef(null)
     const navigate = useNavigate()
     const { t, lang } = useTranslation()
+    const background = useOutsideClose(onClose)
 
     // Only the latest query can fill the results or the loading state (failures stay silent).
     const search = useServerSearch(['search'], query, fetchSearch, { minLength: 2, delay: 200 })
@@ -97,8 +99,9 @@ export default function GlobalSearch({ open, onClose }) {
 
     return (
         <div
+            data-modal-overlay
             className="fixed inset-0 bg-black/70 flex items-start justify-center z-50 pt-24 px-4"
-            onClick={onClose}
+            {...background}
         >
             <div
                 className="bg-gray-900 border border-gray-700 rounded-xl w-full max-w-xl shadow-2xl"

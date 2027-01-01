@@ -17,6 +17,7 @@ export default {
     deleteItem: 'Delete item',
     confirmDelete: 'Are you sure you want to delete {name}? This action cannot be undone.',
     yesDelete: 'Yes, delete',
+    clickToConfirm: 'To confirm, click "{button}".',
 
     back: 'Back',
     from: 'From',
@@ -126,6 +127,7 @@ export default {
         items: 'Items: {count}',
         continue: 'Continue',
         startOver: 'Start over',
+        restored: 'What you typed before is still here.',
     },
 
     // "New" — shown once per device, pointing at where the feature lives (components/Spotlight.jsx)

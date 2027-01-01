@@ -44,7 +44,7 @@ export default function CancelSupplierPaymentModal({ receipt, onClose }) {
     }
 
     return (
-        <Modal open onClose={onClose} title={t('suppliers.receipts.cancel.title')} error={error}>
+        <Modal open onClose={onClose} title={t('suppliers.receipts.cancel.title')} error={error} clickOnly>
             <div className="space-y-4 text-sm">
                 <p className="text-white">
                     {t('suppliers.receipts.cancel.explain', { amount: formatCurrency(receipt.amount, lang) })}
@@ -58,7 +58,7 @@ export default function CancelSupplierPaymentModal({ receipt, onClose }) {
                     <button type="button" onClick={onClose} className="px-4 py-2 text-gray-400 hover:text-white transition-colors">
                         {t('common.back')}
                     </button>
-                    <button type="button" onClick={cancelPayment} disabled={saving}
+                    <button type="button" data-modal-confirm onClick={cancelPayment} disabled={saving}
                         className="px-6 py-2 bg-orange-600 hover:bg-orange-700 disabled:opacity-50 text-white font-medium rounded-lg transition-colors">
                         {saving ? t('suppliers.receipts.cancel.cancelling') : t('suppliers.receipts.cancel.title')}
                     </button>

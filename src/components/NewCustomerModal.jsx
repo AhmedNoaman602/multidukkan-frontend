@@ -4,6 +4,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import api from '../api/axios'
 import Modal from './Modal'
 import CustomerFormFields from './CustomerFormFields'
+import DraftNotice from './DraftNotice'
+import { useModalDraft } from '../hooks/useModalDraft'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
 import { nextFieldOnShiftEnter } from '../lib/formKeys'
@@ -16,7 +18,8 @@ export default function NewCustomerModal({ initialName = '', onClose, onCreated 
     const { t } = useTranslation()
     const { showToast } = useToast()
     const queryClient = useQueryClient()
-    const [form, setForm] = useState({ ...EMPTY, name: initialName.trim() })
+    const name = initialName.trim()
+    const [form, setForm, draft] = useModalDraft(`newCustomer:${name}`, { ...EMPTY, name })
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState('')
 
@@ -30,6 +33,7 @@ export default function NewCustomerModal({ initialName = '', onClose, onCreated 
             const res = await api.post('/customers', { ...form, code: form.code || null })
             queryClient.invalidateQueries({ queryKey: ['customers'] })
             showToast(t('customers.create.created'), 'success')
+            draft.clear()
             onCreated(res.data.data)
         } catch (err) {
             setError(err.response?.data?.message || t('customers.create.createFailed'))
@@ -40,6 +44,7 @@ export default function NewCustomerModal({ initialName = '', onClose, onCreated 
 
     return createPortal(
         <Modal open onClose={onClose} title={t('customers.create.title')} error={error} maxWidth="max-w-2xl">
+            <DraftNotice draft={draft} />
             <form onSubmit={handleSubmit} onKeyDown={nextFieldOnShiftEnter} className="space-y-5">
                 <CustomerFormFields form={form} setForm={setForm} autoFocusCode />
                 <div className="flex items-center gap-3 pt-2">
