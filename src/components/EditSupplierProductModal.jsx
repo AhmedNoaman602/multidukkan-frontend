@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import api from '../api/axios'
+import { useModalDraft } from '../hooks/useModalDraft'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
 import { priceText } from '../lib/money'
 import { reportInvalidNumberInput } from '../lib/number'
+import DraftNotice from './DraftNotice'
 import Modal from './Modal'
 import NumberInput from './NumberInput'
 
@@ -11,7 +13,7 @@ import NumberInput from './NumberInput'
 export default function EditSupplierProductModal({ supplierId, product, onClose, onSuccess }) {
     const { t } = useTranslation()
     const { showToast } = useToast()
-    const [form, setForm] = useState({
+    const [form, setForm, draft] = useModalDraft(`supplierProduct:${supplierId}:${product.id}`, {
         cost_price: priceText(product.cost_price),
         is_preferred: product.is_preferred ?? false,
         notes: product.notes ?? ''
@@ -25,6 +27,7 @@ export default function EditSupplierProductModal({ supplierId, product, onClose,
         try {
             await api.put(`/suppliers/${supplierId}/products/${product.id}`, form)
             showToast(t('suppliers.balance.productUpdated'), 'success')
+            draft.clear()
             onSuccess()
         } catch (err) {
             showToast(err.response?.data?.message || t('suppliers.balance.editFailed'), 'error')
@@ -35,6 +38,7 @@ export default function EditSupplierProductModal({ supplierId, product, onClose,
 
     return (
         <Modal open onClose={onClose} title={t('suppliers.balance.editProductTitle', { name: product.name })}>
+            <DraftNotice draft={draft} />
             <form onSubmit={save} className="space-y-4">
                 <div>
                     <label className="block text-sm text-gray-400 mb-1">

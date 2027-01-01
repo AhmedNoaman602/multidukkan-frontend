@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import api from '../api/axios'
+import DraftNotice from './DraftNotice'
 import Modal from './Modal'
+import { useModalDraft } from '../hooks/useModalDraft'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
 import { EXPENSE_CATEGORIES } from '../lib/enums'
@@ -10,7 +12,7 @@ const todayStr = () => new Date().toLocaleDateString('en-CA')
 
 export default function ExpenseModal({ expense, stores, isAdmin, onClose, onSuccess }) {
     const isEdit = !!expense
-    const [form, setForm] = useState({
+    const [form, setForm, draft] = useModalDraft(`expense:${expense?.id ?? 'new'}`, {
         category: expense?.category || '',
         amount: expense?.amount ?? '',
         description: expense?.description || '',
@@ -56,6 +58,7 @@ export default function ExpenseModal({ expense, stores, isAdmin, onClose, onSucc
                 await api.post('/expenses', payload)
                 showToast(t('expenses.created'), 'success')
             }
+            draft.clear()
             onSuccess()
             onClose()
         } catch (err) {
@@ -67,6 +70,7 @@ export default function ExpenseModal({ expense, stores, isAdmin, onClose, onSucc
 
     return (
         <Modal open={true} onClose={onClose} title={isEdit ? t('expenses.editExpense') : t('expenses.newExpense')}>
+            <DraftNotice draft={draft} />
             <form onSubmit={handleSubmit} className="space-y-3">
                 <div>
                     <label className="text-gray-400 text-sm">{t('expenses.category')}</label>

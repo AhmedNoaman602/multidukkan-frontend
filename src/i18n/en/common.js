@@ -127,6 +127,7 @@ export default {
         items: 'Items: {count}',
         continue: 'Continue',
         startOver: 'Start over',
+        restored: 'What you typed before is still here.',
     },
 
     // "New" — shown once per device, pointing at where the feature lives (components/Spotlight.jsx)

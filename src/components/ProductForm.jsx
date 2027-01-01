@@ -1,7 +1,9 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../api/axios'
+import DraftNotice from './DraftNotice'
 import SupplierMultiSelect from './SupplierMultiSelect'
+import { useModalDraft } from '../hooks/useModalDraft'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
 import StockLocationEditor from './StockLocationEditor'
@@ -12,31 +14,12 @@ import { nextFieldOnShiftEnter } from '../lib/formKeys'
 
 // The whole "add product" form, shared by the Add product page and the "+ New product" modal.
 // onSaved receives the saved product. The submit stops propagating because the modal's
-// caller can sit inside its own <form>.
-export default function ProductForm({ duplicate, initialName = '', initialSuppliers = [], focus = 'name', onSaved, onCancel }) {
-    const [linkedSuppliers, setLinkedSuppliers] = useState(initialSuppliers)
+// caller can sit inside its own <form>. With a draftKey, what was typed comes back after closing.
+export default function ProductForm({ duplicate, initialName = '', initialSuppliers = [], focus = 'name', draftKey, onSaved, onCancel }) {
     const [saving, setSaving] = useState(false)
     const [newUnit, setNewUnit] = useState('')
     const [showNewUnit, setShowNewUnit] = useState(false)
     const [savingUnit, setSavingUnit] = useState(false)
-    const [form, setForm] = useState({
-    name: duplicate ? `${duplicate.name}` : initialName.trim(),
-    sku: duplicate ? `${duplicate.sku}` : '',
-    price: duplicate?.price || '',
-    unit: duplicate?.unit || '',
-    price_a: duplicate?.price_a || '',
-    price_b: duplicate?.price_b || '',
-    price_c: duplicate?.price_c || '',
-    price_d: duplicate?.price_d || '',
-    price_e: duplicate?.price_e || '',
-    cost_price: duplicate?.cost_price ?? '',
-    secondary_unit: duplicate?.secondary_unit || '',
-    conversion_factor: duplicate?.conversion_factor || '',
-    description: '',
-})
-    const [stocks, setStocks] = useState([
-        { warehouse_id: '', quantity: 0, threshold: 0, unit_type: 'base', isNew: true }
-    ])
     const { showToast } = useToast()
     const { t } = useTranslation()
     const queryClient = useQueryClient()
@@ -53,24 +36,29 @@ export default function ProductForm({ duplicate, initialName = '', initialSuppli
         queryKey: ['units'],
         queryFn: () => api.get('/units').then(res => res.data.data),
     })
-    const defaultUnitSet = useRef(false)
-    useEffect(() => {
-        if (units.length > 0 && !defaultUnitSet.current) {
-            defaultUnitSet.current = true
-            setForm(f => ({ ...f, unit: units[0].name }))
-        }
-    }, [units])
 
     // Initial stock goes to the shelf by default: the user's store, or the only store's.
-    const defaultLocationSet = useRef(false)
-    useEffect(() => {
-        if (defaultLocationSet.current || warehouses.length === 0) return
-        defaultLocationSet.current = true
-        const user = JSON.parse(localStorage.getItem('user') || '{}')
-        const shelves = warehouses.filter(isShelf)
-        const shelfId = user.store_id ? shelfIdFor(warehouses, user.store_id) : (shelves.length === 1 ? shelves[0].id : '')
-        if (shelfId) setStocks(prev => prev.map((s, i) => (i === 0 && !s.warehouse_id ? { ...s, warehouse_id: String(shelfId) } : s)))
-    }, [warehouses])
+    const user = JSON.parse(localStorage.getItem('user') || '{}')
+    const shelves = warehouses.filter(isShelf)
+    const shelfId = user.store_id ? shelfIdFor(warehouses, user.store_id) : (shelves.length === 1 ? shelves[0].id : '')
+
+    const [{ linkedSuppliers, stocks, ...form }, setForm, draft] = useModalDraft(draftKey, {
+        name: duplicate ? `${duplicate.name}` : initialName.trim(),
+        sku: duplicate ? `${duplicate.sku}` : '',
+        price: duplicate?.price || '',
+        unit: duplicate?.unit || units[0]?.name || '',
+        price_a: duplicate?.price_a || '',
+        price_b: duplicate?.price_b || '',
+        price_c: duplicate?.price_c || '',
+        price_d: duplicate?.price_d || '',
+        price_e: duplicate?.price_e || '',
+        cost_price: duplicate?.cost_price ?? '',
+        secondary_unit: duplicate?.secondary_unit || '',
+        conversion_factor: duplicate?.conversion_factor || '',
+        description: '',
+        linkedSuppliers: initialSuppliers,
+        stocks: [{ warehouse_id: shelfId ? String(shelfId) : '', quantity: 0, threshold: 0, unit_type: 'base', isNew: true }],
+    })
 
     const hasSecondaryUnit = !!form.secondary_unit && Number(form.conversion_factor) > 1
 
@@ -115,6 +103,7 @@ export default function ProductForm({ duplicate, initialName = '', initialSuppli
             queryClient.invalidateQueries({ queryKey: ['products'] })
             if (linkedSuppliers.length > 0) queryClient.invalidateQueries({ queryKey: ['suppliers'] })
             showToast(t('products.create.created'), 'success')
+            draft.clear()
             onSaved(res.data.data)
         } catch (err) {
             showToast(err.response?.data?.message || t('products.create.createFailed'), 'error')
@@ -125,6 +114,7 @@ export default function ProductForm({ duplicate, initialName = '', initialSuppli
 
     return (
             <form onSubmit={handleSubmit} onKeyDown={nextFieldOnShiftEnter} className="space-y-4">
+                <DraftNotice draft={draft} />
 
                 {/* Basic Info */}
                 <div className="bg-gray-900 border border-gray-800 rounded-xl p-6">
@@ -159,7 +149,7 @@ export default function ProductForm({ duplicate, initialName = '', initialSuppli
     </label>
     <SupplierMultiSelect
         value={linkedSuppliers}
-        onChange={setLinkedSuppliers}
+        onChange={linkedSuppliers => setForm({ linkedSuppliers })}
         placeholder={t('products.form.supplierSearchPlaceholder')}
         allSelectedLabel={t('products.form.allSuppliersLinked')}
         allowCreate
@@ -301,7 +291,7 @@ export default function ProductForm({ duplicate, initialName = '', initialSuppli
                 {/* Stock by location — sent as entered; the server converts to base units */}
                 <StockLocationEditor
                     rows={stocks}
-                    onChange={setStocks}
+                    onChange={stocks => setForm({ stocks })}
                     warehouses={warehouses}
                     stores={stores}
                     unit={form.unit}

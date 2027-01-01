@@ -1,18 +1,21 @@
 import { useState } from 'react'
 import api from '../api/axios'
+import { useModalDraft } from '../hooks/useModalDraft'
 import { useToast } from '../hooks/useToast'
 import { useTranslation } from '../i18n/useTranslation'
 import { priceText } from '../lib/money'
 import { reportInvalidNumberInput } from '../lib/number'
+import DraftNotice from './DraftNotice'
 import Modal from './Modal'
 import NumberInput from './NumberInput'
 import ProductSearchInput from './ProductSearchInput'
 
-// Links several products to a supplier at once. Mount it to open it: it starts with none chosen.
+// Links several products to a supplier at once. Mount it to open it.
 export default function LinkProductsModal({ supplierId, linkedProducts, allProducts, onClose, onSuccess }) {
     const { t } = useTranslation()
     const { showToast } = useToast()
-    const [cart, setCart] = useState([])
+    const [{ cart }, setValues, draft] = useModalDraft(`linkProducts:${supplierId}`, { cart: [] })
+    const setCart = (update) => setValues(({ cart }) => ({ cart: update(cart) }))
     const [saving, setSaving] = useState(false)
 
     const notLinked = allProducts.filter(p => !linkedProducts.find(a => a.id === p.id))
@@ -59,6 +62,7 @@ export default function LinkProductsModal({ supplierId, linkedProducts, allProdu
                 }))
             })
             showToast(t('suppliers.balance.bulkLinked', { count: cart.length }), 'success')
+            draft.clear()
             onSuccess()
         } catch (err) {
             showToast(err.response?.data?.message || t('suppliers.balance.bulkAttachFailed'), 'error')
@@ -69,6 +73,7 @@ export default function LinkProductsModal({ supplierId, linkedProducts, allProdu
 
     return (
         <Modal open onClose={onClose} title={t('suppliers.balance.attachModalTitle')}>
+            <DraftNotice draft={draft} />
             <form onSubmit={save} className="space-y-4">
                 <div>
                     <label className="block text-sm text-gray-400 mb-1">{t('suppliers.balance.searchAndAddProducts')}</label>
