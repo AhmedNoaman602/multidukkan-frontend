@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import api from '../api/axios'
 import Modal from './Modal'
@@ -27,6 +27,7 @@ export default function StockTransferModal({ open, onClose, onSuccess, initialFr
     const [notes, setNotes] = useState('')
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState('')
+    const productSearchRef = useRef(null)
 
     const { data: warehouses = [] } = useQuery({
         queryKey: ['warehouses'],
@@ -78,6 +79,14 @@ export default function StockTransferModal({ open, onClose, onSuccess, initialFr
     const factor = unitType === 'secondary' ? (Number(product?.conversion_factor) || 1) : 1
     const sameLocation = fromId && toId && fromId === toId
     const canSubmit = fromId && toId && !sameLocation && product && qty >= 1 && !saving
+
+    // The quantity goes too: 5 boxes of this product would become 5 pieces of the next one.
+    const removeProduct = () => {
+        setProduct(null)
+        setUnitType('base')
+        setQuantity('')
+        setTimeout(() => productSearchRef.current?.focus(), 0)
+    }
 
     const handleSubmit = async (e) => {
         e.preventDefault()
@@ -132,14 +141,14 @@ export default function StockTransferModal({ open, onClose, onSuccess, initialFr
                             <span className="text-white text-sm">{product.name}</span>
                             <button
                                 type="button"
-                                onClick={() => { setProduct(null); setUnitType('base') }}
+                                onClick={removeProduct}
                                 className="text-xs text-gray-400 hover:text-white"
                             >
                                 ✕
                             </button>
                         </div>
                     ) : (
-                        <ProductSearchInput products={products} onSelect={(p) => { setProduct(p); setUnitType('base') }} />
+                        <ProductSearchInput products={products} inputRef={productSearchRef} onSelect={(p) => { setProduct(p); setUnitType('base') }} />
                     )}
                 </div>
 
