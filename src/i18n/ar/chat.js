@@ -1,6 +1,5 @@
 export default {
     title: 'Dukkan AI',
-    ask: 'اسأل',
     open: 'فتح المساعد',
     close: 'إغلاق المساعد',
     backTo: 'الرجوع إلى {window}',

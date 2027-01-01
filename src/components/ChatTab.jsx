@@ -1,4 +1,4 @@
-import { MessageCircle } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import { useChat } from '../hooks/useChat'
 import { useTranslation } from '../i18n/useTranslation'
 
@@ -17,10 +17,10 @@ export default function ChatTab() {
             title={t('chat.open')}
             aria-label={t('chat.open')}
             aria-expanded={false}
-            className="hidden lg:flex fixed end-0 bottom-20 z-30 w-6 h-24 flex-col items-center justify-center gap-1.5 bg-purple-600 hover:bg-purple-500 text-white text-[13px] leading-none font-semibold rounded-s-lg transition-colors"
+            className="group hidden lg:flex fixed end-0 bottom-20 z-30 w-6 h-28 flex-col items-center justify-center gap-1.5 bg-purple-600 bg-gradient-to-b from-purple-600 to-indigo-600 ring-1 ring-inset ring-white/15 hover:brightness-110 text-white text-[13px] leading-none font-semibold rounded-s-lg transition"
         >
-            <MessageCircle size={16} strokeWidth={1.75} />
-            <span className="[writing-mode:vertical-rl]">{t('chat.ask')}</span>
+            <Sparkles size={15} strokeWidth={1.75} className="transition-transform group-hover:rotate-12 group-hover:scale-110" />
+            <span className="[writing-mode:vertical-rl]">{t('chat.title')}</span>
         </button>
     )
 }

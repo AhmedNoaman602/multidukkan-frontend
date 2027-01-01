@@ -1,6 +1,5 @@
 export default {
     title: 'Dukkan AI',
-    ask: 'Ask',
     open: 'Open the assistant',
     close: 'Close the assistant',
     backTo: 'Back to {window}',
