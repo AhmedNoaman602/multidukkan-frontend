@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useQuery } from '@tanstack/react-query'
 import { useToast } from "../hooks/useToast";
 import api from '../api/axios'
+import ChatButton from './ChatButton'
 import ProductSearchInput from './ProductSearchInput'
 import StockAvailability from './StockAvailability'
 import { useTranslation } from '../i18n/useTranslation'
@@ -158,7 +159,10 @@ try {
                         <h3 className="text-white font-bold">{t('quickSale.title')}</h3>
                         <p className="text-gray-500 text-xs">{t('quickSale.subtitle')}</p>
                     </div>
-                    <button onClick={close} className="text-gray-400 hover:text-white transition-colors">✕</button>
+                    <div className="flex items-center gap-4">
+                        <ChatButton from={t('quickSale.title')} />
+                        <button onClick={close} className="text-gray-400 hover:text-white transition-colors">✕</button>
+                    </div>
                 </div>
 
                 {/* Product Search */}

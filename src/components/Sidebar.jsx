@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import api from '../api/axios'
 import { useTranslation } from '../i18n/useTranslation'
 import { canViewCostData, canViewReports, canTransferStock } from '../lib/permissions'
+import ChatButton from './ChatButton'
 import LanguageSwitcher from './LanguageSwitcher'
 import {
     Menu,
@@ -180,6 +181,7 @@ export default function Sidebar() {
                         <Menu size={22} />
                     </button>
                     <Brand />
+                    <ChatButton className="ms-auto" />
                 </div>
             </div>
 

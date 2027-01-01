@@ -1,23 +1,31 @@
 import { useState, useRef, useEffect } from 'react'
 import api from '../api/axios'
-import { MessageCircle, X, Send, Trash2, Bot, Sparkles } from 'lucide-react'
+import { X, Send, Trash2, Bot, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react'
+import { useChat } from '../hooks/useChat'
 import { useTranslation } from '../i18n/useTranslation'
 
 export default function ChatWidget() {
-    const { t } = useTranslation()
-    const [open, setOpen] = useState(false)
+    const { t, dir } = useTranslation()
+    const { open, from, closeChat } = useChat()
     const [message, setMessage] = useState('')
     const [history, setHistory] = useState([])
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
     const bottomRef = useRef(null)
     const inputRef = useRef(null)
+    const BackIcon = dir === 'rtl' ? ChevronRight : ChevronLeft
 
     useEffect(() => {
-        if (open && inputRef.current) {
-            setTimeout(() => inputRef.current?.focus(), 100)
-        }
+        if (!open) return
+        bottomRef.current?.scrollIntoView()
+        const input = inputRef.current
+        input.focus()
+        // A half-typed question is still there, so go on after it.
+        input.setSelectionRange(input.value.length, input.value.length)
     }, [open])
+
+    // Leaving for a page without the chat (login, print) closes it.
+    useEffect(() => closeChat, [closeChat])
 
     useEffect(() => {
         bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -65,22 +73,30 @@ export default function ChatWidget() {
     const keepKeysInChat = (e) => {
         if (e.key !== 'Enter' && e.key !== 'Escape') return
         e.stopPropagation()
-        if (e.key === 'Escape') setOpen(false)
+        if (e.key === 'Escape') closeChat()
     }
 
     return (
-        <div onKeyDown={keepKeysInChat} style={{ position: 'fixed', bottom: '24px', insetInlineEnd: '24px', zIndex: 50 }}>
+        <div onKeyDown={keepKeysInChat}>
 
-            {/* Chat panel */}
+            {/* Chat panel: full screen on phones, a side panel on tablets, a box in the corner on large screens */}
             {open && (
                 <div
                     tabIndex={-1}
-                    className="bg-gray-900 border border-purple-500/20 rounded-2xl shadow-2xl shadow-purple-950/40 flex flex-col overflow-hidden focus:outline-none"
-                    style={{ width: '340px', height: '480px', marginBottom: '12px', animation: 'chat-pop 0.18s ease-out' }}
+                    data-chat-panel
+                    className="fixed z-[55] inset-0 sm:start-auto sm:w-96 sm:border-s lg:top-auto lg:bottom-6 lg:end-6 lg:w-[340px] lg:h-[480px] lg:border lg:rounded-2xl bg-gray-900 border-purple-500/20 shadow-2xl shadow-purple-950/40 flex flex-col overflow-hidden focus:outline-none"
                 >
                     {/* Header */}
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-gray-800 bg-gradient-to-l from-purple-600/10 to-transparent">
-                        <div className="flex items-center gap-2.5">
+                    <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-gray-800 bg-gradient-to-l from-purple-600/10 to-transparent">
+                        <button
+                            type="button"
+                            onClick={closeChat}
+                            className="lg:hidden flex items-center gap-1 min-w-0 py-2 pe-2 text-purple-300 hover:text-white text-sm font-medium transition-colors"
+                        >
+                            <BackIcon size={20} className="shrink-0" />
+                            <span className="truncate">{from ? t('chat.backTo', { window: from }) : t('common.back')}</span>
+                        </button>
+                        <div className="hidden lg:flex items-center gap-2.5">
                             <span className="relative flex items-center justify-center w-8 h-8 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-400 shrink-0">
                                 <Bot size={16} strokeWidth={1.75} />
                                 <span className="absolute -bottom-0.5 -start-0.5 w-2.5 h-2.5 rounded-full bg-green-400 border-2 border-gray-900" />
@@ -95,14 +111,16 @@ export default function ChatWidget() {
                                 <button
                                     onClick={clearChat}
                                     title={t('chat.clearChat')}
-                                    className="w-7 h-7 flex items-center justify-center text-gray-500 hover:text-gray-300 hover:bg-gray-800 rounded-lg transition-colors"
+                                    className="w-10 h-10 lg:w-7 lg:h-7 flex items-center justify-center text-gray-500 hover:text-gray-300 hover:bg-gray-800 rounded-lg transition-colors"
                                 >
-                                    <Trash2 size={14} strokeWidth={1.75} />
+                                    <Trash2 strokeWidth={1.75} className="w-[18px] h-[18px] lg:w-3.5 lg:h-3.5" />
                                 </button>
                             )}
                             <button
-                                onClick={() => setOpen(false)}
-                                className="w-7 h-7 flex items-center justify-center text-gray-500 hover:text-gray-300 hover:bg-gray-800 rounded-lg transition-colors"
+                                onClick={closeChat}
+                                title={t('chat.close')}
+                                aria-label={t('chat.close')}
+                                className="w-7 h-7 hidden lg:flex items-center justify-center text-gray-500 hover:text-gray-300 hover:bg-gray-800 rounded-lg transition-colors"
                             >
                                 <X size={15} strokeWidth={1.75} />
                             </button>
@@ -110,7 +128,7 @@ export default function ChatWidget() {
                     </div>
 
                     {/* Messages */}
-                    <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
+                    <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-3">
                         {history.length === 0 && !loading && (
                             <div className="text-center mt-8">
                                 <div className="w-11 h-11 mx-auto mb-3 flex items-center justify-center rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400">
@@ -180,7 +198,7 @@ export default function ChatWidget() {
                                 onKeyDown={handleKeyDown}
                                 placeholder={t('chat.inputPlaceholder')}
                                 rows={1}
-                                className="flex-1 px-3.5 py-2.5 bg-gray-800 border border-gray-700 text-white rounded-xl text-sm resize-none focus:outline-none focus:border-purple-500/60 focus:ring-1 focus:ring-purple-500/30 placeholder-gray-500 transition-colors"
+                                className="flex-1 px-3.5 py-2.5 bg-gray-800 border border-gray-700 text-white rounded-xl text-base lg:text-sm resize-none focus:outline-none focus:border-purple-500/60 focus:ring-1 focus:ring-purple-500/30 placeholder-gray-500 transition-colors"
                                 style={{ maxHeight: '80px' }}
                             />
                             <button
@@ -192,25 +210,10 @@ export default function ChatWidget() {
                                 <Send size={16} strokeWidth={1.75} />
                             </button>
                         </div>
-                        <p className="text-gray-600 text-[10px] mt-1.5 text-center">{t('chat.sendHint')}</p>
+                        <p className="hidden lg:block text-gray-600 text-[10px] mt-1.5 text-center">{t('chat.sendHint')}</p>
                     </div>
                 </div>
             )}
-
-            {/* Toggle button */}
-            <div className="flex justify-end">
-                <button
-                    onClick={() => setOpen(prev => !prev)}
-                    className="relative w-14 h-14 bg-purple-600 hover:bg-purple-500 text-white rounded-full shadow-lg shadow-purple-950/50 transition-colors flex items-center justify-center"
-                >
-                    {!open && (
-                        <span className="absolute inset-0 rounded-full bg-purple-500/60 animate-ping" style={{ animationDuration: '2.5s' }} />
-                    )}
-                    <span className="relative flex items-center justify-center">
-                        {open ? <X size={22} strokeWidth={1.75} /> : <MessageCircle size={22} strokeWidth={1.75} />}
-                    </span>
-                </button>
-            </div>
 
             <style>{`
                 @keyframes chat-bounce {
@@ -220,6 +223,14 @@ export default function ChatWidget() {
                 @keyframes chat-pop {
                     from { opacity: 0; transform: translateY(8px) scale(0.98); }
                     to { opacity: 1; transform: translateY(0) scale(1); }
+                }
+                @keyframes chat-slide {
+                    from { transform: translateY(100%); }
+                    to { transform: translateY(0); }
+                }
+                [data-chat-panel] { animation: chat-slide 0.22s ease-out; }
+                @media (min-width: 1024px) {
+                    [data-chat-panel] { animation: chat-pop 0.18s ease-out; }
                 }
             `}</style>
         </div>
